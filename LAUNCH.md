@@ -43,3 +43,19 @@ The bird model is on mainnet (after the owner's yes) and runs on the first scree
 - mempool.space times out from the laptop and answers from the VPS. The server reads it.
 - NEAR Intents (1click) dry quote: $10 to native BTC costs $11.01 in SOL, sends 22,234 sats, 465 s, refund fee 0.000176 SOL. A dry quote only: no real swap or refund is proven yet.
 - Chainflip quotes were down for maintenance.
+
+# State (2026-12-17, 16:05 WAT)
+
+| Part | State |
+|---|---|
+| Site | https://etchamodel.xyz (mainnet, container `etch-main`), https://etch.2-24-46-80.sslip.io (testnet4, `etch-server`) |
+| Engine on mainnet | `ce1b55f48a692d6380d30b0c340c1d5662cf4de6d7e3679481ddd36a46727b03i0`, block 980,555, 12,499 bytes |
+| Small Bird on mainnet | etch id `7c4656986cacc74a935b1504c6a5d9c9`, sent 15:57, 94,915 bytes, 15,633 sats. Waits for a block |
+| Owner addresses | fee and refund `bc1qmppx893dd9lj4eyhjnx85axy86qqg8jkd7zmgc`, ordinals `bc1p6xy6ytxxmwmlygxj5zclr6judz2kd3hlx7zmmytx4w3p4nlc9ssshh5pla` |
+| Pay with SOL | Built, OFF. No real swap or refund is proven (scripts/sol-proof.md) |
+| Token | Not launched. `TOKEN_MINT` empty in `/opt/etch-model/.env.main` |
+
+**Deploy:** `./deploy/push.sh` (builds the site with deploy/pins.env, copies, restarts both servers). The press worker serves mainnet only (`PRESS_SHARED`).
+**When the token is live:** set `TOKEN_MINT` and `SOLANA_RPC` in `.env.main`, then push.
+**Compression facts:** 15.2M Llama type: 30.4 MB to 3.78 MB, 1.99 bits. 10.6M GPT-2 type: 42.6 MB to 3.63 MB, 2.73 bits. Small Bird: 2.92 bits.
+**Open:** a refund with a real wallet on mainnet, a stranger's complete mainnet job, Leather, phones, Safari and Firefox.
