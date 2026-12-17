@@ -1,10 +1,11 @@
 // One etch, from the recovery file to the last block. Every call to refresh() looks at the store, the server and
 // the chain again, so a reload or a closed browser changes nothing. The order is always: save, then send.
-import { addressToScript, exportRecovery, importRecovery, paymentState, publicJob, type ChainSource, type Network, type PaymentState, type RecoveryFile, type Sweep, type Utxo } from "@etch/btc";
-import { plan, planContinue, planRefund, type Funds, type Plan, type Signed } from "./actions";
+import { addressToScript, exportRecovery, importRecovery, paymentState, publicJob, startedBy, type ChainSource, type Network, type PaymentState, type RecoveryFile, type Sweep, type Utxo } from "@etch/btc";
+import { fees, plan, planContinue, planRefund, publicRate, type Funds, type Plan, type Signed } from "./actions";
 import { ApiError, type Api } from "./api";
-import { fileMatches, makeRecovery, Mismatch } from "./check";
-import type { Rec, RecStore } from "./store";
+import { checkRate, fileMatches, makeRecovery, Mismatch } from "./check";
+import type { PreviewState } from "./preview";
+import { jobBytes, type Rec, type RecStore } from "./store";
 import type { EtchView, QuoteAsk, QuoteView } from "./types";
 
 export type Phase =
@@ -21,22 +22,31 @@ export type Phase =
   | "repair" // continueJob must run
   | "rejected" | "done" | "final" | "refunded" | "cancelled"
   | "mismatch"; // the server says another address than our file: stop
+/** The job costs more than the price and its buffer. Show `extra`, and call acceptCost(ask) only after a yes. */
+export type Ask = { fees: number; extra: number; rate: number };
 export type State = {
   phase: Phase;
   view: EtchView | null;
   rec: Rec | null;
   payment: PaymentState | null;
   funds: Funds | null;
+  ask: Ask | null;
+  /** Sats that came after the job was signed. planRefund() sends them back when the job is done. */
+  leftover: number;
   /** The last problem, as a sentence for the visitor. */
   problem: string | null;
 };
-export type Deps = { api: Api; store: RecStore; chain: (n: Network) => ChainSource; now?: () => number };
+export type Deps = { api: Api; store: RecStore; chain: (n: Network) => ChainSource; now?: () => number; /** The fee rate from a public API, not from our server. */ publicRate?: (n: Network) => Promise<number | null> };
 
 const text = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-/** After the price is accepted: make the key, store it, and only then go on. */
-export async function startEtch(d: Deps, ask: QuoteAsk, q: QuoteView, file: Uint8Array, network: Network): Promise<Rec> {
+/** After the price is accepted: check everything that can stop a payment, make the key, store it, and only then go on. */
+export async function startEtch(d: Deps, ask: QuoteAsk, q: QuoteView, file: Uint8Array, network: Network, preview: PreviewState): Promise<Rec> {
   const f = makeRecovery(ask, q, file, network);
+  if (!preview.previewReady(q)) throw new Error("The compressed model did not run in your browser yet, so there is no payment. Try the model first.");
+  const [open, server] = await Promise.all([(d.publicRate ?? publicRate)(network).catch(() => null), d.api.fees().catch(() => null)]);
+  checkRate(q.quote.feeRate, open, server?.disagree ?? true);
+  await d.store.probe(jobBytes(file.length));
   return d.store.update(q.id, (old) => {
     if (old) throw new Error("this price already has a key in this browser");
     return { id: q.id, modelId: q.modelId, network, name: ask.name, createdAt: (d.now ?? Date.now)(), payAddress: f.payAddress, file: exportRecovery(f), rev: -1, savedRev: -1, checked: false, etch: file };
@@ -44,7 +54,8 @@ export async function startEtch(d: Deps, ask: QuoteAsk, q: QuoteView, file: Uint
 }
 
 export class Etch {
-  state: State = { phase: "offline", view: null, rec: null, payment: null, funds: null, problem: null };
+  state: State = { phase: "offline", view: null, rec: null, payment: null, funds: null, ask: null, leftover: 0, problem: null };
+  private probed = false;
   private parsed: { text: string; f: RecoveryFile } | null = null;
   private repaired = new Set<number>();
   private line: Promise<unknown> = Promise.resolve();
@@ -80,9 +91,9 @@ export class Etch {
       problem = text(e);
       unknown = e instanceof ApiError && e.status === 404;
     }
-    const s = (phase: Phase, more: Partial<State> = {}): State => (this.state = { phase, view, rec, payment: null, funds: null, problem, ...more });
+    const s = (phase: Phase, more: Partial<State> = {}): State => (this.state = { phase, view, rec, payment: null, funds: null, ask: null, leftover: 0, problem, ...more });
     if (!view && !rec) return s(unknown ? "missing" : "offline");
-    if (rec?.refund) return s("refunded");
+    if (rec?.refund && !rec.refund.rest) return s("refunded");
     if (rec && view?.payAddress && view.payAddress !== rec.payAddress) return s("mismatch");
     const st = view?.status ?? "waiting_for_payment";
 
@@ -90,7 +101,7 @@ export class Etch {
       if (!rec) return s("no_key");
       if (rec.rev >= 0) return view ? this.send(s, rec) : s(unknown ? "missing" : "offline");
       if (!rec.checked) return s("check_file");
-      return this.pay(s, rec);
+      return this.pay(s, rec, !!view);
     }
     // Saved, but the server did not get it: a closed tab between the two steps.
     if (rec && rec.rev > (view!.revision ?? -1)) return this.send(s, rec);
@@ -98,8 +109,39 @@ export class Etch {
       if (!rec || rec.rev < 0 || rec.rev < (view!.revision ?? 0)) return s("needs_file");
       return this.repair(s, rec);
     }
-    if (st === "active") return s(view!.stuck.length ? "stuck" : "writing");
-    return s(st);
+    const leftover = rec ? await this.leftover(rec).catch(() => 0) : 0;
+    if (st === "active") return s(view!.stuck.length ? "stuck" : "writing", { leftover });
+    if (!leftover || (st !== "done" && st !== "final")) return s(st, { leftover });
+    return s(st, {
+      leftover, payment: { state: "ok", received: leftover, missing: 0, expired: false },
+      problem: `Another ${leftover.toLocaleString("en")} sats arrived after the job was signed. They are yours. Keep your recovery file, and take them back with "Take my coins back" here or on the /recover page.`,
+    });
+  }
+  /** Coins at the payment address that are not from this job. Dust does not count. */
+  private async leftover(rec: Rec): Promise<number> {
+    const job = this.fileOf(rec).job;
+    if (!job) return 0;
+    const own = new Set([...job.steps, ...job.old].map((x) => x.txid));
+    return (await this.coins(rec)).filter((u) => !own.has(u.txid) && u.value > 1000).reduce((n, u) => n + u.value, 0);
+  }
+  /** The most miner fee that the visitor agreed to: the price with its buffer, or a later yes. */
+  private async allowed(rec: Rec, f: RecoveryFile, utxos: () => Promise<Utxo[]>): Promise<number> {
+    const base = Math.max(f.quote.minerFee + f.quote.buffer, rec.okFees ?? 0);
+    const o = rec.offer;
+    if (!o) return base;
+    const u = await utxos();
+    if (!u.some((x) => x.value === o.missing) || u.reduce((n, x) => n + x.value, 0) < o.before + o.missing) return base;
+    await this.patch({ okFees: Math.max(base, o.okFees), offer: undefined });
+    return Math.max(base, o.okFees);
+  }
+  /** Remembers what the page asks for, so the exact top-up is the yes. */
+  private offer(f: RecoveryFile, allow: number, utxos: Utxo[], missing: number) {
+    const before = utxos.reduce((n, x) => n + x.value, 0);
+    return this.patch({ offer: { missing, before, okFees: Math.max(allow, before - f.quote.serviceFee - f.quote.postage) + missing } });
+  }
+  private costs(file: RecoveryFile, allow: number, rate: number): { ask: Ask; problem: string } {
+    const ask = { fees: fees(file), extra: fees(file) - allow, rate };
+    return { ask, problem: `At ${rate} sat/vB the miner fee is ${ask.extra.toLocaleString("en")} sats more than the price and its buffer. Your browser signs nothing at that cost before you agree.` };
   }
 
   private async coins(rec: Rec): Promise<Utxo[]> {
@@ -109,10 +151,11 @@ export class Etch {
       return this.d.chain(rec.network).utxos(rec.payAddress);
     }
   }
-  private async pay(s: (p: Phase, m?: Partial<State>) => State, rec: Rec): Promise<State> {
+  private async pay(s: (p: Phase, m?: Partial<State>) => State, rec: Rec, online: boolean): Promise<State> {
     const f = this.fileOf(rec);
     if (!rec.addressSet && this.now() <= f.quote.expiresAt)
       try {
+        await this.probe(f);
         await this.d.api.setAddress(this.id, rec.payAddress);
         rec = await this.patch({ addressSet: true });
       } catch (e) {
@@ -125,9 +168,27 @@ export class Etch {
       return s("pay", { rec, problem: text(e) });
     }
     const payment = paymentState(f.quote, utxos, this.now());
+    if (payment.state === "none" && !payment.expired)
+      try {
+        await this.probe(f);
+      } catch (e) {
+        return s("check_file", { rec, problem: text(e) });
+      }
+    if (payment.state !== "none")
+      try {
+        if (await startedBy(f, this.d.chain(rec.network), utxos)) return s("needs_file", { rec, problem: "This job was signed in another browser. Use the newer recovery file from there. Do not pay again." });
+      } catch (e) {
+        // Our server has no job for this payment, so only a job without our server is possible. Without the server, be sure.
+        if (!online) return s("pay", { rec, payment, problem: text(e) }); // the page shows no address while a payment is here
+      }
     if (payment.state === "none") return s(payment.expired ? "expired" : "pay", { rec, payment });
     if (payment.state === "under") return s("under", { rec, payment, funds: { kind: "funds", missing: payment.missing, address: rec.payAddress, waiting: false } });
     return this.sign(s, rec, f, utxos, payment);
+  }
+  private async probe(f: RecoveryFile) {
+    if (this.probed) return;
+    await this.d.store.probe(jobBytes(f.pieces.reduce((n, p) => n + p.size, 0)));
+    this.probed = true;
   }
   private async sign(s: (p: Phase, m?: Partial<State>) => State, rec: Rec, f: RecoveryFile, utxos: Utxo[], payment: PaymentState, oldRate = false): Promise<State> {
     try {
@@ -138,8 +199,10 @@ export class Etch {
         if (now > f.quote.feeRate) rate = now;
       }
       const p = await plan(f, model, utxos, rate);
-      if (p.kind === "funds") return s(rate ? "price_rose" : "need_funds", { rec, payment, funds: p });
+      const allow = await this.allowed(rec, f, async () => utxos);
+      if (p.kind === "funds") return s(rate ? "price_rose" : "need_funds", { rec: await this.offer(f, allow, utxos, p.missing), payment, funds: p });
       if (p.kind === "same") return s("pay", { rec, payment });
+      if (fees(p.file) > allow) return s("price_rose", { rec, payment, ...this.costs(p.file, allow, p.rate) });
       return await this.keepAndSend(s, p.file);
     } catch (e) {
       return s("need_funds", { rec, payment, problem: text(e) });
@@ -170,8 +233,18 @@ export class Etch {
     if (this.repaired.has(rec.rev)) return s("repair", { rec });
     try {
       const f = this.fileOf(rec);
-      const p = await planContinue(f, this.d.chain(rec.network), await this.rateNow(f));
-      if (p.kind === "funds") return s("need_funds", { rec, funds: p });
+      const chain = this.d.chain(rec.network);
+      const coins = () => this.coins(rec);
+      const allow = Math.max(await this.allowed(rec, f, coins), fees(f));
+      const rate = await this.rateNow(f);
+      let p = await planContinue(f, chain, rate);
+      // A higher rate than the price needs a yes. The rate of the price does not, so try that one first.
+      if (rate > f.quote.feeRate && (p.kind === "funds" || (p.kind === "signed" && fees(p.file) > allow))) {
+        const old = await planContinue(f, chain, f.quote.feeRate);
+        if (old.kind === "funds" || (old.kind === "signed" && fees(old.file) <= allow)) p = old;
+      }
+      if (p.kind === "funds") return s("need_funds", { rec: await this.offer(f, allow, await coins(), p.missing), funds: p });
+      if (p.kind === "signed" && fees(p.file) > allow) return s("repair", { rec, ...this.costs(p.file, allow, p.rate) });
       if (p.kind === "same") return this.repaired.add(rec.rev), s("repair", { rec });
       return await this.keepAndSend(s, p.file);
     } catch (e) {
@@ -193,6 +266,11 @@ export class Etch {
     });
   downloaded = (rev: number) => this.patch({ savedRev: rev });
   walletSent = (txid: string, value: number) => this.locked(async () => { const r = await this.d.store.get(this.id); await this.patch({ sent: [...(r?.sent ?? []), { txid, value, at: this.now() }] }); });
+  /** The visitor said yes to the cost in state.ask. A higher cost than that asks again. */
+  acceptCost = async (ask: Ask): Promise<State> => {
+    await this.locked(() => this.patch({ okFees: ask.fees }));
+    return this.refresh();
+  };
   /** Paid late and the rate rose: sign with the rate that was paid. It can take longer. */
   signAtOldRate = () =>
     this.locked(async () => {
@@ -200,7 +278,7 @@ export class Etch {
       const f = this.fileOf(rec);
       const utxos = await this.coins(rec);
       const view = this.state.view;
-      const s = (phase: Phase, more: Partial<State> = {}): State => (this.state = { phase, view, rec, payment: null, funds: null, problem: null, ...more });
+      const s = (phase: Phase, more: Partial<State> = {}): State => (this.state = { phase, view, rec, payment: null, funds: null, ask: null, leftover: 0, problem: null, ...more });
       return this.sign(s, rec, f, utxos, paymentState(f.quote, utxos, this.now()), true);
     });
   /** The cost of a higher fee. Nothing is stored or sent. */
@@ -213,6 +291,7 @@ export class Etch {
       const rec = (await this.d.store.get(this.id))!;
       if (p.file.job!.rev <= rec.rev) throw new Error("The job changed. Look at the cost again.");
       const s = (phase: Phase, more: Partial<State> = {}): State => (this.state = { ...this.state, phase, problem: null, ...more });
+      await this.patch({ okFees: Math.max(rec.okFees ?? 0, fees(p.file)) }); // the page showed this cost
       return this.keepAndSend(s, p.file);
     });
   planRefund = async (rate: number): Promise<Sweep | null> => {
@@ -223,7 +302,7 @@ export class Etch {
     this.locked(async () => {
       const f = await this.need();
       const txid = await this.d.chain(f.network).broadcast(s.hex);
-      await this.patch({ refund: { txid, value: s.value, at: this.now() } });
+      await this.patch({ refund: { txid, value: s.value, at: this.now(), ...(["done", "final"].includes(this.state.phase) ? { rest: true } : {}) } });
       return txid;
     });
   private async need() {

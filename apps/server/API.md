@@ -44,6 +44,17 @@ Unpaid models go away after 48 hours.
 
 Code `etching_off` (503): the network is off or not set up. `GET /api/health` has `etching` and `etchingOff` (the reason).
 
+## Pay with SOL (off by default)
+
+Only with `NETWORK=mainnet`, `SOL_PAY_ENABLE=1` and `SOLANA_RPC`. If not, each route gives 404 `sol_off`. Read `docs/PAY-WITH-SOL.md`.
+The web uses these routes through `apps/web/src/lib/sol.ts`.
+
+| Route | Notes |
+|---|---|
+| `POST /api/sol/quote` | `{id, wallet}`. `id` is the quote id, after `POST /api/quote/:id/address`. Gives `{state, deposit, lamports, sol, btcOut, payAddress, refundTo, payBy, deadline, ...}`. The refund goes to `wallet`. |
+| `POST /api/sol/check` | `{id, deposit, tx (base64)}`. Simulates the unsigned transfer and gives `{ok, blockhash}`. It accepts only the stored transfer. |
+| `GET /api/sol/status/:id?deposit=` | `state`: `waiting`, `seen`, `short`, `swapping`, `sent`, `refunded`, `failed`, `expired`. `stale`: the provider did not answer, so this is the last known state. `no_swap` (404): the feature is on and there is no swap. |
+
 ## Gallery
 
 | Route | Notes |

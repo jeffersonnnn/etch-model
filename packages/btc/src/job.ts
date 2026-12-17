@@ -84,6 +84,7 @@ export async function startedBy(f: RecoveryFile, chain: ChainSource, utxos: Utxo
   const first = bytesToHex(p2trScript(xonlyOf(f.key), f.pieces[0]!.leafHash).script);
   for (const txid of new Set(utxos.map((u) => u.txid))) {
     const hex = await chain.txHex(txid);
+    if (hex === null) throw new Error("the Bitcoin APIs do not agree about this payment now: try again in a few minutes");
     if (hex && bytesToHex(parseTx(hex).outputs[0]!.script) === first) return txid;
   }
   return null;

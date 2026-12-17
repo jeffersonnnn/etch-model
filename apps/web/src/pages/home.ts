@@ -49,8 +49,8 @@ export function home(ctx: Ctx): View {
   const range = h("input", { type: "range", id: "cost-range", min: 0, max: 100, value: "78" });
   const costLabel = h("label", { for: "cost-range" }), roll = h("div", { class: "roll", "aria-hidden": "true" });
   const cell = { miner: h("td"), us: h("td"), keep: h("td"), buffer: h("td"), pieces: h("td") };
-  const row = (cls: string, name: string, td: HTMLElement) => h("tr", { class: cls }, h("th", { scope: "row" }, h("i", { "aria-hidden": "true" }), name), td);
-  const costs = h("div", { class: "costs", hidden: true }, roll, h("table", { class: "table" }, h("tbody", {}, row("", text.cost.miners, cell.miner), row("o", text.cost.us, cell.us), row("n", text.cost.keep, cell.keep), row("n", text.cost.buffer, cell.buffer), row("n", text.cost.pieces, cell.pieces))));
+  const row = (cls: string, name: string, td: HTMLElement) => h("tr", { class: cls }, h("th", { scope: "row" }, cls && h("i", { "aria-hidden": "true" }), name), td);
+  const costs = h("div", { class: "costs", hidden: true }, roll, h("table", { class: "table" }, h("tbody", {}, row("m", text.cost.miners, cell.miner), row("o", text.cost.us, cell.us), row("n", text.cost.keep, cell.keep), row("n", text.cost.buffer, cell.buffer), row("", text.cost.pieces, cell.pieces))));
   const noCost = p("nocost", c.noPrice); noCost.hidden = true;
   const demo = h("small", {});
   const notes = h("ul", { class: "notes" }, h("li", { class: "note note--demo" }, h("span", { class: "tag" }, text.gallery.demo), h("div", { class: "stage" }), h("b", {}, "Small Bird"), demo));

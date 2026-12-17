@@ -7,6 +7,7 @@ import { bytes, clock, fill, int, rate, sats, size, usd } from "../lib/format";
 import { checkHolder, forgetHolder, holderSession } from "../lib/holder";
 import { networkName } from "../lib/network";
 import { poll } from "../lib/poll";
+import { Preview } from "../lib/preview";
 import { Runner } from "../lib/runner";
 import { samplePrompt, steps } from "../lib/stages";
 import { openStore } from "../lib/store";
@@ -39,6 +40,7 @@ export function etchNew(ctx: Ctx): View {
   el.append(pageHead(id, h("h1", { tabindex: "-1" }, copy.press.title), press.el), compare.el, form.el, price.el);
   let runner: Runner | null = null;
   let file: Uint8Array | null = null;
+  const preview = new Preview(() => (runner ??= new Runner()));
   let closed = false;
 
   const p1 = poll(async () => {
@@ -87,9 +89,8 @@ export function etchNew(ctx: Ctx): View {
     try {
       file = await ctx.api.file(m.id);
       if (closed) return;
-      runner = new Runner();
-      await runner.load(file, (x) => box.progress(x, copy.home.loading));
-      box.ready(runner);
+      await preview.check(file, (x) => box.progress(x, copy.home.loading));
+      if (runner) box.ready(runner);
     } catch (e) {
       if (!closed) box.failed(fill(copy.home.failed, { REASON: reason(e) }));
     }
@@ -167,8 +168,9 @@ export function etchNew(ctx: Ctx): View {
       price.el.scrollIntoView({ block: "start" });
       return;
     }
+    if (!preview.previewReady(q)) await preview.check(file); // no "Accept" before these exact bytes ran here
     const err = h("div", {});
-    price.set(q.id, () => [h("h2", { tabindex: "-1" }, c.title), h("div", { class: "receipt" }, priceTable(q, fees)), p("hint", c.checked), p("hint", fill(c.until, { TIME: clock(q.expiresAt) })), err,
+    price.set(q.id, () => [h("h2", { tabindex: "-1" }, c.title), h("div", { class: "receipt" }, priceTable(q, fees)), fees?.disagree && p("notice", c.disagree), p("hint", c.checked), p("hint", fill(c.until, { TIME: clock(q.expiresAt) })), err,
       h("div", { class: "actions" },
         btn(c.accept, async (e) => {
           const b = e.currentTarget as HTMLButtonElement;
@@ -176,7 +178,7 @@ export function etchNew(ctx: Ctx): View {
           try {
             if (Date.now() > q.expiresAt) throw new Error(c.old);
             const { store } = await openStore();
-            await startEtch({ api: ctx.api, store, chain: (x) => new EsploraSource(x === "regtest" ? [] : ESPLORA[x]) }, ask, q, file!, n);
+            await startEtch({ api: ctx.api, store, chain: (x) => new EsploraSource(x === "regtest" ? [] : ESPLORA[x]) }, ask, q, file!, n, preview);
             ctx.go(`/etch/${q.id}`);
           } catch (x) { err.replaceChildren(problemBox(reason(x))); b.disabled = false; }
         }, { class: "btn btn--main", "data-action": "make-key" }),

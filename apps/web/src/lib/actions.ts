@@ -6,7 +6,8 @@ export type Funds = { kind: "funds"; missing: number; address: string; /** A pay
 export type Signed = { kind: "signed"; file: RecoveryFile; /** Miner fee that this adds. It comes from the sats that are already paid. */ extra: number; rate: number };
 export type Plan = Signed | Funds | { kind: "same" };
 
-const fees = (f: RecoveryFile) => (f.job?.steps ?? []).reduce((s, x) => s + x.fee, 0);
+/** All miner fees of the signed job. */
+export const fees = (f: RecoveryFile) => (f.job?.steps ?? []).reduce((s, x) => s + x.fee, 0);
 async function orFunds(run: () => Plan | Promise<Plan>, utxos: () => Promise<Utxo[]>): Promise<Plan> {
   try {
     return await run();

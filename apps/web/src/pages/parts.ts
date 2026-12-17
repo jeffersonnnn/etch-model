@@ -111,7 +111,7 @@ const inked = (s: string) => s === "in_block" || s === "ok";
 /** One numbered square for each piece, plus the list and the page. The state is in text too, not only in colour. A square is cut line by line once, when it gets its ink. */
 export function boxes(list: BoxView[], label: string): HTMLElement {
   let fresh = 0;
-  return h("ol", { class: "boxes", "aria-label": label }, list.map((b, i) => {
+  return h("ol", { class: "boxes", "aria-label": label, style: `--n:${list.length}` }, list.map((b, i) => {
     const id = `${b.key} ${b.seed ?? ""}`;
     const cut = !!b.seed && inked(b.state) && lastState.get(id) !== b.state;
     lastState.set(id, b.state);

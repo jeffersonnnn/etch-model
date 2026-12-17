@@ -75,7 +75,7 @@ def press(a):
         tried.append(dict(method=method, bytes=len(raw), bpp=round(len(raw) * 8 / n0, 3), loss_rise=round(dl, 4), ok=ok)); say("tried", **tried[-1])
         if ok and (best is None or len(raw) < len(best[0])): best = (raw, mdl, method)
         return dl, ok
-    S = quant.curvature(w, c, cb[:8]); say("curvature")
+    S = quant.curvature(w, c, cb[:8], np.bincount(A, minlength=c.vocab)); say("curvature")
     # error-aware search: the loss rises smoothly with D, so a few tries find the largest D that passes
     lo, hi = None, None; D = 3e-6; left = a.tries
     while left and (time.time() < end - 60 or best is None):

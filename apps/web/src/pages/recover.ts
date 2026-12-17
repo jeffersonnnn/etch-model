@@ -1,5 +1,4 @@
 // /recover: only the recovery file and public Bitcoin APIs. This page makes no request to our server.
-import { paymentState } from "@etch/btc";
 import { copy } from "../content/copy";
 import { publicRate } from "../lib/actions";
 import { fill, int, sats } from "../lib/format";
@@ -63,8 +62,10 @@ export function recover(): View {
     panels();
     if (j.file.job) return begin();
     loop = poll(async () => {
-      const pay = paymentState(f.quote, await chainFor(f.network).utxos(f.payAddress));
+      const pay = await j.payment();
       if (closed) return;
+      // The job was signed in another file, so the sats here are only the rest. Never ask for a payment then.
+      if (pay.started) { work.clear(); state.set("started", () => p("notice notice--bad", c.started)); return; }
       state.set(pay, () => p("", pay.state === "none" ? c.unpaid : pay.state === "under" ? fill(c.under, { RECEIVED: sats(pay.received), MISSING: sats(pay.missing) }) : c.unsigned));
       if (pay.state === "none") return work.clear();
       work.set(["unsigned", pay.state, pay.missing], () => pay.state === "under" ? payTo(f.payAddress, pay.missing) : chooseFile("recover-model", c.unsignedChoose, async (file) => {

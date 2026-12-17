@@ -1,9 +1,9 @@
-// Attacks on the server and on the browser logic that uses it. `test.failing` is an open bug in apps/web:
-// when it is repaired, the test turns red. Then remove `.failing`.
+// Attacks on the server and on the browser logic that uses it. Each one worked before its repair.
 import { expect, test } from "bun:test";
-import { begin, blocks, pay, setup } from "../../web/test/kit";
+import { begin, blocks, N, pay, RAN, setup } from "../../web/test/kit";
 import { checkQuote } from "../../web/src/lib/check";
-import { LocalRecs } from "../../web/src/lib/store";
+import { startEtch } from "../../web/src/lib/etch";
+import { MemoryRecs } from "../../web/src/lib/store";
 import { browser, MINT, ORD, quoteFor, readyModel, REFUND, wallet, world } from "./helpers";
 
 const slowBody = () => {
@@ -49,9 +49,9 @@ test("limit: one holder session removes the fee for any person who has it", asyn
   }
 });
 
-// ---------------------------------------------------------------- open bugs in apps/web
+// ---------------------------------------------------------------- the browser logic
 
-test.failing("WEB: a second payment after the job was signed is shown on the finished page", async () => {
+test("WEB: a second payment after the job was signed is shown on the finished page", async () => {
   const k = await setup();
   const { etch, f } = await begin(k);
   await etch.refresh();
@@ -65,7 +65,7 @@ test.failing("WEB: a second payment after the job was signed is shown on the fin
   expect(s.payment?.received).toBe(f.quote.total);
 });
 
-test.failing("WEB: a late payment with extra sats is not burned at a rate that the user never accepted", async () => {
+test("WEB: a late payment with extra sats is not burned at a rate that the user never accepted", async () => {
   const k = await setup();
   const { etch, f } = await begin(k);
   await etch.refresh();
@@ -77,7 +77,7 @@ test.failing("WEB: a late payment with extra sats is not burned at a rate that t
   expect(spent).toBeLessThanOrEqual(f.quote.minerFee + f.quote.buffer);
 });
 
-test.failing("WEB: a changed fee address is found", async () => {
+test("WEB: a changed fee address is found", async () => {
   const k = await setup();
   const q = await k.api.quote(k.ask);
   const file = await k.api.file(k.modelId);
@@ -85,7 +85,7 @@ test.failing("WEB: a changed fee address is found", async () => {
   expect(() => checkQuote(k.ask, evil, file, "regtest")).toThrow();
 });
 
-test.failing("WEB: a changed engine id is found", async () => {
+test("WEB: a changed engine id is found", async () => {
   const k = await setup();
   const q = await k.api.quote(k.ask);
   const file = await k.api.file(k.modelId);
@@ -94,13 +94,37 @@ test.failing("WEB: a changed engine id is found", async () => {
   expect(() => checkQuote(k.ask, evil, file, "regtest")).toThrow();
 });
 
-test.failing("WEB: localStorage (5 MB) holds the signed job of a 3 MB model after the payment", async () => {
+test("WEB: without storage for the signed job there is no key and no payment", async () => {
   const k = await setup(3_000_000);
-  const m = new Map<string, string>();
-  const storage = { getItem: (a: string) => m.get(a) ?? null, removeItem: (a: string) => void m.delete(a), setItem: (a: string, v: string) => { if (v.length > 5_200_000) throw new Error("QuotaExceededError"); m.set(a, v); } } as unknown as Storage;
-  k.deps.store = new LocalRecs(storage);
-  const { etch, f } = await begin(k);
-  await etch.refresh();
-  pay(k.w, f.payAddress, f.quote.total);
-  expect((await etch.refresh()).phase).toBe("writing");
+  const q = await k.api.quote(k.ask);
+  const store = new MemoryRecs(true); // what openStore gives when IndexedDB does not work
+  await expect(startEtch({ ...k.deps, store }, k.ask, q, await k.api.file(k.modelId), N, RAN)).rejects.toThrow("can not store");
+  expect(await store.list()).toEqual([]);
+});
+
+test("five strangers with slow uploads do not stop a paid job", async () => {
+  const w = world();
+  const q = (await quoteFor(w, await readyModel(w))).j;
+  const { f, job } = await browser(w, q);
+  await w.post(`/api/quote/${q.id}/address`, { payAddress: f.payAddress });
+  const bad = Array.from({ length: 5 }, slowBody);
+  const open = bad.map((b, n) => w.req("/api/etch", { method: "POST", body: b.s, headers: { "content-type": "application/json", "content-length": "1000" }, ip: `198.51.100.${n}`, duplex: "half" } as any));
+  await Bun.sleep(20);
+  const send = (id: string) => Promise.race([w.post(`/api/etch?quote=${id}`, { quoteId: q.id, job }), Bun.sleep(1500).then(() => ({ status: 0 }))]);
+  const unpaid = (await quoteFor(w, q.modelId)).j;
+  expect((await send(unpaid.id)).status).toBe(503); // a quote without a payment gets no place of its own
+  expect((await send(q.id)).status).toBe(201);
+  bad.forEach((b) => b.end());
+  await Promise.all(open);
+});
+
+test("one broken fee source alone is marked", async () => {
+  const w = world();
+  expect((await w.get("/api/fees")).j.disagree).toBe(false);
+  w.net.only = { "1": 400, "3": 400, "6": 400, "144": 400 };
+  w.t.offset = 31_000;
+  expect((await w.get("/api/fees")).j).toMatchObject({ sources: ["blockstream"], disagree: true });
+  w.net.only = { "1": 3, "3": 3, "6": 3, "144": 3 };
+  w.t.offset = 62_000;
+  expect((await w.get("/api/fees")).j.disagree).toBe(false);
 });

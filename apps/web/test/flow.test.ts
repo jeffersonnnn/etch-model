@@ -6,7 +6,7 @@ import { checkQuote, makeRecovery, Mismatch } from "../src/lib/check";
 import { readFromChain, ReadError, type Source } from "../src/lib/chain";
 import { Etch, startEtch } from "../src/lib/etch";
 import { LocalJob } from "../src/lib/recover";
-import { begin, blocks, N, pay, setup, type Kit } from "./kit";
+import { begin, blocks, N, pay, RAN, setup, type Kit } from "./kit";
 
 const src = (name: string): Source => ({ name, url: (t) => `${name}:${t}` });
 const chainFetch = (k: Kit, change: (name: string, txid: string, hex: string) => string = (_, __, h) => h) => async (u: string) => {
@@ -257,6 +257,6 @@ describe("a server or an API that lies", () => {
     const n = k.out.length;
     await expect(k.api.submit("x", f as never)).rejects.toThrow("private key");
     expect(k.out.length).toBe(n);
-    await expect(startEtch(k.deps, k.ask, { ...(await k.api.quote(k.ask)), quote: { ...f.quote, total: 1 } }, await k.api.file(k.modelId), N)).rejects.toThrow(Mismatch);
+    await expect(startEtch(k.deps, k.ask, { ...(await k.api.quote(k.ask)), quote: { ...f.quote, total: 1 } }, await k.api.file(k.modelId), N, RAN)).rejects.toThrow(Mismatch);
   });
 });

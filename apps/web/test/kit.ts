@@ -1,10 +1,14 @@
 import { addressToScript, importRecovery, type Network } from "@etch/btc";
-import { ORD, readyModel, REFUND, world, type World } from "../../server/test/helpers";
+import { ENGINE, ORD, OWNER, readyModel, REFUND, world, type World } from "../../server/test/helpers";
 import { Api } from "../src/lib/api";
 import { Etch, startEtch, type Deps } from "../src/lib/etch";
+import { PINS } from "../src/lib/pins";
 import { MemoryRecs } from "../src/lib/store";
 import type { QuoteAsk, QuoteView } from "../src/lib/types";
 
+PINS.regtest = { feeAddress: OWNER, engine: ENGINE }; // what the build does from the environment
+/** The preview is tested on its own. */
+export const RAN = { previewReady: () => true };
 /** The real server code in this process, a fake chain, and a spy on everything that leaves the browser. */
 export async function setup(size = 900) {
   const w = world();
@@ -27,7 +31,7 @@ export type Kit = Awaited<ReturnType<typeof setup>>;
 export const N: Network = "regtest";
 export async function begin(k: Kit, checked = true) {
   const q: QuoteView = await k.api.quote(k.ask);
-  const rec = await startEtch(k.deps, k.ask, q, await k.api.file(k.modelId), N);
+  const rec = await startEtch(k.deps, k.ask, q, await k.api.file(k.modelId), N, RAN);
   const etch = new Etch(k.deps, q.id);
   if (checked) await etch.confirmFile(rec.file);
   return { q, rec, etch, f: importRecovery(rec.file) };

@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { quote, payAddressOfTest } from "./bird-quote";
 import { Model } from "@etch/engine";
+import { readPins } from "../src/lib/pins";
 
 const root = path.resolve(import.meta.dir, "..");
 const dist = path.join(root, "dist");
@@ -10,6 +11,7 @@ export async function buildSite() {
   const raw = new Uint8Array(fs.readFileSync(path.join(root, "public/bird.etch")));
   await Model.decode(raw); // a broken file stops the build
   const bird = { bytes: raw.length, params: 260_032, bytesBefore: 1_056_540, sizes: quote(raw.length, payAddressOfTest) };
+  const pins = readPins(process.env); // a wrong pin stops the build
   const tmp = `${dist}.next`;
   fs.rmSync(tmp, { recursive: true, force: true });
   const run = async (entry: string, define: Record<string, string> = {}, splitting = true) => {
@@ -20,7 +22,7 @@ export async function buildSite() {
     return { name: `/assets/${name}`, sizes };
   };
   const worker = await run("src/worker/model.worker.ts", {}, false);
-  const main = await run("src/main.ts", { WORKER_URL: JSON.stringify(worker.name), BIRD: JSON.stringify(bird) });
+  const main = await run("src/main.ts", { WORKER_URL: JSON.stringify(worker.name), BIRD: JSON.stringify(bird), ETCH_PINS: JSON.stringify(pins) });
   const css = await run("src/base.css");
   fs.cpSync(path.join(root, "public"), tmp, { recursive: true });
   fs.writeFileSync(path.join(tmp, "index.html"), fs.readFileSync(path.join(root, "index.html"), "utf8").replace("%CSS%", css.name).replace("%JS%", main.name));

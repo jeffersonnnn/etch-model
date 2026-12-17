@@ -63,5 +63,6 @@ export function loadConfig(env: Env = process.env) {
     tokenMint: env.TOKEN_MINT?.trim() || null,
     solanaRpc: env.SOLANA_RPC?.trim() || null,
     holderMin: num(env.HOLDER_MIN, 1_000_000),
+    solPay: network === "mainnet" && env.SOL_PAY_ENABLE === "1", // see docs/PAY-WITH-SOL.md
   };
 }

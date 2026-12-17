@@ -12,3 +12,4 @@ export { ESPLORA, EsploraSource } from "./esplora";
 export { readInscription, readModel, type ReadOptions } from "./reader";
 export { verifyJob, type VerifyPolicy } from "./verify";
 export { contentSplit } from "./split";
+export { PAGE_TYPE, escapeHtml, pageTemplate } from "./page";

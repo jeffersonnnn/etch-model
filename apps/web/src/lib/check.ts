@@ -1,6 +1,7 @@
 // The server makes the quote, and this file does not trust it. The same price is calculated here again, and the
 // rules that we promise on the site (15%, 3,000 sats, 546 on each inscription) are fixed in the browser.
-import { addressToScript, contentSplit, createRecovery, importRecovery, MAX_PIECE_BYTES, PAGE_TOKEN, quote, type Content, type Network, type Quote, type RecoveryFile } from "@etch/btc";
+import { addressToScript, contentSplit, createRecovery, importRecovery, MAX_PIECE_BYTES, PAGE_TYPE, pageTemplate, quote, type Content, type Network, type Quote, type RecoveryFile } from "@etch/btc";
+import { PINS, type Pins } from "./pins";
 import type { QuoteAsk, QuoteView } from "./types";
 
 export class Mismatch extends Error {
@@ -8,7 +9,7 @@ export class Mismatch extends Error {
     super(`The server's answer does not match what your browser calculated (${what}).`);
   }
 }
-export const RULES = { percent: 15, minFee: 3000, postage: 546, bufferPercent: 10, minBuffer: 1000, maxPage: 4000 };
+export const RULES = { percent: 15, minFee: 3000, postage: 546, bufferPercent: 10, minBuffer: 1000, maxRate: 5 };
 
 const stable = (v: unknown): string => JSON.stringify(v, (_, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
 export const same = (a: unknown, b: unknown) => stable(a) === stable(b);
@@ -24,10 +25,12 @@ export function validAddress(address: string, network: Network): boolean {
 }
 
 /** Throws Mismatch. Returns the pieces, and the quote that was calculated here. */
-export function checkQuote(ask: QuoteAsk, q: QuoteView, file: Uint8Array, network: Network): { pieces: Content[]; quote: Quote } {
+export function checkQuote(ask: QuoteAsk, q: QuoteView, file: Uint8Array, network: Network, pins: Pins = PINS): { pieces: Content[]; quote: Quote } {
   const no = (what: string): never => { throw new Mismatch(what); };
   const i = q.input;
-  const m = i?.meta as { name?: unknown; about?: unknown; prompt?: unknown } | undefined;
+  const m = i?.meta as { name?: unknown; about?: unknown; prompt?: unknown; engine?: unknown } | undefined;
+  const pin = pins[network];
+  if (!pin && network === "mainnet") no("this site was built without the fee address and the engine of mainnet");
   if (q.modelId !== ask.modelId) no("another model");
   if (q.network !== network || i.network !== network) no("another network");
   if (i.ordinalsAddress !== ask.ordinalsAddress) no("the address for the inscriptions");
@@ -36,8 +39,11 @@ export function checkQuote(ask: QuoteAsk, q: QuoteView, file: Uint8Array, networ
   const fee = i.serviceFee;
   if (fee && !fee.waived && !(fee.percent <= RULES.percent && fee.min <= RULES.minFee)) no("the service fee");
   if (q.waived !== !!fee?.waived || (!q.waived && q.feeAddress !== i.feeAddress)) no("the service fee address");
+  if (pin && i.feeAddress !== pin.feeAddress) no("the service fee address");
+  if (pin && m!.engine !== pin.engine) no("the engine");
   if ((i.postage ?? RULES.postage) > RULES.postage || (i.bufferPercent ?? 0) > RULES.bufferPercent || (i.minBuffer ?? 0) > RULES.minBuffer) no("the amounts");
-  if (!i.page || !i.page.template.includes(PAGE_TOKEN) || i.page.template.length > RULES.maxPage) no("the page");
+  // The page is code that stays on the chain, so every byte of it must be ours.
+  if (i.page?.contentType !== PAGE_TYPE || i.page.template !== pageTemplate(String(m!.name), String(m!.engine))) no("the page");
   if (q.pieceBytes !== MAX_PIECE_BYTES) no("the size of a piece");
   const pieces = contentSplit(file, q.pieceBytes, q.pieceType);
   let local: Quote;
@@ -49,6 +55,12 @@ export function checkQuote(ask: QuoteAsk, q: QuoteView, file: Uint8Array, networ
   if (!same(local, q.quote)) no("the price");
   if (q.expiresAt !== local.expiresAt) no("the end time of the price");
   return { pieces, quote: local };
+}
+/** One broken fee source must not set the price. `open` is the rate that this browser read by itself. */
+export function checkRate(rate: number, open: number | null, disagree: boolean): void {
+  if (open === null ? disagree : rate > RULES.maxRate * Math.max(1, open))
+    throw new Error(open === null ? "The fee sources do not agree now, and your browser can not check the rate. Nothing was paid. Try again in a few minutes."
+      : `The price uses ${rate} sat/vB, but a public source says ${open}. Nothing was paid. Ask for a new price in a few minutes.`);
 }
 /** Makes the one-time key. Every check runs again on the file that will hold the money. */
 export function makeRecovery(ask: QuoteAsk, q: QuoteView, file: Uint8Array, network: Network): RecoveryFile {

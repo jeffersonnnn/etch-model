@@ -2,7 +2,7 @@ export type FeeRates = {
   /** sat/vB for the next block, about 3 blocks, about 6 blocks, about a day. */
   fast: number; medium: number; slow: number; economy: number;
   sources: string[];
-  /** The sources are more than 3 times apart for `fast` or `medium`. Show a warning. */
+  /** The sources are more than 3 times apart for `fast` or `medium`, or more than 5 times for another tier. Show a warning. */
   disagree: boolean;
 };
 export type MempoolFees = { fastestFee: number; halfHourFee: number; hourFee: number; economyFee?: number; minimumFee?: number };
@@ -31,7 +31,7 @@ export function mergeFees(mempool: MempoolFees | null, blockstream: BlockstreamF
     if (a[i] === 1 && c[i]! < 1) return c[i]!;
     const lo = Math.min(a[i]!, c[i]!);
     const hi = Math.max(a[i]!, c[i]!);
-    if (i < 2 && hi > 3 * lo) disagree = true;
+    if (hi > (i < 2 ? 3 : 5) * lo) disagree = true;
     return Math.min(hi, 3 * lo);
   });
   for (let i = 2; i >= 0; i--) rates[i] = Math.max(rates[i]!, rates[i + 1]!); // a faster tier never costs less

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1920, height=1080"><title>Etch a Model</title>
+<style>
+@font-face{font-family:Chonburi;src:url("assets/fonts/chonburi-400.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"Libre Franklin";src:url("assets/fonts/libre-franklin-500.woff2") format("woff2");font-weight:500}
+@font-face{font-family:"Libre Franklin";src:url("assets/fonts/libre-franklin-700.woff2") format("woff2");font-weight:700}
+*{box-sizing:border-box;margin:0}html,body{width:1920px;height:1080px;overflow:hidden;background:#14227f}
+#main{position:relative;width:1920px;height:1080px;overflow:hidden;background:#14227f;font:500 30px/1.35 "Libre Franklin",sans-serif;color:#14227f}
+#page{position:absolute;inset:0;transform-origin:50% 50%}canvas{position:absolute;left:0;top:0;width:1920px;height:1080px;display:block}
+.cap{position:absolute;inset:0;pointer-events:none}.cap>*{position:absolute}h1,h2,.url,.story{font-family:Chonburi,serif;font-weight:400}
+.ln{display:block;white-space:nowrap}.m{display:inline-block;overflow:hidden;padding:.12em .04em .24em;margin:-.12em -.04em -.24em;vertical-align:top}.w,.sw{display:inline-block}
+.side{left:1010px;width:850px}
+#c1 h2{top:190px;font-size:112px;line-height:1.12}#c1 .tag{top:478px;font-weight:700;font-size:30px}#c1 .story{top:548px;font-size:54px;line-height:1.36}
+#c2 .card{left:100px;bottom:90px;width:1130px;height:262px;background:#14227f}#c2 .in{left:152px;bottom:90px;width:1040px;height:262px;color:#f5ccd0;padding-top:46px}#c2 h2{font-size:92px;line-height:1.15}#c2 p{font-size:34px;margin-top:14px}
+#c3 h2,#c5 h2,#c5b h2{top:130px;font-size:96px;line-height:1.14}#c3 h2{top:400px;font-size:122px}
+#c4 h2{left:100px;top:88px;font-size:78px;line-height:1.14;color:#f5ccd0}
+#win{position:absolute;left:-3px;top:-67px;width:1926px;height:1150px;border:3px solid #f5ccd0;border-radius:16px 16px 0 0;opacity:0}#win .bar{position:absolute;left:0;top:0;width:100%;height:64px;background:#f5ccd0;border-radius:12px 12px 0 0;display:flex;align-items:center;gap:13px;padding:0 24px}#win i{width:17px;height:17px;border-radius:50%;border:3px solid #14227f}#win b{margin-left:24px;flex:1;max-width:900px;height:42px;background:#fff1f1;border-radius:21px;font:500 25px/42px "Libre Franklin";padding:0 24px}
+#site>*{position:absolute;opacity:0}#site .hd{left:1010px;top:64px;display:flex;gap:18px;align-items:center;font:400 36px Chonburi}#site .hd img{width:60px;height:60px}
+#site .lb{left:1010px;top:226px;font:400 42px Chonburi}#site .bx{left:1010px;top:296px;width:560px;height:84px;background:#fff1f1;border:2px solid #14227f;font:500 32px/80px "Libre Franklin";padding:0 24px;white-space:nowrap}
+#site .bt{left:1588px;top:296px;width:262px;height:84px}#btn{width:100%;height:100%;background:#14227f;color:#fff1f1;font:700 32px/84px "Libre Franklin";text-align:center}
+#site .story{left:1010px;top:420px;width:840px;font-size:60px;line-height:1.36}#curw{left:1742px;top:346px;width:64px;height:80px}#cur{width:64px;height:80px;transform-origin:10% 5%}
+#c6 h2{left:0;width:100%;text-align:center;top:42px;font-size:84px;line-height:1.14;color:#f5ccd0}
+#c7{color:#f5ccd0}#c7 h1{top:170px;font-size:132px;line-height:1.1}#c7 .row{top:668px;display:flex;align-items:center;gap:26px}#mark{width:100px;height:100px;outline:3px solid #f5ccd0}#c7 .url{font-size:70px;line-height:1.2;color:#ff7a45}#status{top:812px;font-size:29px;line-height:1.4;white-space:pre-line;max-width:800px}
+</style>
+<script src="assets/gsap.min.js"></script><script src="words.js"></script><script src="data.js"></script><script src="engrave.js"></script></head>
+<body><div id="main" data-composition-id="main" data-start="0" data-duration="30.9" data-width="1920" data-height="1080" data-fps="30">
+<div id="page"><canvas id="gl"></canvas><canvas id="ov"></canvas>
+<div id="win"><div class="bar"><i></i><i></i><i></i><b>etchamodel.com</b></div></div>
+<div id="site" class="clip cap" data-start="23.20" data-duration="3.70" data-track-index="3"><div class="hd"><img src="assets/mark.svg" alt="">Etch a Model</div><div class="lb">Start a story</div><div class="bx">Once there was a small bird who</div><div class="bt"><div id="btn">Write the rest</div></div><div class="story" id="s2">Once there was a small bird who</div><div id="curw"><svg id="cur" viewBox="0 0 32 40"><path d="M3 2v29l7.500-6.500 5 12 6-2.600-5-11.700h10z" fill="#ff5a1c" stroke="#fff1f1" stroke-width="2.600" stroke-linejoin="round"/></svg></div></div>
+</div>
+<div id="c1" class="clip cap" data-start="0.00" data-duration="4.90" data-track-index="2"><h2 class="side">This bird is<br>an AI model.</h2><p class="side tag">Small Bird, 260,032 parameters. It writes stories:</p><p class="side story" id="s1">Once there was a small bird who</p></div>
+<div id="c2" class="clip cap" data-start="6.60" data-duration="2.70" data-track-index="2"><div class="card"></div><div class="in"><h2>Its ink is numbers.</h2><p>Each line is as thick as the model weight under it.</p></div></div>
+<div id="c3" class="clip cap" data-start="10.60" data-duration="1.70" data-track-index="2"><h2 class="side">Cut it into<br>pieces.</h2></div>
+<div id="c4" class="clip cap" data-start="12.60" data-duration="6.70" data-track-index="2"><h2>Write each piece into a Bitcoin block.</h2></div>
+<div id="c5" class="clip cap" data-start="19.60" data-duration="2.10" data-track-index="2"><h2 class="side">Read them back.<br>Check every<br>hash.</h2></div>
+<div id="c5b" class="clip cap" data-start="21.60" data-duration="1.75" data-track-index="3"><h2 class="side">One wrong<br>byte and it<br>will not run.</h2></div>
+<div id="c6" class="clip cap" data-start="23.60" data-duration="3.20" data-track-index="2"><h2>It runs in your browser.</h2></div>
+<div id="c7" class="clip cap" data-start="26.85" data-duration="4.05" data-track-index="2"><h1 class="side">Put your AI<br>model on<br>Bitcoin</h1><div class="side row"><img id="mark" src="assets/mark.svg" alt="Etch a Model"><div class="url">etchamodel.com</div></div><p class="side" id="status"></p></div>
+<audio id="mix" src="assets/audio/mix.wav" data-start="0" data-duration="30.9" data-track-index="9" data-volume="1"></audio>
+</div><script src="film.js"></script></body></html>

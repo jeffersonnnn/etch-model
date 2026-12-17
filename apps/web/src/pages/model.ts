@@ -62,7 +62,7 @@ export function modelPage(ctx: Ctx, id: string): View {
         const done = all.filter((b) => b.state === "ok").length;
         if (all.length > 1) tell(fill(c.reading, { DONE: done, ALL: all.length }));
         emit("boxes", { read: all });
-        grid.set([shas, all.map((b) => [b.state, b.source])], () => boxes(all.map((b) => ({ seed: b.kind === "piece" ? shas[b.index] : k.manifestId, key: b.kind === "piece" ? `piece-${b.index}` : "manifest", label: b.kind === "piece" ? fill(copy.run.piece, { N: b.index + 1 }) : copy.run.list, state: b.state, text: c[b.state] + (b.state === "ok" && b.source ? ` (${fill(c.from, { SOURCE: b.source })})` : "") })), c.pieces));
+        grid.set([shas, all.map((b) => [b.state, b.source])], () => boxes(all.map((b) => ({ seed: b.kind === "piece" ? shas[b.index] : `${id} manifest`, key: b.kind === "piece" ? `piece-${b.index}` : "manifest", label: b.kind === "piece" ? fill(copy.run.piece, { N: b.index + 1 }) : copy.run.list, state: b.state, text: c[b.state] + (b.state === "ok" && b.source ? ` (${fill(c.from, { SOURCE: b.source })})` : "") })), c.pieces));
       };
       let seen: ReadBox[] = [];
       if (isEtchId(id) && !shas.length) void ctx.api.etch(id).then((v) => { shas = v.manifest.json?.pieces.map((x) => x.sha256) ?? []; if (seen.length) show(seen); }, () => undefined);

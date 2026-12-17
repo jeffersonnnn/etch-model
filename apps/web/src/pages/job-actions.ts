@@ -34,7 +34,7 @@ export function feePanel(o: { rate: () => Promise<number>; look: (r: number) => 
   }), { "data-action": "raise-look" });
   return h("details", { class: "panel panel--fee", "data-panel": "fee" }, h("summary", {}, o.title ?? c.title), p("", c.body), r.el, look, out);
 }
-export function refundPanel(o: { network: Network; address: string; rate: () => Promise<number>; look: (r: number) => Promise<Sweep | null>; send: (s: Sweep) => Promise<string>; open?: boolean }) {
+export function refundPanel(o: { network: Network; address: string; rate: () => Promise<number>; look: (r: number) => Promise<Sweep | null>; send: (s: Sweep) => Promise<string>; open?: boolean; /** The job is complete, and only late sats go back. */ leftover?: boolean }) {
   const c = copy.refund;
   const r = field({ name: "refund-rate", label: copy.recover.rate, type: "number" });
   const out = h("div", { class: "panel__result", "aria-live": "polite" });
@@ -42,8 +42,8 @@ export function refundPanel(o: { network: Network; address: string; rate: () => 
   const look = btn(c.look, () => void busy(look, out, async () => {
     const s = await o.look(Number(r.value));
     if (!s) return [p("", c.none)];
-    const go = btn(c.go, () => void busy(go, out, async () => { const t = await o.send(s); return [p("", c.sent), link(`${explorer(o.network)}/tx/${t}`, t)]; }), { class: "btn btn--danger", "data-action": "refund-go" });
+    const go = btn(o.leftover ? c.leftoverGo : c.go, () => void busy(go, out, async () => { const t = await o.send(s); return [p("", c.sent), link(`${explorer(o.network)}/tx/${t}`, t)]; }), { class: "btn btn--danger", "data-action": "refund-go" });
     return [p("", fill(c.back, { VALUE: sats(s.value), ADDRESS: o.address, FEE: sats(s.fee) })), go];
   }), { "data-action": "refund-look" });
-  return h("details", { class: "panel panel--refund", "data-panel": "refund", open: o.open }, h("summary", {}, c.title), p("", c.body), r.el, look, out);
+  return h("details", { class: "panel panel--refund", "data-panel": "refund", open: o.open }, h("summary", {}, c.title), p("", o.leftover ? c.leftover : c.body), r.el, look, out);
 }

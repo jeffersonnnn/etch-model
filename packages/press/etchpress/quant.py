@@ -11,8 +11,9 @@ from .model import forward, names
 Q = 4  # steps of 2^(1/4)
 
 
-def curvature(w, c, batches):
-    """Row and column factors of the Fisher diagonal for every matrix. Labels are drawn from the model."""
+def curvature(w, c, batches, freq=None):
+    """Row and column factors of the Fisher diagonal for every matrix. Labels are drawn from the model.
+    freq: how often each word is in the whole text. The batches alone miss most of the rare words."""
     dev = w["emb"].device
     P = {k: v.detach() for k, v in w.items()}
     S = {}; n = 0
@@ -31,14 +32,20 @@ def curvature(w, c, batches):
                 if nm == "emb_in":
                     f = torch.bincount(x.reshape(-1), minlength=c.vocab).float()
                     a, b = f, g2.sum(0)
+                    if c.arch == "gpt2":   # the position table is added to the same place, so it has the same gradient
+                        gp = y.grad.float().pow(2).sum(0); r = torch.zeros(c.seq, device=dev); r[: gp.shape[0]] = gp.sum(1)
+                        if "pos" in S: S["pos"][0].add_(r); S["pos"][1].add_(gp.sum(0))
+                        else: S["pos"] = [r, gp.sum(0)]
                 else: a, b = g2.sum(0), x.detach().float().reshape(-1, x.shape[-1]).pow(2).sum(0)
                 if nm in S: S[nm][0].add_(a); S[nm][1].add_(b)
                 else: S[nm] = [a.clone(), b.clone()]
     for k in S: S[k] = (S[k][0] / n, S[k][1] / n)
+    if freq is not None:
+        f = torch.as_tensor(freq, device=dev).float() + 0.5; S["emb_in"] = (f / f.sum(), S["emb_in"][1])
     return S
 
 
-def steps(S, w, c, D, rows=True, cols=True, clamp=24):
+def steps(S, w, c, D, rows=True, cols=True, clamp=60):
     """base, row and col exponents (ints) for each matrix at distortion D."""
     out = {}
     for nm, sh, kind in names(c):
@@ -46,8 +53,9 @@ def steps(S, w, c, D, rows=True, cols=True, clamp=24):
             m = float(w[nm].abs().mean()) + 1e-8
             out[nm] = (int(round(Q * math.log2(m / 48))), None, None); continue
         if nm == "pos":
-            out[nm] = (int(round(Q * math.log2(float(w[nm].std()) / 2 + 1e-9))), torch.zeros(sh[0]).long(), torch.zeros(sh[1]).long()); continue
-        if nm == "emb":
+            r, k = S["pos"]; seen = r > 0; r = torch.where(seen, r, r[seen].mean())   # places that the text did not reach count as average
+            M = torch.outer(r, k) / k.sum()
+        elif nm == "emb":
             a, b = S["emb_in"]; M = torch.outer(a, b)
             if c.tied: M = M + torch.outer(*S["head"])
         else: M = torch.outer(*S[nm])

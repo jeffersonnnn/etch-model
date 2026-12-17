@@ -16,12 +16,13 @@ export async function startStage(o: StageOptions) {
   const gl = h("canvas", { class: "home-canvas", "aria-hidden": "true" }), ov = h("canvas", { class: "home-canvas", "aria-hidden": "true" });
   document.body.prepend(gl, ov);
   const body = document.body.classList;
-  const drop = () => { gl.remove(); ov.remove(); body.remove("home-live", "home-film"); };
+  const drop = () => { gl.remove(); ov.remove(); body.remove("home-live", "home-film", "home-apart"); };
   o.signal.addEventListener("abort", drop, { once: true });
   let scene: any;
   try { scene = await createScene(gl, ov, { ints: o.ints, pr: Math.min(devicePixelRatio, 1.5), light }); } catch (e) { drop(); throw e; }
   if (o.signal.aborted) { scene.close(); throw new Error("closed"); }
 
+  if (still) scene.S.nextBlink = Infinity;
   const x: any = { drag: 0, ratio: o.ratio, bad: -1, badT: 0, shake: 0, cost: 0.5, part: 0.13, pieces: 1, filled: 0, bar: 96 };
   const secs = [...o.root.querySelectorAll<HTMLElement>("[data-bg]")], pins = secs.map((s, i) => (i ? (s.firstElementChild as HTMLElement) : s)), stages = secs.map((s) => s.querySelector<HTMLElement>(".stage")!);
   const texts = secs.map((s, i) => (i ? [...s.querySelectorAll<HTMLElement>(".tx,.notes,.gal__title")] : [])), seenAt: number[] = [], last = secs.length - 1;
@@ -32,8 +33,8 @@ export async function startStage(o: StageOptions) {
   const rectOf = (i: number, pinned: boolean): Rect => {
     const a = stages[i]!.getBoundingClientRect(), b = pins[i]!.getBoundingClientRect();
     if (!pinned) return { x: a.left, y: a.top, w: a.width, h: a.height };
-    // The portrait of the first screen stays in the window and keeps a free line under it for the hint.
-    if (!i) { const y = geo[0]!.top + a.top - b.top; return { x: a.left, y, w: a.width, h: Math.min(a.height, scene.vh - y) - 30 }; }
+    // The portrait of the first screen fits in the window with a free line under it for the hint. It scrolls until the section ends.
+    if (!i) { const y = geo[0]!.top + a.top - b.top; return { x: a.left, y: y - Math.min(scrollY, Math.max(0, geo[0]!.top + geo[0]!.h - scene.vh)), w: a.width, h: Math.min(a.height, scene.vh - y) - 30 }; }
     return { x: a.left, y: a.top - b.top, w: a.width, h: a.height };
   };
   function measure() {
@@ -69,8 +70,10 @@ export async function startStage(o: StageOptions) {
       const rt = k < last ? cl((scrollY - end) / vh) : 0;
       secs.forEach((_, i) => i && fade(i, i === k ? 1 - ss(0.02, 0.3, rt) : i === n ? ss(0.66, 0.92, rt) : 0));
       if (rt > 0.5) now0 = n;
+      $(".hint").style.visibility = k || rt > 0.005 ? "hidden" : ""; // the portrait stays in the window, so the hint must not scroll over it
       o.size(k === 1 ? ss(0.36, 0.88, p) : k > 1 ? 1 : 0);
     } else {
+      $(".hint").style.visibility = "";
       secs.forEach((_, i) => {
         const r = rectOf(i, false);
         if (i) fade(i, 1);
@@ -96,7 +99,7 @@ export async function startStage(o: StageOptions) {
     scrollTo({ top: 0, behavior: "instant" });
     ys = 0;
     x.bar = $(".bar").offsetHeight;
-    film = { t: still ? 9.4 : 0, r: rectOf(0, live) };
+    film = { t: still ? 14.6 : 0, r: rectOf(0, live) };
     body.add("home-film");
     rest.forEach((e) => (e.inert = true));
     $(".bar button").focus({ preventScroll: true });
@@ -156,7 +159,7 @@ export async function startStage(o: StageOptions) {
   return {
     play, stop, speak: () => scene.speak() as void,
     get busy() { return !!film || (live && now0 > 0 && now0 < last); },
-    drag(v: boolean) { dragTo = +v; wake(); },
+    drag(v: boolean) { dragTo = +v; body.toggle("home-apart", v); wake(); },
     tamper(i: number) { x.bad = i; if (i >= 0) { x.badT = 0; x.shake = 1; } wake(); },
     cost(scale: number, part: number, pieces: number) { costTo = scale; x.part = part; x.pieces = pieces; wake(); },
   };

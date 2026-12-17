@@ -49,7 +49,7 @@ export class Api {
   readQuote = (id: string) => this.get<QuoteView>(`/api/quote/${id}`);
   setAddress = (id: string, payAddress: string) => this.post<{ payAddress: string }>(`/api/quote/${id}/address`, { payAddress });
   utxos = (addr: string) => this.get<{ utxos: Utxo[] }>(`/api/address/${addr}/utxos`);
-  submit = (quoteId: string, job: Job) => this.post<EtchView>("/api/etch", { quoteId, job }, 180_000);
+  submit = (quoteId: string, job: Job) => this.post<EtchView>(`/api/etch?quote=${quoteId}`, { quoteId, job }, 600_000);
   etch = (id: string) => this.get<EtchView>(`/api/etch/${id}`);
   txHex = async (txid: string) => (await this.call(`/api/chain/tx/${txid}`, {}, 60_000)).text();
   gallery = (before?: number | null) => this.get<Gallery>(`/api/gallery?limit=24${before ? `&before=${before}` : ""}`);

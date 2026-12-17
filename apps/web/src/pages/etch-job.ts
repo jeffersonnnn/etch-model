@@ -3,14 +3,14 @@ import { EsploraSource, ESPLORA, type RecoveryFile } from "@etch/btc";
 import { copy } from "../content/copy";
 import { publicRate } from "../lib/actions";
 import { Etch, type State } from "../lib/etch";
-import { clock, fill, int, sats } from "../lib/format";
+import { clock, fill, int, rate, sats } from "../lib/format";
 import { explorer, ordinals } from "../lib/network";
 import { poll } from "../lib/poll";
 import { openStore } from "../lib/store";
 import type { Box, Network } from "../lib/types";
 import { btcWallets } from "../lib/wallet/btc";
 import { feePanel, payTo, refundPanel } from "./job-actions";
-import { boxes, type BoxView, type Ctx, type View } from "./parts";
+import { boxes, pageHead, problemBox, type BoxView, type Ctx, type View } from "./parts";
 import { btn, download, emit, h, link, p, reason, region, status } from "./ui";
 
 export const chainFor = (n: Network) => new EsploraSource(n === "regtest" ? ["http://127.0.0.1:1"] : ESPLORA[n]);
@@ -38,7 +38,7 @@ export function etchJob(ctx: Ctx, id: string): View {
   const progress = region("boxes");
   const newer = region("newer");
   const actions = region("actions");
-  const el = h("div", { class: "etch-job", "data-phase": "loading" }, title, say.el, step.el, newer.el, progress.el, actions.el);
+  const el = h("div", { class: "etch-job", "data-phase": "loading" }, pageHead(id, title), say.el, step.el, newer.el, progress.el, actions.el);
   let etch: Etch;
   let volatile = false;
   const ready = openStore().then(({ store, kind }) => { volatile = kind === "memory"; etch = new Etch({ api: ctx.api, store, chain: chainFor }, id); });
@@ -48,7 +48,7 @@ export function etchJob(ctx: Ctx, id: string): View {
   function words(s: State, f: RecoveryFile | null): (string | false | null)[] {
     const why = s.problem && !["missing", "offline"].includes(s.phase) ? fill(c.reason, { REASON: s.problem }) : null;
     const t: Partial<Record<State["phase"], string>> = {
-      missing: c.missing, offline: c.offline, no_key: c.noKey, sending: c.sending, writing: c.writing, stuck: c.stuck, repair: c.repair, needs_file: c.needsFile, rejected: c.rejected, done: c.done, final: c.done, cancelled: c.cancelled, mismatch: c.mismatch,
+      missing: c.missing, offline: c.offline, no_key: c.noKey, sending: c.sending, writing: c.writing, stuck: c.stuck, repair: s.ask ? undefined : c.repair, needs_file: c.needsFile, rejected: c.rejected, done: c.done, final: c.done, cancelled: c.cancelled, mismatch: c.mismatch,
       refunded: fill(c.refunded, { VALUE: sats(s.rec?.refund?.value ?? 0) }),
     };
     const over = f && s.payment?.state === "over" ? fill(copy.pay.over, { EXTRA: sats(s.payment.received - f.quote.total) }) : null;
@@ -87,10 +87,28 @@ export function etchJob(ctx: Ctx, id: string): View {
       });
       return;
     }
+    if (s.ask && (s.phase === "price_rose" || s.phase === "repair")) {
+      const ask = s.ask;
+      step.set(["ask", s.phase, ask], () => {
+        const note = h("div", { "aria-live": "polite" });
+        const run = (fn: () => Promise<State>) => async (e: MouseEvent) => {
+          const b = e.currentTarget as HTMLButtonElement;
+          b.disabled = true;
+          note.replaceChildren();
+          try { draw(await fn(), await etch.file()); } catch (x) { note.replaceChildren(problemBox(reason(x))); }
+          b.disabled = false;
+        };
+        return h("section", { class: "pay-step", "data-step": "ask" }, h("h2", {}, pay.askTitle),
+          h("dl", { class: "pay-to__facts ask" }, h("div", {}, h("dt", {}, pay.askExtra), h("dd", { class: "pay-to__amount", "data-sats": ask.extra }, sats(ask.extra))), h("div", {}, h("dt", {}, pay.askRate), h("dd", { class: "pay-to__amount" }, rate(ask.rate)))),
+          p("", pay.ask), note,
+          h("div", { class: "actions" }, btn(pay.askYes, run(() => etch.acceptCost(ask)), { class: "btn btn--main", "data-action": "accept-cost" }), s.phase === "price_rose" && btn(pay.oldRate, run(() => etch.signAtOldRate()), { "data-action": "old-rate" })));
+      });
+      return;
+    }
     if (f && s.rec && (s.phase === "pay" || s.phase === "under" || s.phase === "need_funds" || s.phase === "price_rose") && !(s.phase === "pay" && s.payment?.received)) {
       const due = s.phase === "pay" ? f.quote.total : s.funds?.missing ?? 0;
       const sent = s.rec.sent?.at(-1);
-      step.set([s.phase, due, s.funds?.waiting, sent?.txid, s.payment?.expired], () => {
+      step.set([s.phase, due, s.funds?.waiting, sent?.txid, s.payment?.expired, s.ask], () => {
         const miss = { MISSING: sats(due), RECEIVED: sats(s.payment?.received ?? 0) };
         const text = s.phase === "pay" ? pay.who : s.funds?.waiting ? pay.waitBlock : fill(s.phase === "under" ? pay.under : s.phase === "price_rose" ? pay.rose : pay.need, miss);
         const note = status();
@@ -126,7 +144,7 @@ export function etchJob(ctx: Ctx, id: string): View {
     }
     if (["no_key", "needs_file", "missing"].includes(s.phase)) {
       step.set(["import", s.phase], () => h("section", { "data-step": "import" },
-        s.phase === "missing" ? link("/recover", copy.recover.title, { class: "btn" }) : chooseFile("recovery-import", c.choose, async (file) => { await etch.importFile(await file.text()); loop.now(); }, copy.file.checkHint),
+        s.phase === "missing" ? link("/recover", copy.recover.title, { class: "btn btn--main" }) : chooseFile("recovery-import", c.choose, async (file) => { await etch.importFile(await file.text()); loop.now(); }, copy.file.checkHint),
         s.phase === "no_key" && link(`/etch?model=${s.view!.modelId}`, c.startAgain)));
       return;
     }
@@ -141,7 +159,7 @@ export function etchJob(ctx: Ctx, id: string): View {
     const all = [...v.pieces, v.manifest, v.page];
     progress.set([f?.modelSha256, all.map((b) => [b.state, b.height, b.txid])], () => {
       // A piece has its own hash. The list and the page get their hash late, so their squares come from the hash of the model.
-      const seed = (b: Box) => (b.kind === "piece" ? v.manifest.json?.pieces[b.index]?.sha256 ?? f?.pieces[b.index]?.sha256 : null) ?? `${id} ${b.kind} ${b.index}`;
+      const seed = (b: Box) => (b.kind === "piece" ? v.manifest.json?.pieces[b.index]?.sha256 ?? f?.pieces[b.index]?.sha256 : null) ?? `${id} ${b.kind === "piece" ? b.index : b.kind}`;
       const one = (b: Box): BoxView => ({
         seed: seed(b),
         key: b.kind === "piece" ? `piece-${b.index}` : b.kind, label: b.kind === "piece" ? fill(c.piece, { N: b.index + 1 }) : b.kind === "manifest" ? c.list : c.page, state: b.state,
@@ -155,10 +173,11 @@ export function etchJob(ctx: Ctx, id: string): View {
   function drawActions(s: State, f: RecoveryFile | null, n: Network) {
     const running = ["writing", "stuck", "repair", "rejected", "need_funds", "sending"].includes(s.phase);
     const raise = !!f?.job && ["writing", "stuck", "repair", "rejected"].includes(s.phase);
-    const refund = !!f && (running || ["under", "price_rose", "refunded", "cancelled", "offline", "missing", "mismatch", "expired"].includes(s.phase));
-    actions.set([raise, refund, s.phase === "stuck", s.rec?.rev], () => [
+    const leftover = s.leftover > 0 && ["done", "final"].includes(s.phase);
+    const refund = !!f && (running || leftover || ["needs_file", "under", "price_rose", "refunded", "cancelled", "offline", "missing", "mismatch", "expired"].includes(s.phase));
+    actions.set([raise, refund, s.leftover > 0, leftover, s.phase === "stuck", s.rec?.rev], () => [
       raise && feePanel({ rate: () => rateNow(n), look: etch.planRaise, apply: async (x) => { await etch.applyRaise(x); loop.now(); } }),
-      refund && refundPanel({ network: n, address: f!.refundAddress, rate: () => rateNow(n), look: etch.planRefund, send: async (x) => { const t = await etch.applyRefund(x); loop.now(); return t; } }),
+      refund && refundPanel({ leftover, network: n, address: f!.refundAddress, rate: () => rateNow(n), look: etch.planRefund, send: async (x) => { const t = await etch.applyRefund(x); loop.now(); return t; } }),
     ]);
   }
   return { el, title: copy.nav.etch, close: () => loop.stop() };

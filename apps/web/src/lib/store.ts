@@ -15,7 +15,12 @@ export type Rec = {
   addressSet?: boolean;
   /** A wallet said that it sent this payment. */
   sent?: { txid: string; value: number; at: number }[];
-  refund?: { txid: string; value: number; at: number };
+  /** `rest`: only a later payment went back. The job itself is complete. */
+  refund?: { txid: string; value: number; at: number; rest?: boolean };
+  /** The miner fees that the visitor said yes to, when they are more than the price. */
+  okFees?: number;
+  /** A top-up that the page asked for. A payment of exactly this amount is a yes to `okFees`. */
+  offer?: { missing: number; before: number; okFees: number };
   /** The compressed model, until the job is signed. Then the job holds it. */
   etch?: Uint8Array;
 };
@@ -25,7 +30,12 @@ export interface RecStore {
   /** One atomic step. Returns what is stored after it. */
   update(id: string, fn: (old: Rec | undefined) => Rec): Promise<Rec>;
   remove(id: string): Promise<void>;
+  /** Writes and deletes this many bytes. Throws when the browser can not keep them. */
+  probe(bytes: number): Promise<void>;
 }
+const noStore = () => new Error("This browser can not store the signed job, so we stopped before the payment. Use a normal window (not a private one), free some disk space, or try another browser.");
+/** Space for the signed job: hex of the model, and some room for a second signature. */
+export const jobBytes = (model: number) => Math.ceil(model * 2.1 + 500_000);
 /** Two tabs can write. The newest revision wins, and one job never takes the key of another job. */
 export function guard(old: Rec | undefined, next: Rec): Rec {
   if (!old) return next;
@@ -34,6 +44,9 @@ export function guard(old: Rec | undefined, next: Rec): Rec {
 }
 
 export class MemoryRecs implements RecStore {
+  /** `refuse`: the browser has no storage. Reading works, a payment does not start. */
+  constructor(private refuse = false) {}
+  probe = async (_: number) => { if (this.refuse) throw noStore(); };
   m = new Map<string, string>();
   private etch = new Map<string, Uint8Array>();
   private read(id: string): Rec | undefined {
@@ -54,24 +67,7 @@ export class MemoryRecs implements RecStore {
   remove = async (id: string) => void (this.m.delete(id), this.etch.delete(id));
 }
 
-/** For browsers that block IndexedDB. It keeps the recovery file, and not the copy of the model. */
-export class LocalRecs implements RecStore {
-  private k = (id: string) => `etch:rec:${id}`;
-  constructor(private s: Storage = localStorage) {}
-  get = async (id: string) => {
-    const t = this.s.getItem(this.k(id));
-    return t ? (JSON.parse(t) as Rec) : undefined;
-  };
-  list = async () => Object.keys(this.s).filter((k) => k.startsWith("etch:rec:")).map((k) => JSON.parse(this.s.getItem(k)!) as Rec);
-  update = async (id: string, fn: (old: Rec | undefined) => Rec) => {
-    const old = await this.get(id);
-    const { etch: _, ...r } = guard(old, fn(old));
-    this.s.setItem(this.k(id), JSON.stringify(r));
-    return r;
-  };
-  remove = async (id: string) => this.s.removeItem(this.k(id));
-}
-
+const PROBE = "~probe";
 const done = <T>(r: IDBRequest<T>) => new Promise<T>((ok, fail) => ((r.onsuccess = () => ok(r.result)), (r.onerror = () => fail(r.error))));
 export class IdbRecs implements RecStore {
   private constructor(private db: IDBDatabase) {}
@@ -84,7 +80,23 @@ export class IdbRecs implements RecStore {
   }
   private store = (mode: IDBTransactionMode) => this.db.transaction("recovery", mode, { durability: "strict" }).objectStore("recovery");
   get = (id: string) => done<Rec | undefined>(this.store("readonly").get(id));
-  list = () => done<Rec[]>(this.store("readonly").getAll());
+  list = async () => (await done<Rec[]>(this.store("readonly").getAll())).filter((r) => r.id !== PROBE);
+  probe = async (bytes: number) => {
+    const end = (t: IDBTransaction) => new Promise<void>((ok, fail) => ((t.oncomplete = () => ok()), (t.onabort = t.onerror = () => fail(t.error))));
+    try {
+      const w = this.store("readwrite");
+      const data = new Uint8Array(bytes); // random at both ends and zero between: the size counts, not the content
+      crypto.getRandomValues(data.subarray(0, 1024));
+      w.put({ id: PROBE, data });
+      await end(w.transaction);
+      const back = await done<{ data: Uint8Array } | undefined>(this.store("readonly").get(PROBE));
+      if (back?.data.length !== bytes) throw new Error("the data did not come back");
+    } catch {
+      throw noStore();
+    } finally {
+      await this.remove(PROBE).catch(() => undefined);
+    }
+  };
   update = (id: string, fn: (old: Rec | undefined) => Rec) =>
     new Promise<Rec>((ok, fail) => {
       const s = this.store("readwrite");
@@ -107,19 +119,15 @@ export class IdbRecs implements RecStore {
   remove = async (id: string) => void (await done(this.store("readwrite").delete(id)));
 }
 
-let opened: Promise<{ store: RecStore; kind: "idb" | "local" | "memory" }> | null = null;
+let opened: Promise<{ store: RecStore; kind: "idb" | "memory" }> | null = null;
+/** A signed job is large, so only IndexedDB is good enough. Without it nobody pays. */
 export const openStore = () =>
   (opened ??= (async () => {
     try {
       const store = await IdbRecs.open();
       void navigator.storage?.persist?.().catch(() => false); // ask the browser not to clean it up
       return { store, kind: "idb" as const };
-    } catch { /* next */ }
-    try {
-      localStorage.setItem("etch:test", "1");
-      localStorage.removeItem("etch:test");
-      return { store: new LocalRecs(), kind: "local" as const };
     } catch {
-      return { store: new MemoryRecs(), kind: "memory" as const };
+      return { store: new MemoryRecs(true), kind: "memory" as const };
     }
   })());

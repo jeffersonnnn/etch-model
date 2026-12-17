@@ -11,6 +11,7 @@ import { Holders } from "./holders";
 import { clientIp, RateLimiter } from "./limits";
 import { Models } from "./models";
 import { fillTags } from "./og";
+import { solRoutes } from "./sol";
 import { isId, sameSecret, sha256, UserError } from "./util";
 
 export type Deps = { chain?: ChainSource | null; fetch?: typeof fetch; now?: () => number; log?: (s: string) => void };
@@ -140,25 +141,35 @@ export function createApp(cfg: Config, deps: Deps = {}) {
   });
   app.get("/api/quote/:id", (c) => c.json(etches.readQuote(id(c))));
   app.post("/api/quote/:id/address", async (c) => {
-    take(c, "quote", 60);
+    take(c, "address", 120);
     return c.json(etches.setAddress(id(c), (await body(c)).payAddress));
   });
   app.get("/api/address/:addr/utxos", async (c) => c.json(await etches.utxos(c.req.param("addr"))));
   // Signed jobs are large: check one at a time. The upload is not in the line, so a slow client stops nobody else.
+  // ?quote=<id> of a paid quote has its own places, so strangers can not fill them. Without it there are 5 places.
   let line: Promise<unknown> = Promise.resolve();
-  const sending = new Set<string>();
+  const sending = new Map<string, number>();
+  let strangers = 0;
   app.post("/api/etch", async (c) => {
-    take(c, "etch", 60);
-    const ip = c.var.ip;
-    if (sending.has(ip) || sending.size >= 5) throw new UserError(503, "Many jobs arrive now. Your payment is safe. Try again in a minute.", "busy");
-    sending.add(ip);
+    const quoteId = c.req.query("quote") ?? "";
+    const size = isId(quoteId) ? await etches.paidSize(quoteId) : null;
+    const key = size ? `quote:${quoteId}` : c.var.ip;
+    if (size) limit.take("paid", quoteId, 400, HOUR);
+    else take(c, "etch", 60);
+    const n = sending.get(key) ?? 0;
+    if (n >= (size ? 3 : 1) || (!size && strangers >= 5)) throw new UserError(503, "Many jobs arrive now. Your payment is safe. Try again in a minute.", "busy");
+    sending.set(key, n + 1);
+    if (!size) strangers++;
     try {
-      const raw = await Promise.race([read(c, cfg.maxEtch * 2.1 + 2e6), Bun.sleep(120_000).then(() => { throw new UserError(400, "The request took too long. Try again.", "timeout"); })]);
+      const raw = await Promise.race([read(c, size ?? cfg.maxEtch * 2.1 + 2e6), Bun.sleep(size ? 600_000 : 120_000).then(() => { throw new UserError(400, "The request took too long. Try again.", "timeout"); })]);
       const run = line.then(() => etches.submit(parse(raw)));
       line = run.catch(() => undefined);
       return c.json(await run, 201);
     } finally {
-      sending.delete(ip);
+      if (!size) strangers--;
+      const left = sending.get(key)! - 1;
+      if (left) sending.set(key, left);
+      else sending.delete(key);
     }
   });
   app.get("/api/etch/:id", (c) => polled(c, etches.view(id(c))));
@@ -203,6 +214,7 @@ export function createApp(cfg: Config, deps: Deps = {}) {
   app.get("/api/votes", (c) => c.json(holders.votes()));
   app.post("/api/votes/challenge", async (c) => (take(c, "sign", 60), c.json(holders.voteChallenge(await body(c)))));
   app.post("/api/votes", async (c) => (take(c, "sign", 60), c.json(await holders.vote(await body(c)))));
+  solRoutes(app, { cfg, db, now, fetch: f, etches, log, body, take, id });
   app.all("/api/*", () => {
     throw new UserError(404, "There is nothing here.", "not_found");
   });

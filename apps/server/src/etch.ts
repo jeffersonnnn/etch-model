@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
-  addressToScript, contentSplit, makeManifest, MAX_PIECE_BYTES, PAGE_TOKEN, parseInscriptions, paymentState, quote, SERVICE_FEE,
+  addressToScript, contentSplit, makeManifest, MAX_PIECE_BYTES, PAGE_TOKEN, parseInscriptions, PAGE_TYPE, pageTemplate, paymentState, quote, SERVICE_FEE,
   type ChainSource, type Job, type Quote, type QuoteInput, type Utxo,
 } from "@etch/btc";
 import { Broadcaster, FileStore, type JobReport, type PieceReport } from "@etch/btc/server";
@@ -10,14 +10,9 @@ import type { Config } from "./config";
 import type { DB, EtchRow, ModelRow, QuoteRow } from "./db";
 import type { FeeService } from "./fees";
 import type { Models } from "./models";
-import { cleanText, escapeHtml, newId, readUntrusted, sha256, UserError, writeAtomic } from "./util";
+import { cleanText, newId, readUntrusted, sha256, UserError, writeAtomic } from "./util";
 
-const PAGE_TYPE = "text/html;charset=utf-8";
 const PIECE_TYPE = "application/octet-stream";
-export const pageTemplate = (name: string, engineId: string) =>
-  // The link is in two parts: some ord mirrors rewrite "/content/<id>" in HTML to another host, which their own CSP then blocks.
-  `<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>${escapeHtml(name)}</title><body><script type=module>let m=${PAGE_TOKEN};(await import("/con"+"tent/${engineId}")).mount(m)</script>`;
-
 type Expect = { modelSha256: string; pieces: { size: number; sha256: string }[] };
 type Report = JobReport & { version: 1 };
 export type EtchDeps = { cfg: Config; db: DB; now: () => number; chain: ChainSource | null; fees: FeeService; models: Models; log: (s: string) => void; fetch: typeof fetch };
@@ -195,6 +190,13 @@ export class Etches {
 
   // ---------------------------------------------------------------- etch
 
+  /** The largest body that a paid quote can send, or null: not known, not paid, or the chain did not answer. */
+  async paidSize(id: string): Promise<number | null> {
+    const q = this.q(id);
+    if (!q?.pay_address || !this.bc) return null;
+    if (!this.e(id) && (await this.utxos(q.pay_address).catch(() => null))?.payment.missing !== 0) return null;
+    return (JSON.parse(q.expect) as Expect).pieces.reduce((s, p) => s + p.size, 0) * 2.1 + 2e6;
+  }
   async submit(b: any) {
     const { bc, chain } = this.needChain();
     if (holdsKey(b)) throw new UserError(400, "This request holds a private key. We did not keep it. Send only the public job.", "private_key");

@@ -4,6 +4,7 @@ import type { Config } from "./config";
 export type Fees = FeeRates & { rate: number; tier: string; raw: { mempool: unknown; blockstream: unknown }; btcUsd: number | null; at: number; stale: boolean };
 export class FeeService {
   private last: Fees | null = null;
+  private both: { rate: number; at: number } | null = null;
   private tried = -Infinity;
   private running: Promise<Fees | null> | null = null;
   constructor(private cfg: Config, private f: typeof fetch, private now: () => number) {}
@@ -31,6 +32,9 @@ export class FeeService {
       this.price(),
     ]);
     this.tried = this.now();
+    // One source alone has nothing to compare with. It must stay near the last rate that two sources gave.
+    if (m?.sources.length === 2) this.both = { rate: m[this.cfg.feeTier], at: this.tried };
+    else if (m && !(this.both && this.tried - this.both.at < 3600_000 && m[this.cfg.feeTier] <= 5 * Math.max(this.both.rate, this.cfg.minFeeRate))) m.disagree = true;
     if (m) this.last = { ...m, rate: Math.max(this.cfg.minFeeRate, m[this.cfg.feeTier]), tier: this.cfg.feeTier, raw, btcUsd: price ?? this.last?.btcUsd ?? null, at: this.tried, stale: false };
     return this.last;
   }

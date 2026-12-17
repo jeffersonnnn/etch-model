@@ -3,7 +3,7 @@ import type { Manifest, Network, Quote, QuoteInput, PaymentState, Utxo } from "@
 export type { Manifest, Network, Quote, PaymentState, Utxo };
 
 export type Health = { ok: boolean; network: Network; etching: boolean; etchingOff: string | null; worker: boolean; queue: number; token: boolean };
-export type Fees = { network: Network; rate: number; tier: string; fast: number; medium: number; slow: number; economy: number; btcUsd: number | null; stale: boolean };
+export type Fees = { network: Network; rate: number; tier: string; fast: number; medium: number; slow: number; economy: number; btcUsd: number | null; stale: boolean; /** The sources are far apart, or only one answered. Show a warning. */ disagree: boolean };
 
 export type Stage = { stage: string; t?: number; [k: string]: unknown };
 export type PressReport = {

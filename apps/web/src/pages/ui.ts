@@ -31,7 +31,8 @@ export function link(href: string | null, text: Child, props: Props = {}): HTMLE
   return safe ? h("a", { href: safe, target: "_blank", rel: "noopener noreferrer", ...props }, text, h("span", { class: "sr-only" }, ` (${copy.common.newTab})`)) : h("span", {}, text);
 }
 export const status = (cls = "status") => h("p", { class: cls, role: "status", "aria-live": "polite" });
-export const reason = (e: unknown) => (e instanceof Error ? e.message : String(e));
+/** A browser says "Failed to fetch" or "Load failed" when a request got no answer. */
+export const reason = (e: unknown) => (e instanceof TypeError && /fetch|load failed/i.test(e.message) ? copy.common.noAnswer : e instanceof Error ? e.message : String(e));
 
 /** A part of a page that draws again only when its data changed, so a focus or a half typed text stays. */
 export function region(name: string, props: Props = {}) {

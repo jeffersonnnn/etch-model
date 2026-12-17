@@ -121,6 +121,7 @@ export const copy = {
     old: "This price is too old now.",
     refresh: "Get a new price",
     mismatch: "{REASON} So we stopped before any payment. Please tell us about it.",
+    disagree: "The fee sources do not agree now, or only one answered. The rate can be too high.",
     accept: "Make my key and recovery file", change: "Change the details",
   },
   file: {
@@ -152,6 +153,9 @@ export const copy = {
     expiredPaid: "If you did pay, leave this page open. A late payment still shows up here.",
     rose: "Your payment came after the price ended, and miners ask for more now. Send {MISSING} more, or sign at the old rate and accept that it can take longer.",
     oldRate: "Sign at the old rate",
+    askTitle: "The miner fee went up", askExtra: "More than the price and its buffer", askRate: "Fee rate now",
+    ask: "The extra comes out of the sats you already sent, so there's nothing more to pay. Your browser signs at this cost only if you agree.",
+    askYes: "Agree and sign",
     need: "The job needs {MISSING} more. Send it to the same address.",
     waitBlock: "Your extra payment is on its way. It can be used once it's in a block.",
   },
@@ -188,6 +192,7 @@ export const copy = {
     title: "Take my coins back",
     body: "This stops the job. Every sat that isn't in a block yet goes to your refund address. Pieces that are already in a block stay there.",
     look: "Show me what comes back", back: "{VALUE} goes to {ADDRESS}. The miner fee is {FEE}.", go: "Stop the job and send them",
+    leftover: "The job is complete. This sends back only the sats that came after it was signed.", leftoverGo: "Send them back",
     none: "There's nothing to send back. Either no payment arrived, or it's all in blocks already.", sent: "Sent. Here's the transaction.", more: "Look for more coins",
   },
   model: {
@@ -227,6 +232,7 @@ export const copy = {
     choose: "Choose your recovery file", bad: "We can't use that file. {REASON}",
     here: "Jobs in this browser", open: "Open", get: "Download the file",
     network: "Network", pay: "Payment address", refundTo: "Refund address",
+    started: "This job is signed already. Use the newer recovery file, or the browser where you started it. Do not pay again.",
     unpaid: "No payment has arrived at this address.", under: "{RECEIVED} arrived. The job needs {MISSING} more.",
     unsigned: "The payment is here, but this file was saved before the job was signed. Add the compressed .etch file to finish it, or take the coins back.",
     unsignedChoose: "Choose the .etch file", wrongModel: "That isn't the model of this job.",
@@ -235,6 +241,6 @@ export const copy = {
     rate: "Fee rate in sat/vB",
   },
   lost: { title: "There's no page here", body: "The link might be cut off. Model links have 32 letters and numbers after /m/.", home: "Go to the first page" },
-  common: { loading: "Loading", error: "Something went wrong. {REASON}", retry: "Try again", speed: "{N} tokens, {RATE} a second", newTab: "opens in a new tab" },
+  common: { loading: "Loading", noAnswer: "The request got no answer. Check your connection, then try again.", error: "Something went wrong. {REASON}", retry: "Try again", speed: "{N} tokens, {RATE} a second", newTab: "opens in a new tab" },
 };
 export type Copy = typeof copy;
