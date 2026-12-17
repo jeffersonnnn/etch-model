@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "strict": true, "noUncheckedIndexedAccess": true, "skipLibCheck": true, "noEmit": true, "allowImportingTsExtensions": true, "allowJs": true, "checkJs": false,
+    "types": ["bun"], "typeRoots": ["../../packages/btc/node_modules/@types"],
+    "paths": {
+      "@etch/btc": ["../../packages/btc/src/index.ts"],
+      "@etch/btc/server": ["../../packages/btc/src/server.ts"],
+      "@etch/btc/broadcaster": ["../../packages/btc/src/broadcaster.ts"],
+      "@etch/engine": ["../../packages/engine/src/engine.js"]
+    }
+  },
+  "include": ["src", "test", "scripts"]
+}

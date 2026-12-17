@@ -1,0 +1,49 @@
+// What a holder of the recovery file can do. No server is necessary for any of this.
+import { build, continueJob, contentSplit, ESPLORA, NeedFunds, sweep, type ChainSource, type Network, type RecoveryFile, type Sweep, type Utxo } from "@etch/btc";
+import type { Fetch } from "./api";
+
+export type Funds = { kind: "funds"; missing: number; address: string; /** A payment is on its way but not in a block. */ waiting: boolean };
+export type Signed = { kind: "signed"; file: RecoveryFile; /** Miner fee that this adds. It comes from the sats that are already paid. */ extra: number; rate: number };
+export type Plan = Signed | Funds | { kind: "same" };
+
+const fees = (f: RecoveryFile) => (f.job?.steps ?? []).reduce((s, x) => s + x.fee, 0);
+async function orFunds(run: () => Plan | Promise<Plan>, utxos: () => Promise<Utxo[]>): Promise<Plan> {
+  try {
+    return await run();
+  } catch (e) {
+    if (!(e instanceof NeedFunds)) throw e;
+    const u = await utxos().catch(() => [] as Utxo[]);
+    return { kind: "funds", missing: e.missing, address: e.address, waiting: u.some((x) => !x.confirmed) };
+  }
+}
+/** First signature, after the payment. `model` is the compressed file. */
+export function plan(f: RecoveryFile, model: Uint8Array, utxos: Utxo[], rate?: number): Promise<Plan> {
+  const first = f.pieces[0]!;
+  return orFunds(() => {
+    const file = build(f, contentSplit(model, first.size, first.contentType, first.contentEncoding), utxos, rate ? { feeRate: rate } : {});
+    return { kind: "signed", file, extra: 0, rate: rate ?? f.quote.feeRate };
+  }, async () => utxos).then((p) => (p.kind === "funds" ? { ...p, waiting: false } : p)); // build() takes unconfirmed sats too
+}
+/** Raise the fee, use a top-up, or repair a job. Signs again only what must change. */
+export const planContinue = (f: RecoveryFile, chain: ChainSource, rate: number): Promise<Plan> =>
+  orFunds(async () => {
+    const file = await continueJob(f, chain, { feeRate: rate });
+    return file === f || file.job!.rev === f.job!.rev ? { kind: "same" } : { kind: "signed", file, extra: Math.max(0, fees(file) - fees(f)), rate };
+  }, () => chain.utxos(f.payAddress));
+/** All sats that no block has spent go to the refund address. Null: there is nothing to send. */
+export const planRefund = (f: RecoveryFile, chain: ChainSource, rate: number): Promise<Sweep | null> => sweep(f, chain, { feeRate: rate, cancel: !!f.job });
+
+/** Fee rate from public APIs only. Null when none of them answers. */
+export async function publicRate(network: Network, f: Fetch = (i, o) => fetch(i, o)): Promise<number | null> {
+  if (network === "regtest") return 1;
+  for (const base of ESPLORA[network])
+    for (const [path, read] of [["/v1/fees/recommended", "halfHourFee"], ["/fee-estimates", "3"]] as const) {
+      if (path.startsWith("/v1") === base.includes("blockstream")) continue;
+      try {
+        const r = await f(base + path, { signal: AbortSignal.timeout(8000) });
+        const v = Number(((await r.json()) as Record<string, unknown>)[read]);
+        if (r.ok && v > 0 && v < 2000) return Math.max(1, v);
+      } catch { /* next */ }
+    }
+  return null;
+}

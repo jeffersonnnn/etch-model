@@ -1,0 +1,16 @@
+{
+  "name": "@etch/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "dev": "bun scripts/dev.ts",
+    "test": "bun test --timeout 60000 test",
+    "typecheck": "../../packages/btc/node_modules/.bin/tsc --noEmit -p .",
+    "copy": "bun scripts/copy.ts",
+    "e2e": "bun scripts/e2e.ts"
+  },
+  "dependencies": { "uqr": "^0.1.3" },
+  "devDependencies": { "playwright-core": "^1.66.0" }
+}
