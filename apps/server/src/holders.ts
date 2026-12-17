@@ -37,7 +37,7 @@ export class Holders {
   }
   token() {
     const { tokenMint, holderMin } = this.d.cfg;
-    return { live: this.live, address: tokenMint, message: tokenMint ? `Contract address: ${tokenMint}` : "Contract address: not live yet", ticker: "$ETCH", holderMin };
+    return { live: this.live, address: tokenMint, message: tokenMint ? `Contract address: ${tokenMint}` : "Contract address: coming soon", ticker: "$ETCH", holderMin };
   }
   private need(wallet?: unknown) {
     if (!this.live) throw new UserError(409, "The token is not live yet.", "token_not_live");

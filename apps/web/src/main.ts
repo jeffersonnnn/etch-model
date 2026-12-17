@@ -34,11 +34,12 @@ document.getElementById("app")!.append(
   h("header", { class: "header" }, link("/", [h("img", { src: "/mark.svg", alt: "", width: 38, height: 38 }), copy.site], { class: "logo" }), nav), main,
   h("footer", { class: "footer" }, h("div", { class: "footer__in" }, h("span", { class: "footer__name" }, copy.site), link("/recover", copy.nav.recover))));
 
-let mint: string | null = null;
+let mint: string | null = null, known = false;
+const soonBar = () => h("aside", { class: "contract-bar", "aria-label": copy.token.barLabel }, h("strong", {}, copy.token.barLabel), " ", h("span", {}, copy.token.soon));
 /** The contract address, at the top of every page. Only the address that our server gives, only on mainnet, and only when the token is live. */
 const contractBar = (a: string) => h("aside", { class: "contract-bar", "aria-label": copy.token.barLabel }, h("strong", {}, copy.token.barLabel), " ", h("code", {}, a), " ", copyButton(a, copy.token.barCopy), " ", link(`https://pump.fun/coin/${a}`, copy.token.buy));
 function showNotice() {
-  notice.replaceChildren(...(isTest(network) ? [testNotice(network)] : mint ? [contractBar(mint)] : []));
+  notice.replaceChildren(...(isTest(network) ? [testNotice(network)] : !known ? [] : [mint ? contractBar(mint) : soonBar()]));
 }
 function go(path: string) {
   history.pushState(null, "", path);
@@ -59,7 +60,7 @@ async function show(moved: boolean) {
   if (!asked && r?.name !== "recover") {
     asked = true;
     ctx.api.health().then((x) => { network = x.network; rememberNetwork(network); showNotice(); listeners.forEach((f) => f(network)); }, () => (asked = false));
-    ctx.api.token().then((t) => { mint = t.live && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(t.address ?? "") ? t.address : null; showNotice(); }, () => undefined);
+    ctx.api.token().then((t) => { mint = t.live && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(t.address ?? "") ? t.address : null; known = true; showNotice(); }, () => undefined);
   }
   let next: View;
   try {

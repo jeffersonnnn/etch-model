@@ -9,7 +9,7 @@ const sign = async (w: World, a: ReturnType<typeof wallet>, round: string, choic
 test("before the launch every endpoint says that the token is not live", async () => {
   const w = world();
   const a = wallet();
-  expect((await w.get("/api/token")).j).toMatchObject({ live: false, address: null, message: "Contract address: not live yet" });
+  expect((await w.get("/api/token")).j).toMatchObject({ live: false, address: null, message: "Contract address: coming soon" });
   for (const p of ["/api/holder/challenge", "/api/holder/verify", "/api/votes/challenge", "/api/votes"]) expect(await w.post(p, { wallet: a.address })).toMatchObject({ status: 409, j: { error: "The token is not live yet." } });
   expect((await w.get("/api/votes")).j).toMatchObject({ tokenLive: false, round: null });
 });
