@@ -27,20 +27,32 @@ All requests with a body must have a `Content-Length` (browsers send it).
 | `GET /api/models/:id` | `{id, state, position?, stages[], report, reason, file}`. States: `fetching`, `queued`, `pressing`, `ready`, `refused`, `failed`. `stages` has the press lines: `loaded`, `text`, `pruned`, `curvature`, `tried` (repeats). `report`: `bytes_before, bytes, params, bpp, loss_rise, sample_before, sample_after, ...` |
 | `GET /api/models/:id/file` | The `.etch` bytes. `X-Content-SHA256` holds the hash. |
 
-Unpaid models go away after 48 hours.
+Unpaid models go away after 48 hours. A model stays while sats are at its payment address, and for 30 days after the server last saw them there.
 
 ## Price, payment, etch
 
 | Route | Notes |
 |---|---|
-| `GET /api/fees` | `{rate, tier, fast, medium, slow, economy, raw: {mempool, blockstream}, disagree, btcUsd, at, stale}`. `rate` is the one in use. `raw.x` is null when that source is down. |
-| `POST /api/quote` | `{modelId, name (60), about (280), prompt (200), ordinalsAddress, refundAddress, holderSession?}`. Returns `{id, quote, input, pieceBytes, pieceType, pieces[], modelSha256, feeAddress, waived, totalUsd, expiresAt, payAddress}`. |
-| `GET /api/quote/:id` | The same data again. |
+| `GET /api/fees` | `{rate, speeds: {fast, normal, patient}, tier, fast, medium, slow, economy, patient, raw: {mempool, blockstream}, disagree, btcUsd, at, stale}`. `speeds` has the rate of each choice. `rate` is `speeds.normal`. The other names are the plain fee data. `raw.x` is null when that source is down. |
+| `POST /api/quote` | `{modelId, name (60), about (280), prompt (200), ordinalsAddress, refundAddress, speed?, holderSession?}`. Returns `{id, speed, speeds, quote, input, pieceBytes, pieceType, pieces[], modelSha256, feeAddress, waived, totalUsd, expiresAt, payAddress}`. |
+| `GET /api/quote/:id` | The same data again, without `speeds`. |
 | `POST /api/quote/:id/address` | `{payAddress}`. One address for each quote. Not after the quote expired. |
 | `GET /api/address/:addr/utxos` | `{utxos[], payment: {state: none/under/ok/over, received, missing, expired}}`. Only addresses from the route above. |
 | `POST /api/etch` | `{quoteId, job}`. A body with a private key gets 400 `private_key`. `no_payment`: try again in a minute. The same job twice is safe. |
-| `GET /api/etch/:id` | `{status, pieces[], manifest, page, transactions[], stuck[], reason, pageUrl, runUrl}`. Each entry: `{kind, index, size, state: not_sent/sent/in_block, txid, inscriptionId, height}`. `manifest.json` is the manifest. Status: `waiting_for_payment`, `active`, `done`, `final` (6 blocks), `needs_browser`, `rejected`. |
+| `GET /api/etch/:id` | `{status, speed, pieces[], manifest, page, transactions[], stuck[], reason, pageUrl, runUrl}`. Each entry: `{kind, index, size, state: not_sent/sent/in_block, txid, inscriptionId, height}`. `manifest.json` is the manifest. Status: `waiting_for_payment`, `active`, `done`, `final` (6 blocks), `needs_browser`, `rejected`. |
 | `GET /api/chain/tx/:txid` | Raw tx hex, for pieces, manifest and page of etched models. Check it with `checkPiece(hex, ref)`. |
+
+**Speed.** `speed` is `fast`, `normal` or `patient`. No value is `normal`. Another value gives 400 `bad_speed`. Send only the name: the server calculates the rate, and it ignores a rate in the request.
+
+| Speed | Rate |
+|---|---|
+| `fast` | The next-block rate of both sources, never below `normal`. |
+| `normal` | `FEE_TIER`, with `LIVE_FEES` when it is on. |
+| `patient` | The highest of 0.2 sat/vB, 2 times the purge rate, and 1.3 times the rate for about 144 blocks. Never above `normal`. The reasons are at `patientRate` in `packages/btc/src/fees.ts`. |
+
+`MIN_FEE_RATE` is a floor for all three. `quote.speed` and `input.speed` are there only for `fast` and `patient`, so quotes and recovery files without a speed stay valid. Pass `input` on without a change.
+
+**Slow jobs.** A signed job never expires and is never deleted. `stuck` lists a sent transaction after 3 hours, or after 24 hours at the patient rate. It also lists a transaction that a node refuses because of its fee. The server sends that one again, with pauses of 10 minutes at most. A job without news for 30 minutes is read each 3 minutes.
 
 Code `etching_off` (503): the network is off or not set up. `GET /api/health` has `etching` and `etchingOff` (the reason).
 

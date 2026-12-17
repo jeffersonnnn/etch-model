@@ -1,4 +1,5 @@
 import type { ContentSpec, PieceRef } from "./envelope";
+import type { Speed } from "./fees";
 import type { Network } from "./network";
 
 export type Sats = number;
@@ -24,6 +25,8 @@ export type Line = { vsize: number; fee: Sats };
 export type Quote = {
   network: Network;
   feeRate: number;
+  /** What the user picked. Not there: "normal". */
+  speed?: Speed;
   lines: { fund: Line; pieces: Line[]; commit: Line; manifest: Line; page: Line | null };
   minerFee: Sats;
   /** Sats that stay on the user's inscriptions. */

@@ -9,7 +9,7 @@ export type ModelRow = {
 };
 export type QuoteRow = {
   id: string; model_id: string; created: number; expires: number; name: string; about: string; prompt: string; ordinals: string; refund: string;
-  wallet: string | null; input: string; quote: string; expect: string; pay_address: string | null;
+  wallet: string | null; input: string; quote: string; expect: string; pay_address: string | null; /** The last time that sats were at the payment address. */ seen: number | null;
 };
 export type EtchRow = { id: string; pay_address: string; status: string; report: string; manifest: string; created: number; updated: number; hidden: number };
 export type RoundRow = { id: string; title: string; opened: number; closes: number; closed: number | null; result: string | null };
@@ -44,6 +44,7 @@ export function openDb(dir: string): DB {
   `);
   // rev = repo, file versions and press version. The same rev always gives the same result.
   if (!db.query("SELECT 1 FROM pragma_table_info('models') WHERE name = 'rev'").get()) db.exec("ALTER TABLE models ADD COLUMN rev TEXT");
+  if (!db.query("SELECT 1 FROM pragma_table_info('quotes') WHERE name = 'seen'").get()) db.exec("ALTER TABLE quotes ADD COLUMN seen INTEGER");
   db.exec("CREATE INDEX IF NOT EXISTS models_rev ON models(rev)");
   return db;
 }

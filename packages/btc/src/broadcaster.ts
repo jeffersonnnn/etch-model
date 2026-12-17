@@ -4,7 +4,7 @@ import { bytesToHex, parseTx } from "./tx";
 import { verifyJob, type VerifyPolicy } from "./verify";
 import type { ChainSource, Job, Step } from "./types";
 
-export type StepState = { txid: string; state: "waiting" | "sent" | "confirmed"; height?: number; blockHash?: string; sentAt?: number; attempts: number; error?: string };
+export type StepState = { txid: string; state: "waiting" | "sent" | "confirmed"; height?: number; blockHash?: string; sentAt?: number; attempts: number; error?: string; /** Refusals in a row because of the fee, and the time of the next try. */ low?: number; retryAt?: number; /** Times in a row that the network did not know the inputs. */ missing?: number };
 export type JobStatus = "active" | "done" | "final" | "needs_browser" | "rejected" | "cancelled";
 export type JobState = { id: string; rev: number; status: JobStatus; reason?: string; stuck: string[]; steps: Record<string, StepState>; updatedAt: number };
 export interface JobStore {
@@ -42,6 +42,10 @@ export function classify(message: string): Verdict {
   if (/network:|timed? ?out|fetch failed|econn|socket|429|\b50\d\b|unable to connect/.test(m)) return "retry";
   return "rejected";
 }
+
+const HOUR = 3600_000;
+/** How long a sent tx can wait before the page speaks of a low fee. The patient rate aims at about a day, so hours are normal there. */
+const patience = (job: Job, s: Step) => (job.quote?.speed === "patient" && s.fee / s.vsize <= job.quote.feeRate * 1.25 ? 24 : 3) * HOUR;
 
 export type BroadcasterOptions = { policy: VerifyPolicy; finalDepth?: number; stuckAfterMs?: number; now?: () => number; log?: (line: string) => void };
 export class Broadcaster {
@@ -113,7 +117,8 @@ export class Broadcaster {
           s.sentAt ??= this.now();
           if (spend.confirmed) Object.assign(s, { state: "confirmed", height: spend.height, blockHash: spend.blockHash });
           else this.toSent(s);
-          if (s.state === "sent" && this.now() - s.sentAt > (this.o.stuckAfterMs ?? 3 * 3600_000)) st.stuck.push(step.id);
+          delete s.low, delete s.retryAt, delete s.missing;
+          if (s.state === "sent" && this.now() - s.sentAt > (this.o.stuckAfterMs ?? patience(job, step))) st.stuck.push(step.id);
           continue;
         }
         // The user took the coins back. Our steps can pay more than the refund and replace it, so stop now.
@@ -164,6 +169,8 @@ export class Broadcaster {
     delete s.blockHash;
   }
   private async send(step: Step, s: StepState, st: JobState, problems: { status: JobStatus; reason: string }[]) {
+    // A full mempool can refuse a low fee for days. A piece is 800 KB of hex, so do not send it on every round.
+    if (s.retryAt && this.now() < s.retryAt) return void st.stuck.push(step.id);
     s.attempts++;
     try {
       await this.chain.broadcast(step.hex);
@@ -174,7 +181,14 @@ export class Broadcaster {
       if (verdict !== "known") {
         s.error = message;
         this.o.log?.(`${step.id}: ${verdict}: ${message}`);
-        if (verdict === "low_fee") st.stuck.push(step.id);
+        if (verdict === "low_fee") {
+          st.stuck.push(step.id);
+          s.low = (s.low ?? 0) + 1;
+          if (s.low >= 3) s.retryAt = this.now() + Math.min(600_000, 30_000 * 2 ** (s.low - 3));
+        } else if (verdict !== "retry") delete s.low, delete s.retryAt;
+        // Only misses in a row count: a slow tx can have many attempts of other kinds behind it.
+        if (verdict === "missing_inputs") s.missing = (s.missing ?? 0) + 1;
+        else if (verdict === "low_fee") delete s.missing;
         if (verdict === "rejected") problems.push({ status: "rejected", reason: `${step.id}: ${message}` });
         if (verdict === "missing_inputs") {
           for (const i of step.inputs) {
@@ -182,12 +196,12 @@ export class Broadcaster {
             if (sp.spent && sp.txid !== step.txid) return void problems.push({ status: "needs_browser", reason: `${step.id}: transaction ${sp.txid} spent the same input` });
           }
           // The payment tx itself can be gone (the wallet replaced it), or only late at this API.
-          if (step.kind === "fund" && s.attempts >= 5) problems.push({ status: "needs_browser", reason: "the payment transaction is gone: sign again with the new payment" });
+          if (step.kind === "fund" && s.missing! >= 5) problems.push({ status: "needs_browser", reason: "the payment transaction is gone: sign again with the new payment" });
         }
         return;
       }
     }
-    delete s.error;
+    delete s.error, delete s.low, delete s.retryAt, delete s.missing;
     s.sentAt ??= this.now();
     this.toSent(s);
   }

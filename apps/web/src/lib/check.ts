@@ -33,6 +33,7 @@ export function checkQuote(ask: QuoteAsk, q: QuoteView, file: Uint8Array, networ
   if (!pin && network === "mainnet") no("this site was built without the fee address and the engine of mainnet");
   if (q.modelId !== ask.modelId) no("another model");
   if (q.network !== network || i.network !== network) no("another network");
+  if ((i.speed ?? "normal") !== (ask.speed ?? "normal") || (q.speed ?? "normal") !== (ask.speed ?? "normal")) no("another speed");
   if (i.ordinalsAddress !== ask.ordinalsAddress) no("the address for the inscriptions");
   if (i.refundAddress !== ask.refundAddress) no("the refund address");
   if (!m || plain(m.name) !== plain(ask.name) || plain(m.about) !== plain(ask.about) || plain(m.prompt) !== plain(ask.prompt)) no("the name or the text");

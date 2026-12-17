@@ -1,9 +1,9 @@
 // What the server sends. Every text in here comes from a stranger or the chain: show it with textContent only.
-import type { Manifest, Network, Quote, QuoteInput, PaymentState, Utxo } from "@etch/btc";
-export type { Manifest, Network, Quote, PaymentState, Utxo };
+import type { Manifest, Network, Quote, QuoteInput, PaymentState, Speed, Utxo } from "@etch/btc";
+export type { Manifest, Network, Quote, PaymentState, Speed, Utxo };
 
 export type Health = { ok: boolean; network: Network; etching: boolean; etchingOff: string | null; worker: boolean; queue: number; token: boolean };
-export type Fees = { network: Network; rate: number; tier: string; fast: number; medium: number; slow: number; economy: number; btcUsd: number | null; stale: boolean; /** The sources are far apart, or only one answered. Show a warning. */ disagree: boolean };
+export type Fees = { network: Network; rate: number; /** The rate of each choice. */ speeds?: Record<Speed, number>; tier: string; fast: number; medium: number; slow: number; economy: number; btcUsd: number | null; stale: boolean; /** The sources are far apart, or only one answered. Show a warning. */ disagree: boolean };
 
 export type Stage = { stage: string; t?: number; [k: string]: unknown };
 export type PressReport = {
@@ -15,9 +15,9 @@ export type ModelView = {
   file: { size: number; sha256: string; url: string } | null;
 };
 
-export type QuoteAsk = { modelId: string; name: string; about: string; prompt: string; ordinalsAddress: string; refundAddress: string; holderSession?: string };
+export type QuoteAsk = { modelId: string; name: string; about: string; prompt: string; ordinalsAddress: string; refundAddress: string; /** Not there: normal. */ speed?: Speed; holderSession?: string };
 export type QuoteView = {
-  id: string; modelId: string; network: Network; expiresAt: number; waived: boolean; feeAddress: string | null; quote: Quote; totalUsd: number | null;
+  id: string; modelId: string; network: Network; expiresAt: number; waived: boolean; feeAddress: string | null; quote: Quote; speed?: Speed; /** Only in the answer to a new quote: the rate of each choice at that moment. */ speeds?: Record<Speed, number>; totalUsd: number | null;
   input: Omit<QuoteInput, "pieces">; pieceBytes: number; pieceType: string; pieces: { size: number; sha256: string }[]; modelSha256: string; payAddress: string | null;
 };
 
@@ -25,7 +25,7 @@ export type BoxState = "not_sent" | "sent" | "in_block";
 export type Box = { kind: "piece" | "manifest" | "page"; index: number; size: number | null; state: BoxState; txid: string | null; inscriptionId: string | null; height: number | null };
 export type EtchStatus = "waiting_for_payment" | "active" | "done" | "final" | "needs_browser" | "rejected" | "cancelled";
 export type EtchView = {
-  id: string; modelId: string; network: Network; name: string; about: string; prompt: string; status: EtchStatus; reason: string | null; stuck: string[]; revision: number | null;
+  id: string; modelId: string; network: Network; name: string; about: string; prompt: string; status: EtchStatus; speed?: Speed; reason: string | null; stuck: string[]; revision: number | null;
   payAddress: string | null; total: number; minimum: number; expiresAt: number; createdAt: number; updatedAt: number;
   pieces: Box[]; manifest: Box & { json: Manifest | null }; page: Box;
   transactions: { id: string; kind: string; state: string; txid: string; height: number | null }[];

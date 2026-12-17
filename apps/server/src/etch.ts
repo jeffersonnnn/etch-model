@@ -2,8 +2,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
-  addressToScript, contentSplit, makeManifest, MAX_PIECE_BYTES, PAGE_TOKEN, parseInscriptions, PAGE_TYPE, pageTemplate, paymentState, quote, SERVICE_FEE,
-  type ChainSource, type Job, type Quote, type QuoteInput, type Utxo,
+  addressToScript, contentSplit, makeManifest, MAX_PIECE_BYTES, PAGE_TOKEN, parseInscriptions, PAGE_TYPE, pageTemplate, paymentState, quote, SERVICE_FEE, SPEEDS,
+  type ChainSource, type Job, type Quote, type QuoteInput, type Speed, type Utxo,
 } from "@etch/btc";
 import { Broadcaster, FileStore, type JobReport, type PieceReport } from "@etch/btc/server";
 import type { Config } from "./config";
@@ -16,7 +16,7 @@ const PIECE_TYPE = "application/octet-stream";
 type Expect = { modelSha256: string; pieces: { size: number; sha256: string }[] };
 type Report = JobReport & { version: 1 };
 export type EtchDeps = { cfg: Config; db: DB; now: () => number; chain: ChainSource | null; fees: FeeService; models: Models; log: (s: string) => void; fetch: typeof fetch };
-export type QuoteBody = { modelId?: unknown; name?: unknown; about?: unknown; prompt?: unknown; ordinalsAddress?: unknown; refundAddress?: unknown };
+export type QuoteBody = { modelId?: unknown; name?: unknown; about?: unknown; prompt?: unknown; ordinalsAddress?: unknown; refundAddress?: unknown; /** One of SPEEDS. Nothing: normal. */ speed?: unknown };
 
 /** A request with a private key is refused before anything is stored. */
 export function holdsKey(v: unknown, depth = 0): boolean {
@@ -63,6 +63,7 @@ export class Etches {
   private txLoads = new Map<string, Promise<string>>();
   private ticking = false;
   private rounds = 0;
+  private looked = new Map<string, number>();
   constructor(private d: EtchDeps) {
     this.store = new FileStore(path.join(d.cfg.data, "jobs"));
     this.txDir = path.join(d.cfg.data, "tx");
@@ -102,6 +103,9 @@ export class Etches {
     };
     const ordinalsAddress = address(b.ordinalsAddress, "ordinals");
     const refundAddress = address(b.refundAddress, "refund");
+    // Only a name from the list. The rate always comes from our own fee data.
+    const speed = b.speed === undefined || b.speed === null ? "normal" : SPEEDS.find((x) => x === b.speed);
+    if (!speed) throw new UserError(400, "This speed is not one of our choices. Pick fast, normal or patient.", "bad_speed");
     const m = this.readyModel(b.modelId);
     const fees = await this.d.fees.get();
     if (!fees) throw new UserError(503, "We can not read the Bitcoin fee rates now. Try again in a minute.", "no_fees");
@@ -112,7 +116,7 @@ export class Etches {
     const report = JSON.parse(m.report ?? "{}") as { params?: number };
     const now = this.d.now();
     const input: Omit<QuoteInput, "pieces"> = {
-      network: cfg.network, feeRate: fees.rate,
+      network: cfg.network, feeRate: fees.speeds[speed], ...(speed === "normal" ? {} : { speed }),
       meta: { name, about, prompt, ...(typeof report.params === "number" ? { params: report.params } : {}), engine: cfg.engineId },
       page: { contentType: PAGE_TYPE, template: pageTemplate(name, cfg.engineId!) },
       refundAddress, ordinalsAddress, feeAddress: cfg.feeAddress, serviceFee: { ...SERVICE_FEE, ...(wallet ? { waived: true } : {}) }, now, ttlMs: cfg.quoteMinutes * 60_000,
@@ -122,7 +126,7 @@ export class Etches {
     const id = newId();
     db.query("INSERT INTO quotes (id, model_id, created, expires, name, about, prompt, ordinals, refund, wallet, input, quote, expect) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)").run(
       id, m.id, now, full.expiresAt, name, about, prompt, ordinalsAddress, refundAddress, wallet, JSON.stringify(input), JSON.stringify(full), JSON.stringify(expect));
-    return this.quoteView(this.q(id)!, fees.btcUsd);
+    return { ...this.quoteView(this.q(id)!, fees.btcUsd), speeds: fees.speeds };
   }
   private readyModel(id: unknown): ModelRow {
     const m = typeof id === "string" ? this.d.models.get(id) : null;
@@ -136,7 +140,7 @@ export class Etches {
     const full = JSON.parse(q.quote) as Quote;
     return {
       id: q.id, modelId: q.model_id, network: full.network, expiresAt: q.expires, waived: q.wallet !== null, feeAddress: full.serviceFee > 0 ? input.feeAddress : null,
-      quote: full, totalUsd: btcUsd ? Math.round((full.total / 1e8) * btcUsd * 100) / 100 : null,
+      speed: full.speed ?? ("normal" as Speed), quote: full, totalUsd: btcUsd ? Math.round((full.total / 1e8) * btcUsd * 100) / 100 : null,
       // createRecovery({ ...input, pieces: contentSplit(file, pieceBytes, pieceType) }) gives exactly `quote`.
       input, pieceBytes: MAX_PIECE_BYTES, pieceType: PIECE_TYPE, pieces: x.pieces, modelSha256: x.modelSha256, payAddress: q.pay_address,
     };
@@ -185,6 +189,7 @@ export class Etches {
       this.utxoCache.delete(address);
       throw new UserError(502, "The Bitcoin API did not answer. Your payment is safe. We try again.", "chain_down");
     }
+    if (utxos.length) this.d.models.paymentSeen(q.id);
     return { address, quoteId: q.id, utxos, payment: paymentState(JSON.parse(q.quote), utxos, t) };
   }
 
@@ -291,6 +296,10 @@ export class Etches {
     try {
       for (const e of this.d.db.query<EtchRow, []>("SELECT * FROM etches WHERE status NOT IN ('final','cancelled') ORDER BY created").all()) {
         if (e.status !== "active" && this.rounds % 10 !== 0) continue; // done, or waits for the browser: look less often
+        // Nothing new for half an hour. A low fee can wait for days, and each look asks the public APIs about every step.
+        const t = this.d.now();
+        if (t - e.updated > 1800_000 && t - (this.looked.get(e.id) ?? -Infinity) < 180_000) continue;
+        this.looked.set(e.id, t);
         await this.tick(e.id, e.pay_address);
       }
     } finally {
@@ -312,7 +321,7 @@ export class Etches {
     });
     const job = r?.steps.map((s) => ({ id: s.id, kind: s.kind, state: s.state, txid: s.txid, height: s.height ?? null })) ?? [];
     return {
-      id, modelId: q.model_id, network: full.network, name: q.name, about: q.about, prompt: q.prompt, status: e?.status ?? "waiting_for_payment", reason: r?.reason ?? null, stuck: r?.stuck ?? [], revision: r?.rev ?? null,
+      id, modelId: q.model_id, network: full.network, name: q.name, about: q.about, prompt: q.prompt, status: e?.status ?? "waiting_for_payment", speed: full.speed ?? ("normal" as Speed), reason: r?.reason ?? null, stuck: r?.stuck ?? [], revision: r?.rev ?? null,
       payAddress: q.pay_address, total: full.total, minimum: full.minimum, expiresAt: q.expires, createdAt: e?.created ?? q.created, updatedAt: e?.updated ?? q.created,
       pieces: x.pieces.map((p, i) => ({ ...entry("piece", p.size, r?.pieces[i]), index: i })),
       manifest: { ...entry("manifest", e ? e.manifest.length : null, r?.manifest), json: e ? JSON.parse(e.manifest) : null },

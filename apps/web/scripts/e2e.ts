@@ -138,6 +138,7 @@ const commands: Record<string, (p: Page, url: string) => Promise<void>> = {
     await page.waitForSelector("table.price", { timeout: 60_000 });
     say((await page.locator("table.price").innerText()).replace(/\s*\n\s*/g, " ").replace(/\t/g, " "));
     await shot(page, "price");
+    if (fake) await speeds(page);
     const mark = sent.length;
     await page.click("[data-action=make-key]");
     await page.waitForURL(/\/etch\/[0-9a-f]{32}$/);
@@ -210,6 +211,41 @@ const commands: Record<string, (p: Page, url: string) => Promise<void>> = {
     await finish(page);
   },
 };
+/** The speed choice: keyboard only, both widths, no "Accept" on an old price. Ends on "patient". */
+async function speeds(page: Page) {
+  const total = () => page.locator("tr[data-line=total]").getAttribute("data-sats");
+  const of = (s: string) => page.locator(`[data-speed=${s}]`).getAttribute("data-total");
+  const settled = (s: string) => page.waitForFunction((x) => document.querySelector(`[data-speed=${x}]`)?.getAttribute("data-total") === document.querySelector("tr[data-line=total]")?.getAttribute("data-sats") && !(document.querySelector("[data-action=make-key]") as HTMLButtonElement).disabled, s);
+  check(await page.locator("#speed-normal").isChecked() && (await of("normal")) === (await total()), "normal is the first choice, and its total is the price");
+  await page.locator("#speed-normal").focus();
+  await page.keyboard.press("ArrowDown");
+  check(await page.locator("[data-action=make-key]").isDisabled(), "nobody can accept while the new price is on its way");
+  await settled("patient");
+  check(await page.evaluate(() => document.activeElement?.id) === "speed-patient", "the keyboard focus stays on the choice");
+  check(Number(await total()) < Number(await of("normal")), `patient costs less: ${await total()} and ${await of("normal")} sats`);
+  say(`screen reader: ${await page.locator(".speeds").ariaSnapshot()}`.replace(/\s*\n\s*/g, " | "));
+  say(`status: ${await page.locator("[data-region=price] .status").innerText()}`);
+  // A server that stops answering: the old choice and its price come back.
+  await page.route("**/api/quote", (r) => r.abort());
+  await page.click("[data-speed=fast]");
+  await page.waitForSelector("[data-region=price] .notice");
+  check(await page.locator("#speed-patient").isChecked() && !(await page.locator("[data-action=make-key]").isDisabled()) && (await of("patient")) === (await total()), "a failed request goes back to the price on the screen");
+  await shot(page, "speed-failed");
+  await page.unroute("**/api/quote");
+  // Two fast clicks: the last one wins.
+  await page.click("[data-speed=fast]");
+  await page.click("[data-speed=normal]");
+  await page.waitForTimeout(300);
+  await page.click("[data-speed=patient]");
+  await settled("patient");
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll(".speeds *, .receipt *")].every((e) => !e.getClientRects().length || e.classList.contains("sr-only") || e.getBoundingClientRect().right <= innerWidth)), `the price step fits ${width} px`);
+    await shot(page, `speed-${width}`);
+    if (shots) await page.locator("[data-region=price]").screenshot({ path: path.join(shots, `speed-only-${width}.png`) });
+  }
+  await page.setViewportSize({ width: 1100, height: 900 });
+}
 /** Name, addresses, price, key and file check. Ends at the pay step. */
 async function toPay(page: Page) {
   await page.waitForSelector(".etch-form", { timeout: 60_000 });

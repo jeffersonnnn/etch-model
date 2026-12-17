@@ -1,14 +1,15 @@
 // /etch: upload, press, compare, name and addresses, full price. "Accept" makes the key and goes to /etch/:id.
 import { copy } from "../content/copy";
-import { checkQuote, validAddress } from "../lib/check";
+import { checkQuote, Mismatch, validAddress } from "../lib/check";
 import { startEtch } from "../lib/etch";
-import { EsploraSource, ESPLORA } from "@etch/btc";
+import { EsploraSource, ESPLORA, SPEEDS, type Speed } from "@etch/btc";
 import { bytes, clock, fill, int, rate, sats, size, usd } from "../lib/format";
 import { checkHolder, forgetHolder, holderSession } from "../lib/holder";
 import { networkName } from "../lib/network";
 import { poll } from "../lib/poll";
 import { Preview } from "../lib/preview";
 import { Runner } from "../lib/runner";
+import { choices } from "../lib/speed";
 import { samplePrompt, steps } from "../lib/stages";
 import { openStore } from "../lib/store";
 import type { Fees, Health, ModelView, QuoteAsk, QuoteView } from "../lib/types";
@@ -157,35 +158,118 @@ export function etchNew(ctx: Ctx): View {
     form.set("form", () => [h("h2", {}, c.title), f]);
   }
 
-  async function showPrice(ask: QuoteAsk, n: Health["network"]) {
+  let speed: Speed = "normal";
+  let turn = 0; // only the newest request may draw
+  /** One price from the server, checked here. Throws Mismatch when it is not the price that this browser calculates. */
+  async function getPrice(ask: QuoteAsk, n: Health["network"]): Promise<Priced> {
     file ??= await ctx.api.file(id);
     const [q, fees] = [await ctx.api.quote(ask), await ctx.api.fees().catch(() => null)];
+    checkQuote(ask, q, file, n);
+    if (!preview.previewReady(q)) await preview.check(file); // no "Accept" before these exact bytes ran here
+    return { ask, q, fees };
+  }
+  async function showPrice(details: QuoteAsk, n: Health["network"]) {
     const c = copy.price;
-    try {
-      checkQuote(ask, q, file, n);
-    } catch (e) {
-      price.set([q.id, "bad"], () => problemBox(fill(c.mismatch, { REASON: reason(e) })));
-      price.el.scrollIntoView({ block: "start" });
+    const mine = ++turn;
+    price.clear(); // the old price belongs to the old details, also when the new one does not come
+    const askFor = (s: Speed): QuoteAsk => ({ ...details, ...(s === "normal" ? {} : { speed: s }) });
+    const stopped = (e: Mismatch) => { price.set([turn, "bad"], () => problemBox(fill(c.mismatch, { REASON: reason(e) }))); price.el.scrollIntoView({ block: "start" }); };
+    let now: Priced;
+    try { now = await getPrice(askFor(speed), n); } catch (e) {
+      if (!(e instanceof Mismatch)) throw e;
+      if (mine === turn) stopped(e);
       return;
     }
-    if (!preview.previewReady(q)) await preview.check(file); // no "Accept" before these exact bytes ran here
+    if (mine !== turn || closed) return;
     const err = h("div", {});
-    price.set(q.id, () => [h("h2", { tabindex: "-1" }, c.title), h("div", { class: "receipt" }, priceTable(q, fees)), fees?.disagree && p("notice", c.disagree), p("hint", c.checked), p("hint", fill(c.until, { TIME: clock(q.expiresAt) })), err,
-      h("div", { class: "actions" },
-        btn(c.accept, async (e) => {
-          const b = e.currentTarget as HTMLButtonElement;
-          b.disabled = true;
-          try {
-            if (Date.now() > q.expiresAt) throw new Error(c.old);
-            const { store } = await openStore();
-            await startEtch({ api: ctx.api, store, chain: (x) => new EsploraSource(x === "regtest" ? [] : ESPLORA[x]) }, ask, q, file!, n, preview);
-            ctx.go(`/etch/${q.id}`);
-          } catch (x) { err.replaceChildren(problemBox(reason(x))); b.disabled = false; }
-        }, { class: "btn btn--main", "data-action": "make-key" }),
-        btn(c.change, () => { price.clear(); form.el.querySelector<HTMLElement>("input")?.focus(); }, { class: "btn btn--quiet" }))]);
+    const say = status();
+    const receipt = h("div", { class: "receipt" });
+    const until = p("hint");
+    const warn = h("div", {});
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const accept = btn(c.accept, async () => {
+      const { ask, q } = now; // exactly the price on the screen
+      lock(true);
+      picker.lock(true);
+      try {
+        if (Date.now() > q.expiresAt) throw new Error(c.old);
+        const { store } = await openStore();
+        await startEtch({ api: ctx.api, store, chain: (x) => new EsploraSource(x === "regtest" ? [] : ESPLORA[x]) }, ask, q, file!, n, preview);
+        ctx.go(`/etch/${q.id}`);
+      } catch (x) { err.replaceChildren(problemBox(reason(x))); lock(false); picker.lock(false); }
+    }, { class: "btn btn--main", "data-action": "make-key" });
+    const lock = (on: boolean) => { accept.disabled = on; receipt.setAttribute("aria-busy", String(on)); };
+    const picker = speedPicker((s) => {
+      // From this moment the price on the screen is not the choice, so nobody can accept it.
+      const t = ++turn;
+      lock(true);
+      err.replaceChildren();
+      say.textContent = c.working;
+      clearTimeout(timer);
+      timer = setTimeout(async () => { // arrow keys pass over a choice on the way to the next one
+        try {
+          const x = await getPrice(askFor(s), n);
+          if (t !== turn || closed) return;
+          now = x;
+          speed = s;
+          draw();
+          say.textContent = fill(c.newTotal, { SPEED: c.speeds[s].name, TOTAL: sats(x.q.quote.total) });
+        } catch (e) {
+          if (t !== turn || closed) return;
+          if (e instanceof Mismatch) return stopped(e);
+          say.textContent = "";
+          picker.draw(now.q, now.fees); // back to the choice of the price that is still on the screen
+          err.replaceChildren(problemBox(reason(e)));
+        }
+        lock(false);
+      }, 250);
+    });
+    const draw = () => {
+      picker.draw(now.q, now.fees);
+      receipt.replaceChildren(priceTable(now.q, now.fees));
+      until.textContent = fill(c.until, { TIME: clock(now.q.expiresAt) });
+      warn.replaceChildren(...(now.fees?.disagree ? [p("notice", c.disagree)] : []));
+    };
+    draw();
+    price.set([turn, now.q.id], () => [h("h2", { tabindex: "-1" }, c.title), picker.el, say, receipt, warn, p("hint", c.checked), until, err,
+      h("div", { class: "actions" }, accept,
+        btn(c.change, () => { turn++; clearTimeout(timer); price.clear(); form.el.querySelector<HTMLElement>("input")?.focus(); }, { class: "btn btn--quiet" }))]);
     price.el.querySelector<HTMLElement>("h2")?.focus();
   }
-  return { el, title: copy.press.title, close() { closed = true; p1.stop(); runner?.close(); } };
+  return { el, title: copy.press.title, close() { closed = true; turn++; p1.stop(); runner?.close(); } };
+}
+
+type Priced = { ask: QuoteAsk; q: QuoteView; fees: Fees | null };
+/** Three radio buttons. They stay in the page while the numbers change, so the keyboard focus stays too. */
+function speedPicker(pick: (s: Speed) => void) {
+  const c = copy.price;
+  const rows = SPEEDS.map((speed) => {
+    const id = `speed-${speed}`;
+    const input = h("input", { type: "radio", name: "speed", id, value: speed, "aria-describedby": `${id}-cost ${id}-note` });
+    input.addEventListener("change", () => input.checked && pick(speed));
+    const cost = h("span", { class: "speed__cost", id: `${id}-cost` });
+    const el = h("div", { class: "speed", "data-speed": speed }, input, h("label", { class: "speed__name", for: id }, c.speeds[speed].name), cost, h("span", { class: "speed__note", id: `${id}-note` }, c.speeds[speed].note));
+    return { speed, input, cost, el };
+  });
+  const el = h("fieldset", { class: "speeds" }, h("legend", {}, c.speedTitle), rows.map((r) => r.el));
+  return {
+    el,
+    lock(on: boolean) { el.disabled = on; },
+    draw(q: QuoteView, fees: Fees | null) {
+      const all = choices(q);
+      el.hidden = !all.length;
+      for (const r of rows) {
+        const x = all.find((a) => a.speed === r.speed);
+        r.el.hidden = !x;
+        r.input.checked = r.speed === (q.speed ?? "normal");
+        if (!x) continue;
+        r.el.dataset.total = String(x.total);
+        const money = usd(x.total, fees?.btcUsd);
+        // The commas and spaces are for screen readers, which read this as one line.
+        r.cost.replaceChildren(h("strong", {}, sats(x.total)), h("span", { class: "sr-only" }, ", "), ...(money ? [h("span", {}, money), h("span", { class: "sr-only" }, ", ")] : []), h("small", {}, rate(x.rate)));
+      }
+    },
+  };
 }
 
 export function priceTable(q: QuoteView, fees: Fees | null) {

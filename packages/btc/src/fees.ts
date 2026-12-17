@@ -1,6 +1,12 @@
+/** What the user picks. A client sends only this name, never a rate. No name is "normal". */
+export const SPEEDS = ["fast", "normal", "patient"] as const;
+export type Speed = (typeof SPEEDS)[number];
+
 export type FeeRates = {
   /** sat/vB for the next block, about 3 blocks, about 6 blocks, about a day. */
   fast: number; medium: number; slow: number; economy: number;
+  /** The lowest rate that we sell. See patientRate. */
+  patient: number;
   sources: string[];
   /** The sources are more than 3 times apart for `fast` or `medium`, or more than 5 times for another tier. Show a warning. */
   disagree: boolean;
@@ -12,6 +18,23 @@ type Tiers = [number, number, number, number];
 const MIN = 0.1;
 const MAX = 500;
 const good = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x) && x > 0;
+
+/**
+ * The patient rate: cheap, but with a real chance of a block. It is the highest of three values, and never more than `medium`.
+ *  - 0.2 sat/vB. The relay minimum is 0.1 for Bitcoin Core 30+ and for the nodes of both broadcasters. Twice that
+ *    leaves room for the first rise of a full mempool.
+ *  - Twice the purge rate (`minimumFee` of mempool.space). A node drops everything below the purge rate, and a
+ *    job of many pieces waits for several blocks in a row, so it must live through a rise. /fees/recommended rounds
+ *    up to 1, so 1 means "1 or less" there: then it does not count when blockstream sees txs confirm below 1.
+ *  - 1.3 times `economy`, the rate for about 144 blocks. `economy` alone is the bare minimum: mempool.space defines it
+ *    as twice the purge rate, and wallets crowd at that number. On 2026-12-17 (economy 0.2) 4.3 MvB stood in line at
+ *    0.2 or more, and 3.4 MvB at 0.26 or more, so 30% more sats is about one block less to wait behind.
+ * Nobody can promise a block at this rate. The fee bump is the way out.
+ */
+function patientRate(medium: number, economy: number, purge: number | undefined, below1: boolean): number {
+  const p = good(purge) && !(purge === 1 && below1) ? purge : 0;
+  return Math.min(medium, Math.ceil(Math.max(0.2, 2 * p, 1.3 * economy) * 1000 - 1e-6) / 1000);
+}
 
 /**
  * Merges both sources. One source down: use the other one. Both down: null.
@@ -36,7 +59,8 @@ export function mergeFees(mempool: MempoolFees | null, blockstream: BlockstreamF
   });
   for (let i = 2; i >= 0; i--) rates[i] = Math.max(rates[i]!, rates[i + 1]!); // a faster tier never costs less
   const [fast, medium, slow, economy] = rates.map((r) => Math.round(Math.min(MAX, Math.max(MIN, r)) * 1000) / 1000) as Tiers;
-  return { fast, medium, slow, economy, sources: [...(a ? ["mempool"] : []), ...(c ? ["blockstream"] : [])], disagree };
+  const patient = patientRate(medium, economy, a ? mempool!.minimumFee : undefined, !!c && c[3] < 1);
+  return { fast, medium, slow, economy, patient, sources: [...(a ? ["mempool"] : []), ...(c ? ["blockstream"] : [])], disagree };
 }
 
 export type FeeSources = { mempool: string[]; blockstream: string[] };

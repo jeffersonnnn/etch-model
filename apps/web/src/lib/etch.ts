@@ -1,10 +1,11 @@
 // One etch, from the recovery file to the last block. Every call to refresh() looks at the store, the server and
 // the chain again, so a reload or a closed browser changes nothing. The order is always: save, then send.
-import { addressToScript, exportRecovery, importRecovery, paymentState, publicJob, startedBy, type ChainSource, type Network, type PaymentState, type RecoveryFile, type Sweep, type Utxo } from "@etch/btc";
+import { addressToScript, exportRecovery, importRecovery, paymentState, publicJob, startedBy, type ChainSource, type Network, type PaymentState, type RecoveryFile, type Speed, type Sweep, type Utxo } from "@etch/btc";
 import { fees, plan, planContinue, publicRate, raiseRate, type Funds, type Plan, type Signed } from "./actions";
 import { ApiError, type Api } from "./api";
 import { checkRate, fileMatches, makeRecovery, Mismatch } from "./check";
 import type { PreviewState } from "./preview";
+import { rateFor } from "./speed";
 import { lookRefund, sendRefund, type RefundLook } from "./refund";
 import { jobBytes, type Rec, type RecStore } from "./store";
 import type { EtchView, QuoteAsk, QuoteView } from "./types";
@@ -37,7 +38,8 @@ export type State = {
   /** The last problem, as a sentence for the visitor. */
   problem: string | null;
 };
-export type Deps = { api: Api; store: RecStore; chain: (n: Network) => ChainSource; now?: () => number; /** The fee rate from a public API, not from our server. */ publicRate?: (n: Network) => Promise<number | null> };
+export type Deps = { api: Api; store: RecStore; chain: (n: Network) => ChainSource; now?: () => number; /** The fee rate from a public API, not from our server. */ publicRate?: (n: Network, speed?: Speed) => Promise<number | null> };
+const openRate = (d: Deps, n: Network, speed?: Speed) => (d.publicRate ? d.publicRate(n, speed) : publicRate(n, undefined, speed));
 
 const text = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -45,7 +47,7 @@ const text = (e: unknown) => (e instanceof Error ? e.message : String(e));
 export async function startEtch(d: Deps, ask: QuoteAsk, q: QuoteView, file: Uint8Array, network: Network, preview: PreviewState): Promise<Rec> {
   const f = makeRecovery(ask, q, file, network);
   if (!preview.previewReady(q)) throw new Error("The compressed model did not run in your browser yet, so there is no payment. Try the model first.");
-  const [open, server] = await Promise.all([(d.publicRate ?? publicRate)(network).catch(() => null), d.api.fees().catch(() => null)]);
+  const [open, server] = await Promise.all([openRate(d, network, ask.speed).catch(() => null), d.api.fees().catch(() => null)]);
   checkRate(q.quote.feeRate, open, server?.disagree ?? true);
   await d.store.probe(jobBytes(file.length));
   return d.store.update(q.id, (old) => {
@@ -216,7 +218,7 @@ export class Etch {
       const model = rec.etch ?? (await this.d.api.file(rec.modelId));
       let rate: number | undefined;
       if (payment.expired && !oldRate) {
-        const now = (await this.d.api.fees()).rate;
+        const now = rateFor(await this.d.api.fees(), f.quote.speed); // the same speed, at today's rate
         if (now > f.quote.feeRate) rate = now;
       }
       const p = await plan(f, model, utxos, rate);
@@ -257,14 +259,17 @@ export class Etch {
       const chain = this.d.chain(rec.network);
       const coins = () => this.coins(rec);
       const allow = Math.max(await this.allowed(rec, f, coins), fees(f));
-      const rate = await this.rateNow(f);
+      const rate = await this.rateNow(f, f.quote.speed);
       let p = await planContinue(f, chain, rate);
       // A higher rate than the price needs a yes. The rate of the price does not, so try that one first.
       if (rate > f.quote.feeRate && (p.kind === "funds" || (p.kind === "signed" && fees(p.file) > allow))) {
         const old = await planContinue(f, chain, f.quote.feeRate);
         if (old.kind === "funds" || (old.kind === "signed" && fees(old.file) <= allow)) p = old;
       }
-      if (p.kind === "funds") return s("need_funds", { rec: await this.offer(f, allow, await coins(), p.missing), funds: p });
+      if (p.kind === "funds") {
+        const have = await coins();
+        return s("need_funds", { rec: await this.offer(f, allow, have, p.missing), funds: { ...p, gone: !have.length } });
+      }
       if (p.kind === "signed" && fees(p.file) > allow) return s("repair", { rec, ...this.costs(p.file, allow, p.rate) });
       if (p.kind === "same") return this.repaired.add(rec.rev), s("repair", { rec });
       return await this.keepAndSend(s, p.file);
@@ -272,7 +277,11 @@ export class Etch {
       return s("repair", { rec, problem: text(e) });
     }
   }
-  private rateNow = async (f: RecoveryFile) => (await this.d.api.fees().catch(() => null))?.rate ?? f.quote.feeRate;
+  /** Without a speed: the normal rate, for example for a refund. The user does not want to wait days for that. */
+  private rateNow = async (f: RecoveryFile, speed?: Speed) => {
+    const x = await this.d.api.fees().catch(() => null);
+    return x ? rateFor(x, speed) : f.quote.feeRate;
+  };
 
   // ---- what the visitor can do
 
@@ -324,7 +333,7 @@ export class Etch {
   raiseRate = async (): Promise<number> => {
     const f = await this.need();
     const x = await this.d.api.fees().catch(() => null);
-    return raiseRate(f, x ? Math.max(x.rate, x.medium) : (await (this.d.publicRate ?? publicRate)(f.network)) ?? 0);
+    return raiseRate(f, x ? Math.max(x.rate, x.medium) : (await openRate(this.d, f.network)) ?? 0);
   };
   applyRefund = (s: Sweep) =>
     this.locked(async () => {

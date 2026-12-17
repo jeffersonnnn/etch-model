@@ -146,7 +146,7 @@ export function createApp(cfg: Config, deps: Deps = {}) {
     return c.json({ network: cfg.network, ...x });
   });
   app.post("/api/quote", async (c) => {
-    take(c, "quote", 60);
+    take(c, "quote", 120); // each speed that the user looks at is one quote
     const b = await body(c);
     if (cfg.quoteOff) throw new UserError(503, cfg.quoteOff, "etching_off");
     return c.json(await etches.quote(b, await holders.holderOf(b.holderSession)), 201);

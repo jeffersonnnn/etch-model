@@ -45,8 +45,10 @@ export function etchJob(ctx: Ctx, id: string): View {
 
   function words(s: State, f: RecoveryFile | null): (string | false | null)[] {
     const why = s.problem && !["missing", "offline"].includes(s.phase) ? fill(c.reason, { REASON: s.problem }) : null;
+    // After a raise the open transactions pay more than the patient rate, so hours or days is not true any more.
+    const patient = (f?.quote.speed ?? s.view?.speed) === "patient" && !(f?.job?.steps.some((x) => x.fee / x.vsize > f.quote.feeRate * 1.25));
     const t: Partial<Record<State["phase"], string>> = {
-      missing: c.missing, offline: c.offline, no_key: c.noKey, sending: c.sending, writing: c.writing, stuck: c.stuck, repair: s.ask ? undefined : c.repair, needs_file: c.needsFile, rejected: c.rejected, done: c.done, final: c.done, cancelled: c.cancelled, mismatch: c.mismatch,
+      missing: c.missing, offline: c.offline, no_key: c.noKey, sending: c.sending, writing: patient ? c.writingPatient : c.writing, stuck: c.stuck, repair: s.ask ? undefined : c.repair, needs_file: c.needsFile, rejected: c.rejected, done: c.done, final: c.done, cancelled: c.cancelled, mismatch: c.mismatch,
       refunded: fill(c.refunded, { VALUE: sats(s.rec?.refund?.value ?? 0) }),
     };
     const over = f && s.payment?.state === "over" ? fill(copy.pay.over, { EXTRA: sats(s.payment.received - f.quote.total) }) : null;
@@ -106,12 +108,13 @@ export function etchJob(ctx: Ctx, id: string): View {
     if (f && s.rec && (s.phase === "pay" || s.phase === "under" || s.phase === "need_funds" || s.phase === "price_rose") && !(s.phase === "pay" && s.payment?.received)) {
       const due = s.phase === "pay" ? f.quote.total : s.funds?.missing ?? 0;
       const sent = s.rec.sent?.at(-1);
-      step.set([s.phase, due, s.funds?.waiting, sent?.txid, s.payment?.expired, s.ask], () => {
+      step.set([s.phase, due, s.funds?.waiting, s.funds?.gone, sent?.txid, s.payment?.expired, s.ask], () => {
         const miss = { MISSING: sats(due), RECEIVED: sats(s.payment?.received ?? 0) };
-        const text = s.phase === "pay" ? pay.who : s.funds?.waiting ? pay.waitBlock : fill(s.phase === "under" ? pay.under : s.phase === "price_rose" ? pay.rose : pay.need, miss);
+        const text = s.phase === "pay" ? pay.who : s.funds?.waiting ? pay.waitBlock : s.funds?.gone ? fill(pay.gone, miss) : fill(s.phase === "under" ? pay.under : s.phase === "price_rose" ? pay.rose : pay.need, miss);
         const note = status();
         const address = s.rec!.payAddress;
         return h("section", { class: "pay-step", "data-step": "pay" }, h("h2", {}, pay.title), p("", text),
+          s.phase === "pay" && f.quote.speed === "patient" && p("notice", fill(pay.patient, { RATE: rate(f.quote.feeRate) })),
           sent && s.phase === "pay" && p("notice", pay.sent, " ", link(`${explorer(n)}/tx/${sent.txid}`, c.tx)),
           due > 0 && !s.funds?.waiting && [
             sent && p("hint", pay.sentTwice),

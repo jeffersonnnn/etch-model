@@ -1,8 +1,8 @@
 // What a holder of the recovery file can do. No server is necessary for any of this.
-import { build, continueJob, contentSplit, ESPLORA, NeedFunds, type ChainSource, type Network, type RecoveryFile, type Utxo } from "@etch/btc";
+import { build, continueJob, contentSplit, ESPLORA, NeedFunds, type ChainSource, type Network, type RecoveryFile, type Speed, type Utxo } from "@etch/btc";
 import type { Fetch } from "./api";
 
-export type Funds = { kind: "funds"; missing: number; address: string; /** A payment is on its way but not in a block. */ waiting: boolean };
+export type Funds = { kind: "funds"; missing: number; address: string; /** A payment is on its way but not in a block. */ waiting: boolean; /** The job was paid, and no payment is there now. */ gone?: boolean };
 export type Signed = { kind: "signed"; file: RecoveryFile; /** Miner fee that this adds. It comes from the sats that are already paid. */ extra: number; rate: number };
 export type Plan = Signed | Funds | { kind: "same" };
 
@@ -38,11 +38,12 @@ export function raiseRate(f: RecoveryFile | null, market: number): number {
   return Math.ceil(Math.max(market, next) * 100 - 1e-6) / 100;
 }
 
-/** Fee rate from public APIs only. Null when none of them answers. */
-export async function publicRate(network: Network, f: Fetch = (i, o) => fetch(i, o)): Promise<number | null> {
+/** Fee rate from public APIs only, to compare our own rate with. "fast" reads the next block, the others about 3 blocks. Null when none of them answers. */
+export async function publicRate(network: Network, f: Fetch = (i, o) => fetch(i, o), speed: Speed = "normal"): Promise<number | null> {
   if (network === "regtest") return 1;
+  const [key, target] = speed === "fast" ? ["fastestFee", "1"] : ["halfHourFee", "3"];
   for (const base of ESPLORA[network])
-    for (const [path, read] of [["/v1/fees/precise", "halfHourFee"], ["/v1/fees/recommended", "halfHourFee"], ["/fee-estimates", "3"]] as const) {
+    for (const [path, read] of [["/v1/fees/precise", key], ["/v1/fees/recommended", key], ["/fee-estimates", target]] as const) {
       if (path.startsWith("/v1") === base.includes("blockstream")) continue;
       try {
         const r = await f(base + path, { signal: AbortSignal.timeout(8000) });

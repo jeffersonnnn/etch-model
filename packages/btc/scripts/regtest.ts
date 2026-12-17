@@ -356,6 +356,33 @@ try {
     const yes = (await core.accept([s.hex]))[0]!;
     check("the new one is accepted at rate 1", yes.allowed === true, yes["reject-reason"] ?? `fee ${old.fee} -> ${s.fee}, ${s.value} sats back`);
   }
+  console.log("10. patient, 0.26 sat/vB: a 1 MB job. A full mempool refuses it first, and later it goes through");
+  {
+    const i = input([395_000, 395_000, 210_000], { ...addresses(), feeRate: 0.26, speed: "patient" });
+    const f = createRecovery(i);
+    await pay(f.payAddress, f.quote.total);
+    await mine();
+    const r = build(f, i.pieces, await core.utxos(f.payAddress));
+    let b = server();
+    await b.submit(publicJob(r));
+    let rep = await b.tick(f.payAddress); // this node wants 1 sat/vB, like a node that purges
+    for (let k = 0; k < 6; k++) rep = await b.tick(f.payAddress);
+    const fund = rep.steps[0]!;
+    check("refused for its fee: the job stays active and waits", rep.status === "active" && rep.stuck.join() === "fund" && fund.attempts === 3 && fund.retryAt! > Date.now(), fund.error);
+    const back = (await sweep(r, core, { feeRate: 1, cancel: true }))!;
+    check("the coins can go back at that moment", (await core.accept([back.hex]))[0]!.allowed === true, `${back.value} of ${f.quote.total} sats`);
+    await stop(kids.at(-1)!);
+    node();
+    await until("bitcoind with its defaults", async () => ((core = new CoreSource(`http://127.0.0.1:${RPC}`, readFileSync(cookie, "utf8").trim(), "regtest")), (await core.tipHeight()) >= 0));
+    await core.rpc("loadwallet", "w").catch(() => undefined);
+    await until("the next try", async () => (await core.tipHeight()) > 0 && Date.now() > fund.retryAt!);
+    b = server();
+    rep = await b.tick(f.payAddress);
+    check("now the node takes it", rep.steps[0]!.state === "sent" && !rep.stuck.length, rep.steps[0]!.error ?? "");
+    const fin = await finish(b, r);
+    check("done at the patient rate", fin.r.status === "done", `${fin.blocks} blocks, miner fee ${f.quote.minerFee}, total ${f.quote.total}`);
+    check("the buffer came back", (await balance(f.refundAddress)) === f.quote.buffer);
+  }
   void parseTx;
   shim.stop(true);
 } catch (e) {

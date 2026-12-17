@@ -251,17 +251,30 @@ export class Models {
     };
   }
 
-  /** Deletes models that nobody paid. A model with sats at one of its payment addresses stays. */
+  /** A payment with a low fee can leave every mempool and still confirm later, so one look at the address is not enough. */
+  paymentSeen(quoteId: string) {
+    const t = this.d.now();
+    this.d.db.query("UPDATE quotes SET seen = ? WHERE id = ? AND (seen IS NULL OR seen < ?)").run(t, quoteId, t - 3600_000);
+  }
+  /**
+   * Deletes models that nobody paid. A model with sats at one of its payment addresses stays, and so does a model whose
+   * payment we saw in the last 30 days (a node forgets an unconfirmed tx after 14). A signed job stays for ever.
+   */
   async cleanup() {
     const limit = this.d.now() - this.d.cfg.unpaidHours * 3600_000;
-    const old = this.d.db.query<{ id: string }, [number]>(`
+    const old = this.d.db.query<{ id: string }, [number, number]>(`
       SELECT m.id FROM models m WHERE m.state NOT IN ('receiving','fetching','queued','pressing')
       AND max(m.created, coalesce((SELECT max(q.created) FROM quotes q WHERE q.model_id = m.id), 0)) < ?
-      AND NOT EXISTS (SELECT 1 FROM quotes q JOIN etches e ON e.id = q.id WHERE q.model_id = m.id)`).all(limit);
+      AND NOT EXISTS (SELECT 1 FROM quotes q JOIN etches e ON e.id = q.id WHERE q.model_id = m.id)
+      AND NOT EXISTS (SELECT 1 FROM quotes q WHERE q.model_id = m.id AND q.seen > ?)`).all(limit, this.d.now() - 30 * 24 * 3600_000);
     next: for (const { id } of old) {
-      for (const q of this.d.db.query<{ a: string }, [string]>("SELECT pay_address a FROM quotes WHERE model_id = ? AND pay_address IS NOT NULL").all(id))
+      for (const q of this.d.db.query<{ id: string; a: string }, [string]>("SELECT id, pay_address a FROM quotes WHERE model_id = ? AND pay_address IS NOT NULL").all(id))
         try {
-          if (!this.d.chain || (await this.d.chain.utxos(q.a)).length) continue next;
+          if (!this.d.chain) continue next;
+          if ((await this.d.chain.utxos(q.a)).length) {
+            this.paymentSeen(q.id);
+            continue next;
+          }
         } catch {
           continue next; // no answer from the chain: look again later
         }

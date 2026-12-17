@@ -1,4 +1,5 @@
 import { envelopeScriptLen, MAX_PIECE_BYTES, type ContentSpec } from "./envelope";
+import type { Speed } from "./fees";
 import { addressToScript, dustLimit, type Network } from "./network";
 import { utf8, vsizeOf, weightOf } from "./tx";
 import type { Line, Manifest, PageTemplate, PieceInfo, Quote, Sats } from "./types";
@@ -38,6 +39,8 @@ export type QuoteInput = {
   network: Network;
   /** sat/vB. Decimals are fine. */
   feeRate: number;
+  /** The choice that gave `feeRate`. It does not change the price. Left out for "normal", so old quotes and files stay the same. */
+  speed?: Speed;
   pieces: ContentSpec[];
   /** Goes in the manifest: model name, engine id and so on. */
   meta?: unknown;
@@ -100,7 +103,7 @@ export function quoteSizes(q: Omit<QuoteInput, "page" | "meta"> & { manifest: Co
   const minimum = minerFee + totalPostage + serviceFee;
   const createdAt = q.now ?? Date.now();
   return {
-    network, feeRate, lines, minerFee, postage: totalPostage, postagePerInscription: postage, serviceFee, buffer,
+    network, feeRate, ...(q.speed ? { speed: q.speed } : {}), lines, minerFee, postage: totalPostage, postagePerInscription: postage, serviceFee, buffer,
     total: minimum + buffer, minimum, createdAt, expiresAt: createdAt + (q.ttlMs ?? 30 * 60_000),
   };
 }
