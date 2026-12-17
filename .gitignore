@@ -12,3 +12,8 @@ work/
 keys/
 *.recovery.json
 .DS_Store
+launch/video/renders/
+launch/**/*.flac
+launch/**/premix.wav
+launch/**/node_modules/
+design/*/full-1280.png

@@ -10,7 +10,7 @@ const words1 = DATA.stories[0].trim().split(" ").slice(0, 10), words2 = DATA.sto
 const say1 = words1.map((_, i) => i < 5 ? 1 + i * .435 : 3.32 + (i - 5) * .29), say2 = words2.map((_, i) => 25.36 + i * .145), says = [...say1, ...say2];
 const ORD = [6, 13, 10, 0, 1, 2, 3, 4, 5, 7, 8, 9, 12, 11, 14, 15, 16, 17, 18, 19], RK = ORD.map((_, i) => ORD.indexOf(i)); // box k holds plate ORD[k], so the eye is cut first
 const LAND = Array.from({ length: N }, (_, i) => i < 3 ? 13.9 + i * .58 : 15.5 + (i - 3) * .145), CUT = i => i < 3 ? .55 : .34;
-const HOMEIN = Array.from({ length: N }, (_, i) => i === BAD ? 21.9 : 20.95 + i * .068), FIX = 23.5, CHORD = 23.62, END = 27.3;
+const HOMEIN = Array.from({ length: N }, (_, i) => i === BAD ? 21.55 : 20.6 + i * .068), FIX = 23.5, CHORD = 23.62, END = 27.3;
 const BLINK = [2.9, 11.05, 23.95, 24.17, 28.9, 30.1];
 
 // ---- places
@@ -38,7 +38,7 @@ function draw(T) {
     const on = back(cl((T - 5.2) / .4)) * (1 - ss(10.95, 11.2, T)); lens = { x: lx, y: ly, R: lg(TALL ? 130 : 165, 2700, dive), M, s: cl(on, 0, 1.1), wave: [[(T - 7.96) * 1000, T > 7.9 ? .3 : 0], [(T - 9.1) * 1000, T > 9.1 ? .3 : 0]] };
     v.scroll = dive * 500;
     q.over = () => { if (sep > 0) E.corners(q, (a, b) => E.reg(a, b, 11, cl(sep, 0, 1.2))); };
-  } else if (T < 19.85) { // ---- down to the next sheet: one box for each piece
+  } else if (T < 19.5) { // ---- down to the next sheet: one box for each piece
     const pan = io(12.75, 13.65, T), hy = HM.y - pan * VH * 1.02; q = whole(HM.x, hy, HM.s * .95, 24); Object.assign(v, { lo: "blue", edge: VH * (1 - pan), scroll: pan * VH });
     for (let i = 0; i < N; i++) {
       const j = i * 4, r = RK[i], L = LAND[r], d = r < 3 ? .62 : .44, u = cl((T - L + d) / d), k = u * u * (r < 3 ? 1.9 - .9 * u : 1), [bx, by, Q] = boxAt(r, T), sy = by + (1 - pan) * VH, c = cl((T - L - .04) / CUT(r)); if (u <= 0) continue;
@@ -53,7 +53,7 @@ function draw(T) {
       const t = `An example with ${N} pieces: ${n} ${n === 1 ? "is" : "are"} in a block`; if ($("#count").textContent !== t) $("#count").textContent = t;
     };
   } else { // ---- back from the chain, over the proof
-    const pan = io(19.85, 20.7, T), join = back(cl((T - CHORD + .06) / .4)), gap = 10 * (1 - join), hs = HM.s * (T > CHORD ? 1 : 1), t2 = T - CHORD;
+    const pan = io(19.5, 20.35, T), join = back(cl((T - CHORD + .06) / .4)), gap = 10 * (1 - join), hs = HM.s * (T > CHORD ? 1 : 1), t2 = T - CHORD;
     q = whole(HM.x, HM.y, hs, gap); const tgt = q.a.slice(); Object.assign(v, pan < 1 ? { up: "blue", lo: "paper", edge: VH * (1 - pan), scroll: VH * (1 + pan) } : { scroll: VH * 2 });
     if (T < CHORD + .5) for (let i = 0; i < N; i++) {
       const j = i * 4, L = HOMEIN[RK[i]], d = .62, u = cl((T - L + d) / d), k = 1 - (1 - u) ** 3, [bx, by, Q] = boxAt(RK[i], 19.8), arc = sin(u * PI), m = cl((T - L) / .3), rot = (i * 13 % 7) / 7 - .43;
@@ -102,10 +102,10 @@ const story = (s, list, times) => { const o = $(s); list.forEach((w, i) => { con
 story("#s1", words1, say1); leave("#c1 > *", 5.25);
 tl.fromTo("#c2 .card", { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: .42, ease: "back.out(1.3)" }, at(7.35)); enter("#c2 h2", 7.5); tl.fromTo("#c2 p", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .35, ease: "power3.out" }, at(7.7)); tl.to("#c2 .in", { opacity: 0, duration: .12, ease: "none" }, at(9.7)); tl.to("#c2 .card", { scaleY: 0, transformOrigin: "50% 100%", duration: .22, ease: "power3.in" }, at(9.72));
 enter("#c3 h2", 11.35); leave("#c3 > *", 12.72);
-enter("#c4 h2", 13.35); tl.fromTo("#count", { opacity: 0 }, { opacity: 1, duration: .25, ease: "none" }, at(13.6)); leave("#c4 h2, #count", 19.6);
-tl.fromTo("#slot", { opacity: 0 }, { opacity: 1, duration: .04, ease: "none" }, at(13.62)); tl.to("#slot", { opacity: 0, duration: .1, ease: "none" }, at(19.8)); // pieces come out from under the headline
-enter("#c5 h2", 20.4, { st: .04 }); leave("#c5 > *", 22.16);
-enter("#c5b h2", 22.32, { st: .03 }); leave("#c5b > *", 23.7);
+enter("#c4 h2", 13.35); tl.fromTo("#count", { opacity: 0 }, { opacity: 1, duration: .25, ease: "none" }, at(13.6)); leave("#c4 h2, #count", 19.25);
+tl.fromTo("#slot", { opacity: 0 }, { opacity: 1, duration: .04, ease: "none" }, at(13.62)); tl.to("#slot", { opacity: 0, duration: .1, ease: "none" }, at(19.45)); // pieces come out from under the headline
+enter("#c5 h2", 20.05, { st: .04 }); leave("#c5 > *", 21.8);
+enter("#c5b h2", 21.95, { st: .03 }); leave("#c5b > *", 23.7);
 // the page was in a browser all the time
 const Z = TALL ? { s: .8, y: 80 } : { s: .76, y: 92 };
 tl.to("#page", { scale: Z.s, y: Z.y, duration: .95, ease: "expo.inOut" }, at(23.85)); tl.fromTo("#win", { opacity: 0 }, { opacity: 1, duration: .2, ease: "none" }, at(24.1));

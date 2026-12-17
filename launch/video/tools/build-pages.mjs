@@ -36,8 +36,8 @@ ${clip("c1", .7, 5.6, `<h2 class="side">This bird is<br>an AI model.</h2><p clas
 ${clip("c2", 7.3, 10, `<div class="card"></div><div class="in"><h2>Its ink is numbers.</h2><p>The weights of the model set each line.</p></div>`)}
 ${clip("c3", 11.3, 13, `<h2 class="side">Cut it into<br>pieces.</h2>`)}
 ${clip("c4", 13.3, 20, `<div id="slot"></div><h2>${tall ? "Write each piece into<br>a Bitcoin block." : "Write each piece into a Bitcoin block."}</h2><p id="count"></p>`)}
-${clip("c5", 20.3, 22.4, `<h2 class="side">${tall ? "Read them back.<br>Check every hash." : "Read them back.<br>Check every<br>hash."}</h2>`)}
-${clip("c5b", 22.3, 24.05, `<h2 class="side">${tall ? "One wrong byte and<br>it will not run." : "One wrong<br>byte and it<br>will not run."}</h2>`, "3")}
+${clip("c5", 19.95, 22.05, `<h2 class="side">${tall ? "Read them back.<br>Check every hash." : "Read them back.<br>Check every<br>hash."}</h2>`)}
+${clip("c5b", 21.9, 24.05, `<h2 class="side">${tall ? "One wrong byte and<br>it will not run." : "One wrong<br>byte and it<br>will not run."}</h2>`, "3")}
 ${clip("c6", 24.3, 27.5, `<h2>It runs in your browser.</h2>`)}
 ${clip("c7", 27.55, 99, `<h1 class="side">${tall ? "Put your AI<br>model on Bitcoin" : "Put your AI<br>model on<br>Bitcoin"}</h1><div class="side row"><img id="mark" src="assets/mark.svg" alt="Etch a Model"><div class="url">etchamodel.com</div></div><p class="side" id="status"></p>`)}
 <audio id="mix" src="assets/audio/mix.wav" data-start="0" data-duration="${DUR}" data-track-index="9" data-volume="1"></audio>

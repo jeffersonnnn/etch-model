@@ -1,0 +1,87 @@
+# Launch video: "Small Bird"
+
+31 seconds (30.9), 60 frames a second, with music and effects, no voice. Wide 1920x1080 and tall 1080x1350.
+
+**The one claim:** you can put an AI model on Bitcoin and run it in a browser.
+
+## Change the words after the mainnet write
+1. Open `film/words.js`. Fill in `block`, `bytes` and `cost`. Set `live` to `"mainnet"`.
+2. If `bird.etch` changed, copy it to `design/shared/` and run `node tools/build-data.mjs 15 4`. This makes new numbers, hashes and stories.
+   Read the two stories in the output. Other seeds: `node tools/build-data.mjs list`.
+3. Run `tools/render.sh wide $PWD/renders/<new name>.mp4 -q looks -f 60`, then the same with `tall`. Use a new file name each time.
+4. Make the upload file: `ffmpeg -i <new>.mp4 -c:v libx264 -crf 21 -maxrate 14M -bufsize 24M -pix_fmt yuv420p -c:a copy -movflags +faststart <new>-x.mp4`.
+5. Look at the last card in the new file.
+
+The script takes `/tmp/etch-browser.lock`, uses one worker and low memory mode, and gives the lock back.
+
+## Three directions
+| Direction | Result |
+|---|---|
+| **One plate, never cut.** The camera stays on the same engraving. It goes into the ink, down the sheet and back out of a browser | **Kept.** Only this product can have this film, because its weights draw the picture |
+| The printing office. A 3D press, stacks of notes, hands of light | Cut. The press is not the product, and it needs new 3D work |
+| The long ledger. Only type and numbers, the bird comes at the end | Cut. The bird is the reason to look, so it can not wait |
+
+Signature move: the loupe on the breast of the bird grows until the whole frame is the integers of the file.
+
+## Beats (music bar = 1.74 s)
+| Video time | Picture | Words |
+|---|---|---|
+| 0.0 to 4.5 | The bird prints a story, one word for each opening of the beak | This bird is an AI model. |
+| 4.5 to 9.3 | Loupe, small pull back, dive into the numbers | Its ink is numbers. |
+| 9.3 to 12.1 | Pull out, press together, snap into 20 plates | Cut it into pieces. |
+| 12.1 to 18.8 | Down to a blue sheet. The eye is cut first, then one box for each sixteenth note | Write each piece into a Bitcoin block. |
+| 18.8 to 22.9 | Pieces land on their orange proofs. Piece 13 is refused and replaced | Read them back. Check every hash. One wrong byte and it will not run. |
+| 22.9 to 26.5 | The page was in a browser. The bird writes again | It runs in your browser. |
+| 26.5 to 30.9 | Negative plate | Put your AI model on Bitcoin. etchamodel.com |
+
+## Lasseter's principles: where each one is
+| Principle | Place in the film |
+|---|---|
+| Squash and stretch | Plates get longer in the fall and flat on the box. The bird squashes on the chord at 22.9 s. The button gives under the click |
+| Timing | Three slow cuts, then 17 quick ones. The heavy, wrong plate falls slower than the light, good ones land |
+| Anticipation | The camera pulls back before the dive. The plates press together before they snap apart. The wrong plate draws back before it falls |
+| Staging | One action at a time. The eye of the bird is cut first. Pieces come from under the headline, not over it |
+| Follow through and overlapping action | Plates swing after the snap. The head rings after it stops. Each tick comes after its plate |
+| Straight ahead and pose to pose | Straight ahead: the burin follows the real order of the lines. Pose to pose: portrait, plates, sheet, portrait, window |
+| Slow in and slow out | All camera moves and sheet moves |
+| Arcs | Plates fly and turn on arcs. The pointer has a different ease for x and y |
+| Exaggeration | The beak opens more than on the page. The wrong plate shakes and gets a big stamp |
+| Secondary action | Blinks, the look down at the loupe, the curl of metal at the burin, the wave of ink in the breast |
+| Appeal | A small round bird with a bright eye. It tips its head at the end |
+
+## Approved figures (nothing else is on the screen)
+| Figure | Source |
+|---|---|
+| 260,032 parameters | `design/shared/facts.js`, stories260K |
+| Integers in the ink | `design/shared/bird.etch`, as the page shows them |
+| 20 pieces | An example, and the film says "An example with 20 pieces". Small Bird itself is one piece |
+| 20 hashes, and the wrong one | Real SHA-256 sums of 20 slices of `bird.etch`. The wrong one has one changed bit in slice 13 |
+| Block 166,863 and 155,946 bytes | `packages/btc/work/bird1.log` (testnet4). `back.etch`, read from the chain, is the same file byte for byte |
+| The two stories | Real output of the model: temperature 0.35, top-p 0.9, seeds 15 and 4 |
+
+The browser in the film is a drawing of the new page with the real labels. The model page on the live site can look different.
+Compare it with the live page before you post.
+
+## Sound and licences
+| Item | Source | Licence |
+|---|---|---|
+| Bach, Goldberg Variation 1, second half (85.4 s to the end) | Kimiko Ishizaka, Open Goldberg Variations, archive.org/details/cassetteur-open-goldberg-v1 | CC0 1.0 |
+| Cards, soft hits, wood, click | Kenney (kenney.nl), copied from the local `brag` skill | CC0 1.0 |
+| Chonburi, Libre Franklin | Fontsource 5, same files as `design/f` | SIL Open Font License |
+| GSAP 3.12.5 | gsap.com | GSAP standard licence, no cost |
+
+`tools/build-audio.mjs` makes the mix and measures it.
+
+## Files
+`film/` is the HyperFrames project. `film-tall/` is made from it by `tools/build-pages.mjs`, so do not edit it.
+`film/engrave.js` comes from `design/f/scene.js`. The shaders and the plate are the same, and the film clock replaces the page clock.
+
+## Delivered (2026-12-17)
+| File in `renders/` | Use |
+|---|---|
+| `launch-wide-v2-x.mp4` (50 MB), `launch-tall-v2-x.mp4` (38 MB) | Upload to X |
+| `launch-wide-v2.mp4`, `launch-tall-v2.mp4` | Masters |
+| `poster-wide-v2.png` | Cover picture |
+
+Checked: frames of both upload files at 18 times, -14.0 LUFS, -1.9 dBTP, HyperFrames check with no errors. I measured the sound, but I did not hear it.
+The files are larger than the 10 MB of the launch kit, because thin lines need many bits.
