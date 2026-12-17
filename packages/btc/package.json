@@ -1,0 +1,26 @@
+{
+  "name": "@etch/btc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server.ts"
+  },
+  "scripts": {
+    "test": "bun test test/unit",
+    "regtest": "bun scripts/regtest.ts",
+    "cli": "bun src/cli.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@noble/curves": "2",
+    "@noble/hashes": "2",
+    "@scure/base": "2",
+    "@scure/btc-signer": "2"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
+  }
+}
