@@ -17,10 +17,9 @@ Voice: `launch/STYLE-X.md` (a default until the owner names a reference X accoun
 | `etchamodel.xyz` | The site address with `https://`, without a slash at the end | Owner buys the domain |
 | `94,915` | Size of the final bird file in bytes | The final `.etch` file |
 | `2.92` | `BIRD_BYTES` x 8 / 260,032, two decimals | Calculated |
-| `[BIRD_COST]` | What the mainnet etch of the bird cost, in sats | The mainnet transactions |
+| `15,633 sats, about $7` | What the mainnet etch of the bird cost, in sats | The mainnet transactions |
 | `[MAINNET_BLOCK]` | Block height of the bird on mainnet | The bird's model page |
 | `[MAINNET_PAGE_LINK]` | Link to the bird's on-chain page on an ordinals explorer | The bird's model page |
-| `[DEV_HOLDINGS]` | What the owner holds of $ETCH (post 17) | Owner |
 | `[HF_EXAMPLE]` | A Hub model that went through the live site, as owner/name (post 11) | A live run |
 
 ## Posting order
@@ -140,7 +139,7 @@ It's a very small one. It started as a 260,032-parameter model that writes child
 
 File: 94,915 bytes, down from 1,056,540
 Bits for each weight: 2.92
-Cost to write: [BIRD_COST]
+Cost to write: 15,633 sats, about $7
 Block: [MAINNET_BLOCK]
 Page on the chain: [MAINNET_PAGE_LINK]
 
@@ -170,7 +169,7 @@ It's a very small one. It started as a 260,032-parameter model that writes child
 
 File: 94,915 bytes, down from 1,056,540
 Bits for each weight: 2.92
-Cost to write: [BIRD_COST]
+Cost to write: 15,633 sats, about $7
 Block: [MAINNET_BLOCK]
 Page on the chain: [MAINNET_PAGE_LINK]
 
@@ -1281,7 +1280,7 @@ etchamodel.xyz/recover
 |---|---|
 | Media | `launch/media/17-etch-token.png` (image) |
 | Kind | story |
-| Post when | after the owner fills in the open facts |
+| Post when | after the launch post |
 | Alt text | The token page of the live site with the two uses of $ETCH and the line "Contract address: not live yet". |
 
 ### X native
@@ -1296,7 +1295,7 @@ The token isn't live. Any address you see before we publish one on etchamodel.xy
 1. With 1,000,000 $ETCH in your wallet you pay no service fee. You still pay the miners.
 2. The same holders vote on which community model gets etched next. A vote weighs as much as the $ETCH in the wallet when the round closes, and a wallet that has dropped under 1,000,000 by then counts as zero.
 
-Take the 127,709-byte model from our test quote. The service fee on it was 4,987 sats, and a holder would pay 0 for that line.
+Take the bird on our first screen. The service fee on it was 3,000 sats, and a holder would pay 0 for that line.
 
 **How the check works**
 
@@ -1305,7 +1304,6 @@ You sign a message with your Solana wallet, and our server reads its balance. Th
 **Who earns what**
 
 Creator fee: it will be 0.5% on pump.fun, paid to the owner of Etch a Model
-Owner's holdings: [DEV_HOLDINGS]
 Trading pair: it will be PINO, the custom pair setting on pump.fun
 Contract address: not live yet
 
@@ -1328,7 +1326,7 @@ The token isn't live. Any address you see before we publish one on etchamodel.xy
 1. With 1,000,000 $ETCH in your wallet you pay no service fee. You still pay the miners.
 2. The same holders vote on which community model gets etched next. A vote weighs as much as the $ETCH in the wallet when the round closes, and a wallet that has dropped under 1,000,000 by then counts as zero.
 
-Take the 127,709-byte model from our test quote. The service fee on it was 4,987 sats, and a holder would pay 0 for that line.
+Take the bird on our first screen. The service fee on it was 3,000 sats, and a holder would pay 0 for that line.
 
 𝗛𝗼𝘄 𝘁𝗵𝗲 𝗰𝗵𝗲𝗰𝗸 𝘄𝗼𝗿𝗸𝘀
 
@@ -1337,7 +1335,6 @@ You sign a message with your Solana wallet, and our server reads its balance. Th
 𝗪𝗵𝗼 𝗲𝗮𝗿𝗻𝘀 𝘄𝗵𝗮𝘁
 
 Creator fee: it will be 0.5% on pump.fun, paid to the owner of Etch a Model
-Owner's holdings: [DEV_HOLDINGS]
 Trading pair: it will be PINO, the custom pair setting on pump.fun
 Contract address: not live yet
 
