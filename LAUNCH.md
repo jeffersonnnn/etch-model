@@ -53,7 +53,7 @@ The bird model is on mainnet (after the owner's yes) and runs on the first scree
 | Small Bird on mainnet | etch id `7c4656986cacc74a935b1504c6a5d9c9`, sent 15:57, 94,915 bytes, 15,633 sats, block 980,563 (16:54 WAT) |
 | Owner addresses | fee and refund `bc1qmppx893dd9lj4eyhjnx85axy86qqg8jkd7zmgc`, ordinals `bc1p6xy6ytxxmwmlygxj5zclr6judz2kd3hlx7zmmytx4w3p4nlc9ssshh5pla` |
 | Pay with SOL | Built, OFF. No real swap or refund is proven (scripts/sol-proof.md) |
-| Token | Not launched. `TOKEN_MINT` empty in `/opt/etch-model/.env.main` |
+| Token | LIVE since 2026-12-17: `jYLKSZvgMKXaYhBjdEwmierdcCd76eAg2UExt6jpump`, paired with PINO on pump.fun. On the site in three places |
 
 **Deploy:** `./deploy/push.sh` (builds the site with deploy/pins.env, copies, restarts both servers). The press worker serves mainnet only (`PRESS_SHARED`).
 **When the token is live:** `./deploy/set-token.sh <mint>` (checks only), then `./deploy/set-token.sh <mint> --live`. `--off` takes it away. The address then shows at the top of every page, on the home page and on /token.
