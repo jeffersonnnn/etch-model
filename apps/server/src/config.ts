@@ -57,6 +57,7 @@ export function loadConfig(env: Env = process.env) {
     adminToken: env.ADMIN_TOKEN?.trim() || null,
     feeTier: (["fast", "medium", "slow", "economy"].includes(env.FEE_TIER ?? "") ? env.FEE_TIER : "medium") as "fast" | "medium" | "slow" | "economy",
     minFeeRate: num(env.MIN_FEE_RATE, 1),
+    liveFees: env.LIVE_FEES === "1",
     maxUpload: num(env.MAX_UPLOAD_MB, 130) * 1e6,
     maxEtch: num(env.MAX_ETCH_MB, 12) * 1e6,
     diskLimit: num(env.DISK_LIMIT_MB, 4000) * 1e6,

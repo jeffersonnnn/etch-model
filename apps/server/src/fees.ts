@@ -27,16 +27,29 @@ export class FeeService {
       return r;
     }) as typeof fetch;
     const bases = this.cfg.network === "regtest" ? this.cfg.esplora : ESPLORA[this.cfg.network];
-    const [m, price] = await Promise.all([
+    const [m, price, live] = await Promise.all([
       fetchFees({ mempool: bases.filter((b) => !b.includes("blockstream")), blockstream: bases.filter((b) => b.includes("blockstream")) }, { fetch: tap }).catch(() => null),
       this.price(),
+      this.live(bases.filter((b) => !b.includes("blockstream"))[0]),
     ]);
     this.tried = this.now();
     // One source alone has nothing to compare with. It must stay near the last rate that two sources gave.
     if (m?.sources.length === 2) this.both = { rate: m[this.cfg.feeTier], at: this.tried };
     else if (m && !(this.both && this.tried - this.both.at < 3600_000 && m[this.cfg.feeTier] <= 5 * Math.max(this.both.rate, this.cfg.minFeeRate))) m.disagree = true;
-    if (m) this.last = { ...m, rate: Math.max(this.cfg.minFeeRate, m[this.cfg.feeTier]), tier: this.cfg.feeTier, raw, btcUsd: price ?? this.last?.btcUsd ?? null, at: this.tried, stale: false };
+    if (m) this.last = { ...m, rate: Math.max(this.cfg.minFeeRate, Math.min(m[this.cfg.feeTier], live ?? Infinity)), tier: this.cfg.feeTier, raw, btcUsd: price ?? this.last?.btcUsd ?? null, at: this.tried, stale: false };
     return this.last;
+  }
+  /** Twice the median rate of the third block from now, as the mempool looks at this moment. It can only lower the price: the estimates react slowly. */
+  private async live(base?: string): Promise<number | null> {
+    if (!this.cfg.liveFees || !base) return null;
+    try {
+      const r = await this.f(`${base}/v1/fees/mempool-blocks`, { signal: AbortSignal.timeout(6000) });
+      const b = r.ok ? ((await r.json()) as { medianFee?: number }[]) : [];
+      const n = Number(b[Math.min(2, b.length - 1)]?.medianFee);
+      return n > 0 && Number.isFinite(n) ? Math.ceil(n * 200) / 100 : null;
+    } catch {
+      return null;
+    }
   }
   private async price(): Promise<number | null> {
     const ask = async (url: string, pick: (j: any) => unknown) => {
