@@ -31,8 +31,8 @@ const main = h("main", { id: "content", class: "page", tabindex: "-1" });
 const nav = h("nav", { class: "nav", "aria-label": copy.nav.label }, ([["/etch", copy.nav.etch], ["/gallery", copy.nav.gallery], ["/token", copy.nav.token]] as const).map(([to, t]) => link(to, t, { class: "nav__link" })));
 document.getElementById("app")!.append(
   h("a", { class: "skip", href: "#content", "data-native": true }, copy.nav.skip), notice,
-  h("header", { class: "header" }, link("/", copy.site, { class: "logo" }), nav), main,
-  h("footer", { class: "footer" }, link("/recover", copy.nav.recover)));
+  h("header", { class: "header" }, link("/", [h("img", { src: "/mark.svg", alt: "", width: 38, height: 38 }), copy.site], { class: "logo" }), nav), main,
+  h("footer", { class: "footer" }, h("div", { class: "footer__in" }, h("span", { class: "footer__name" }, copy.site), link("/recover", copy.nav.recover))));
 
 function showNotice() {
   notice.replaceChildren(...(isTest(network) ? [testNotice(network)] : []));
@@ -76,6 +76,8 @@ document.addEventListener("click", (e) => {
   e.preventDefault();
   go(a.pathname + a.search);
 });
+// The second ring at the head of a page follows the pointer by a few degrees. The style sheet makes it soft.
+document.addEventListener("pointermove", (e) => main.querySelector<HTMLElement>(".ring")?.style.setProperty("--turn", `${((e.clientX / innerWidth - 0.5) * 7).toFixed(2)}deg`), { passive: true });
 addEventListener("popstate", () => void show(false));
 showNotice();
 void show(false);

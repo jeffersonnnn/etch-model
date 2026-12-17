@@ -2,7 +2,7 @@ import { copy } from "../content/copy";
 import { day, fill, int } from "../lib/format";
 import { castVote, checkHolder, holderSession } from "../lib/holder";
 import { solWallets, type SolWallet } from "../lib/wallet/solana";
-import { problemBox, type Ctx, type View } from "./parts";
+import { pageHead, problemBox, type Ctx, type View } from "./parts";
 import { btn, copyButton, h, link, p, reason, region } from "./ui";
 
 export function token(ctx: Ctx): View {
@@ -53,5 +53,5 @@ export function token(ctx: Ctx): View {
     }
   }
   void load();
-  return { el: h("div", { class: "token-page" }, h("h1", { tabindex: "-1" }, c.title), facts.el, check.el, vote.el), title: c.title };
+  return { el: h("div", { class: "token-page" }, pageHead("token", h("h1", { tabindex: "-1" }, c.title), facts.el), check.el, vote.el), title: c.title };
 }

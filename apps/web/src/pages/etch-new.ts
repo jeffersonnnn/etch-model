@@ -14,7 +14,8 @@ import type { Fees, Health, ModelView, QuoteAsk, QuoteView } from "../lib/types"
 import { btcWallets } from "../lib/wallet/btc";
 import { solWallets } from "../lib/wallet/solana";
 import { ApiError } from "../lib/api";
-import { problemBox, promptBox, uploadBox, type Ctx, type View } from "./parts";
+import { square } from "./engrave";
+import { pageHead, problemBox, promptBox, uploadBox, type Ctx, type View } from "./parts";
 import { btn, emit, field, h, link, p, reason, region, status } from "./ui";
 
 export function etchNew(ctx: Ctx): View {
@@ -23,8 +24,8 @@ export function etchNew(ctx: Ctx): View {
   if (!/^[0-9a-f]{32}$/.test(id)) {
     const up = uploadBox(ctx, (m) => ctx.go(`/etch?model=${m}`));
     const mine = region("mine");
-    el.append(h("h1", {}, copy.nav.etch), up.el, mine.el);
-    void openStore().then(({ store }) => store.list()).then((l) => mine.set(l.map((r) => r.id), () => l.length && [
+    el.append(pageHead("etch", h("h1", { tabindex: "-1" }, copy.nav.etch)), up.el, mine.el);
+    void openStore().then(({ store }) => store.list()).then((l) => mine.set(l.map((r) => r.id), () => l.length > 0 && [
       h("h2", {}, copy.recover.here),
       h("ul", { class: "jobs" }, l.sort((a, b) => b.createdAt - a.createdAt).map((r) => h("li", {}, link(`/etch/${r.id}`, r.name || r.id)))),
     ]), () => undefined);
@@ -35,7 +36,7 @@ export function etchNew(ctx: Ctx): View {
   const compare = region("compare");
   const form = region("form");
   const price = region("price");
-  el.append(h("h1", { tabindex: "-1" }, copy.press.title), press.el, compare.el, form.el, price.el);
+  el.append(pageHead(id, h("h1", { tabindex: "-1" }, copy.press.title), press.el), compare.el, form.el, price.el);
   let runner: Runner | null = null;
   let file: Uint8Array | null = null;
   let closed = false;
@@ -67,20 +68,21 @@ export function etchNew(ctx: Ctx): View {
     const box = promptBox({ name: "small", label: c.promptLabel, run: c.run, stop: c.stop, prompt: samplePrompt(m) });
     compare.set(m.id, () => [
       h("h2", {}, c.title),
-      h("div", { class: "sizes", "data-before": r.bytes_before, "data-after": r.bytes },
-        h("div", { class: "sizes__item sizes__item--before" }, h("span", {}, c.before), h("strong", {}, bytes(r.bytes_before))),
-        h("div", { class: "sizes__item sizes__item--after" }, h("span", {}, c.after), h("strong", {}, bytes(r.bytes)))),
-      p("", fill(c.sizes, { BEFORE: size(r.bytes_before), AFTER: size(r.bytes), TIMES: (r.bytes_before / r.bytes).toFixed(1) })),
+      // Two areas at true scale: the side of a square is the root of its size.
+      h("div", { class: "compare__top" }, h("div", { class: "sizes", "data-before": r.bytes_before, "data-after": r.bytes, style: `--side:${Math.min(1, Math.sqrt(r.bytes / r.bytes_before)).toFixed(4)}` },
+        h("div", { class: "sizes__item sizes__item--before" }, h("span", { class: "sizes__area", "aria-hidden": "true" }), h("span", {}, c.before), h("strong", {}, bytes(r.bytes_before))),
+        h("div", { class: "sizes__item sizes__item--after" }, h("span", { class: "sizes__area", "aria-hidden": "true" }, square(m.file!.sha256)), h("span", {}, c.after), h("strong", {}, bytes(r.bytes)))),
+      h("div", { class: "compare__facts" }, p("compare__line", fill(c.sizes, { BEFORE: size(r.bytes_before), AFTER: size(r.bytes), TIMES: (r.bytes_before / r.bytes).toFixed(1) })),
       p("", fill(c.facts, { PARAMS: int(r.params), BPP: ((r.bytes * 8) / r.params).toFixed(2) })),
-      typeof r.loss_rise === "number" && p("", r.loss_rise > 0.0005 ? fill(c.loss, { LOSS: `${(r.loss_rise * 100).toFixed(1)}%` }) : c.lossNone),
+      typeof r.loss_rise === "number" && p("", r.loss_rise > 0.0005 ? fill(c.loss, { LOSS: `${(r.loss_rise * 100).toFixed(1)}%` }) : c.lossNone))),
       r.sample_before && r.sample_after && [
         p("", fill(c.same, { PROMPT: samplePrompt(m) })),
         h("div", { class: "samples" },
           h("figure", { class: "sample sample--before" }, h("figcaption", {}, c.original), h("blockquote", {}, r.sample_before)),
           h("figure", { class: "sample sample--after" }, h("figcaption", {}, c.small), h("blockquote", {}, r.sample_after))),
       ],
-      h("h3", {}, c.tryTitle), p("", c.tryNote), box.el,
-      link(m.file!.url, c.get, { class: "btn btn--quiet", download: `${m.id}.etch`, "data-native": true }),
+      h("section", { class: "try" }, h("h3", {}, c.tryTitle), p("", c.tryNote), box.el,
+        link(m.file!.url, c.get, { class: "btn btn--quiet", download: `${m.id}.etch`, "data-native": true })),
     ]);
     try {
       file = await ctx.api.file(m.id);
@@ -166,7 +168,7 @@ export function etchNew(ctx: Ctx): View {
       return;
     }
     const err = h("div", {});
-    price.set(q.id, () => [h("h2", { tabindex: "-1" }, c.title), priceTable(q, fees), p("hint", c.checked), p("hint", fill(c.until, { TIME: clock(q.expiresAt) })), err,
+    price.set(q.id, () => [h("h2", { tabindex: "-1" }, c.title), h("div", { class: "receipt" }, priceTable(q, fees)), p("hint", c.checked), p("hint", fill(c.until, { TIME: clock(q.expiresAt) })), err,
       h("div", { class: "actions" },
         btn(c.accept, async (e) => {
           const b = e.currentTarget as HTMLButtonElement;

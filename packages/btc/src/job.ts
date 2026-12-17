@@ -14,6 +14,10 @@ export class NeedFunds extends Error {
   }
 }
 
+/** The same range as `quote`. A wrong rate must not turn the coins of the user into a miner fee. */
+const checkRate = (rate: number) => {
+  if (!(rate >= 0.1 && rate <= 2000)) throw new Error(`fee rate ${rate} is out of range (0.1 to 2000 sat/vB)`);
+};
 const foreign = (o: { txid: string; vout: number }, txid: string) =>
   new Error(`${o.txid}:${o.vout} was refunded, or spent by a newer revision of this job (transaction ${txid}). Use the newest recovery file.`);
 /** A top-up is one more input, and the top-up must pay for that too. */
@@ -70,6 +74,19 @@ export function paymentState(q: Quote, utxos: Utxo[], now = Date.now()): Payment
   const received = utxos.reduce((s, u) => s + u.value, 0);
   const state = received === 0 ? "none" : received < q.minimum ? "under" : received > q.total ? "over" : "ok";
   return { state, received, missing: received >= q.minimum ? 0 : q.minimum - received + (received ? feeFor(58, q.feeRate) : 0), expired: now > q.expiresAt };
+}
+
+/**
+ * For a file without a signed job: the fund txid when this job was signed before in another browser, or null.
+ * Then the sats at the payment address are the rest of that job. Do not ask for a payment and do not build again.
+ */
+export async function startedBy(f: RecoveryFile, chain: ChainSource, utxos: Utxo[]): Promise<string | null> {
+  const first = bytesToHex(p2trScript(xonlyOf(f.key), f.pieces[0]!.leafHash).script);
+  for (const txid of new Set(utxos.map((u) => u.txid))) {
+    const hex = await chain.txHex(txid);
+    if (hex && bytesToHex(parseTx(hex).outputs[0]!.script) === first) return txid;
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------- signing helpers
@@ -143,8 +160,10 @@ function signTail(f: RecoveryFile, revealIds: string[], funds: Spendable[], rate
  * Signs the complete job: fund -> piece reveals, fund -> commit -> manifest and page.
  * `payments` are all unspent outputs at the payment address. Throws NeedFunds when they are not enough.
  */
-export function build(f: RecoveryFile, pieces: Content[], payments: Utxo[], opts: { feeRate?: number; minFundFee?: Sats } = {}): RecoveryFile {
+export function build(f: RecoveryFile, pieces: Content[], all: Utxo[], opts: { feeRate?: number; minFundFee?: Sats } = {}): RecoveryFile {
   const rate = opts.feeRate ?? f.quote.feeRate;
+  // Anyone can send dust to the address. An output that costs more than it holds must not make the job more expensive.
+  const payments = all.filter((u) => u.value > feeFor(58, rate));
   if (pieces.length !== f.pieces.length) throw new Error("the pieces do not match the recovery file");
   const xonly = xonlyOf(f.key);
   const ordScript = addressToScript(f.ordinalsAddress, f.network);
@@ -273,12 +292,13 @@ export type ContinueOptions = {
 export async function continueJob(f: RecoveryFile, chain: ChainSource, o: ContinueOptions): Promise<RecoveryFile> {
   if (!f.job) throw new Error("the job is not signed yet: use build()");
   const rate = o.feeRate;
+  checkRate(rate);
   const incr = o.incrementalRate ?? 0.1;
   const postage = f.quote.postagePerInscription;
   const job = f.job;
   const xonly = xonlyOf(f.key);
   const s = await survey(f, chain);
-  const wallet = await chain.utxos(f.payAddress);
+  const wallet = (await chain.utxos(f.payAddress)).filter((u) => s.known.has(u.txid) || u.value > feeFor(58, rate)); // no dust from strangers
   const contents = () => f.pieces.map((_, i) => contentFromStep(job.steps.find((x) => x.kind === "piece" && x.index === i)!));
 
   const fundLive = [...s.live.values()].find((l) => l.known.kind === "fund");
@@ -286,6 +306,9 @@ export async function continueJob(f: RecoveryFile, chain: ChainSource, o: Contin
     const first = job.steps.find((x) => x.kind === "fund")!;
     const spent = await s.spendOf(first.inputs[0]!);
     if (spent.spent) throw new Error("the payment was spent by a transaction that is not part of this job (a refund?)");
+    // One API says that the fund tx is not there, and another API shows an output of it. Signing again now would
+    // ask the user to pay for the complete job a second time.
+    if (wallet.some((u) => s.known.has(u.txid))) throw new Error("the Bitcoin APIs do not agree about this job now: try again in a few minutes");
     // Not sent, removed from the mempools, or the wallet replaced the payment tx.
     return build(f, contents(), wallet, { feeRate: rate });
   }
@@ -501,6 +524,7 @@ export type SweepOptions = {
  * revealed included (key path, 58 vB each). Works with the file from before the payment. Null: nothing to send.
  */
 export async function sweep(f: RecoveryFile, chain: ChainSource, o: SweepOptions): Promise<Sweep | null> {
+  checkRate(o.feeRate);
   const xonly = xonlyOf(f.key);
   const found = new Map<string, Spendable>();
   const put = (x: Spendable) => found.set(`${x.txid}:${x.vout}`, x);

@@ -18,7 +18,7 @@ export const payTo = (address: string, amount: number) => h("div", { class: "pay
   h("a", { href: bip21(address, amount), class: "pay-to__qr", "aria-label": copy.pay.qr }, qr(bip21(address, amount), copy.pay.qr)),
   h("dl", { class: "pay-to__facts" },
     h("div", {}, h("dt", {}, copy.pay.amount), h("dd", {}, h("output", { class: "pay-to__amount", "data-sats": amount }, sats(amount)), copyButton(String(amount), copy.pay.copyAmount))),
-    h("div", {}, h("dt", {}, copy.pay.to), h("dd", {}, h("code", { class: "pay-to__address" }, address), copyButton(address, copy.pay.copyAddress)))));
+    h("div", {}, h("dt", {}, copy.pay.to), h("dd", {}, h("code", { class: "pay-to__address" }, (address.match(/.{1,4}/g) ?? []).map((x) => h("span", {}, x))), copyButton(address, copy.pay.copyAddress)))));
 
 export function feePanel(o: { rate: () => Promise<number>; look: (r: number) => Promise<Plan>; apply: (p: Signed) => Promise<unknown>; title?: string }) {
   const c = copy.fee;

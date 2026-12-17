@@ -6,12 +6,16 @@ import { networkName } from "../lib/network";
 import type { Runner } from "../lib/runner";
 import type { Api } from "../lib/api";
 import type { Network } from "../lib/types";
+import { ring, square } from "./engrave";
 import { btn, emit, h, p, reason, status, type Child } from "./ui";
 
 export type Ctx = { api: Api; network: () => Network; onNetwork(fn: (n: Network) => void): void; go: (path: string) => void };
 export type View = { el: HTMLElement; title: string; close?: () => void };
 
 export const testNotice = (n: Network) => h("aside", { class: "test-notice", "data-network": n, "aria-label": copy.test.title }, h("strong", {}, copy.test.title), " ", h("span", {}, fill(copy.test.body, { NETWORK: networkName(n) })));
+
+/** The top of a page: the words, and a guilloche ring from a seed behind them. */
+export const pageHead = (seed: string, ...kids: Child[]) => h("div", { class: "head" }, ring(seed), h("div", { class: "head__text" }, kids));
 
 /** Prompt, button, output. `ready(runner)` turns it on. The text arrives token by token. */
 export function promptBox(o: { name: string; label: string; run: string; stop: string; prompt: string; max?: number }) {
@@ -35,7 +39,7 @@ export function promptBox(o: { name: string; label: string; run: string; stop: s
     note.textContent = "";
     state("running");
     try {
-      const r = await runner.run(q, { max: o.max ?? 256, onText: (t) => { text.append(t); emit("text", { box: o.name, text: t }); } });
+      const r = await runner.run(q, { max: o.max ?? 256, onText: (t) => { text.append(h("span", { class: "prompt__new" }, t)); emit("text", { box: o.name, text: t }); } });
       note.textContent = r.tokens ? fill(copy.common.speed, { N: int(r.tokens), RATE: int(r.tokens / Math.max(r.ms / 1000, 0.001)) }) : "";
       state("ready");
     } catch (e) {
@@ -100,10 +104,22 @@ export function uploadBox(ctx: Ctx, done: (id: string) => void) {
   return { el, close: () => stop?.abort() };
 }
 
-export type BoxView = { key: string; label: string; state: string; text: string; links?: Child };
-/** One box for each piece, plus the list and the page. The state is in text too, not only in colour. */
+/** `seed` is the SHA-256 of the piece. Without one, the box has no pattern yet. */
+export type BoxView = { key: string; label: string; state: string; text: string; links?: Child; seed?: string | null };
+const lastState = new Map<string, string>();
+const inked = (s: string) => s === "in_block" || s === "ok";
+/** One numbered square for each piece, plus the list and the page. The state is in text too, not only in colour. A square is cut line by line once, when it gets its ink. */
 export function boxes(list: BoxView[], label: string): HTMLElement {
-  return h("ol", { class: "boxes", "aria-label": label }, list.map((b, i) => h("li", { class: "box", "data-state": b.state, "data-box": b.key, style: `--i:${i}` }, h("span", { class: "box__fill", "aria-hidden": "true" }), h("span", { class: "box__label" }, b.label), h("span", { class: "box__state" }, b.text), b.links ? h("span", { class: "box__links" }, b.links) : null)));
+  let fresh = 0;
+  return h("ol", { class: "boxes", "aria-label": label }, list.map((b, i) => {
+    const id = `${b.key} ${b.seed ?? ""}`;
+    const cut = !!b.seed && inked(b.state) && lastState.get(id) !== b.state;
+    lastState.set(id, b.state);
+    return h("li", { class: "box", "data-state": b.state, "data-box": b.key, "data-cut": cut, style: `--i:${cut ? Math.min(fresh++, 12) : 0}` },
+      h("span", { class: "box__label" }, b.label),
+      h("span", { class: "box__fill", "aria-hidden": "true" }, b.seed && b.state !== "not_sent" && b.state !== "waiting" && square(b.seed)),
+      h("span", { class: "box__state" }, b.text), b.links ? h("span", { class: "box__links" }, b.links) : null);
+  }));
 }
 export const money = (n: number, btcUsd: number | null | undefined) => (btcUsd ? `${sats(n)} (${usd(n, btcUsd)})` : sats(n));
 export const problemBox = (text: string, ...more: Child[]) => h("div", { class: "notice notice--bad", role: "alert" }, h("p", {}, text), ...more);

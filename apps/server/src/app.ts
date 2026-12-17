@@ -18,7 +18,8 @@ type Env = { Bindings: { ip: string }; Variables: { ip: string } };
 const HOUR = 3600_000;
 
 /** Reads a JSON body with a size limit, also when the client gives no length. */
-async function body(c: Context<Env>, max = 20_000): Promise<any> {
+const body = async (c: Context<Env>, max?: number): Promise<any> => parse(await read(c, max));
+async function read(c: Context<Env>, max = 20_000): Promise<Buffer> {
   const r = c.req.raw;
   if (!/^application\/json\b/i.test(r.headers.get("content-type") ?? "")) throw new UserError(415, "Send JSON.", "bad_request");
   const big = () => new UserError(413, "The request is too large.", "too_large");
@@ -30,9 +31,12 @@ async function body(c: Context<Env>, max = 20_000): Promise<any> {
       if ((n += p.byteLength) > max) throw big();
       parts.push(p);
     }
+  return Buffer.concat(parts);
+}
+function parse(raw: Buffer): any {
   let j: unknown;
   try {
-    j = JSON.parse(Buffer.concat(parts).toString("utf8"));
+    j = JSON.parse(raw.toString("utf8"));
   } catch {
     throw new UserError(400, "The request is not valid JSON.", "bad_request");
   }
@@ -140,15 +144,22 @@ export function createApp(cfg: Config, deps: Deps = {}) {
     return c.json(etches.setAddress(id(c), (await body(c)).payAddress));
   });
   app.get("/api/address/:addr/utxos", async (c) => c.json(await etches.utxos(c.req.param("addr"))));
-  let line: Promise<unknown> = Promise.resolve(); // signed jobs are large: one at a time
-  let waiting = 0;
+  // Signed jobs are large: check one at a time. The upload is not in the line, so a slow client stops nobody else.
+  let line: Promise<unknown> = Promise.resolve();
+  const sending = new Set<string>();
   app.post("/api/etch", async (c) => {
     take(c, "etch", 60);
-    if (waiting >= 5) throw new UserError(503, "Many jobs arrive now. Your payment is safe. Try again in a minute.", "busy");
-    waiting++;
-    const run = line.then(async () => etches.submit(await Promise.race([body(c, cfg.maxEtch * 2.1 + 2e6), Bun.sleep(120_000).then(() => { throw new UserError(400, "The request took too long. Try again.", "timeout"); })])));
-    line = run.catch(() => undefined).then(() => void waiting--);
-    return c.json(await run, 201);
+    const ip = c.var.ip;
+    if (sending.has(ip) || sending.size >= 5) throw new UserError(503, "Many jobs arrive now. Your payment is safe. Try again in a minute.", "busy");
+    sending.add(ip);
+    try {
+      const raw = await Promise.race([read(c, cfg.maxEtch * 2.1 + 2e6), Bun.sleep(120_000).then(() => { throw new UserError(400, "The request took too long. Try again.", "timeout"); })]);
+      const run = line.then(() => etches.submit(parse(raw)));
+      line = run.catch(() => undefined);
+      return c.json(await run, 201);
+    } finally {
+      sending.delete(ip);
+    }
   });
   app.get("/api/etch/:id", (c) => polled(c, etches.view(id(c))));
   app.get("/api/chain/tx/:txid", async (c) => c.body(await etches.txHex(c.req.param("txid")), 200, { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));

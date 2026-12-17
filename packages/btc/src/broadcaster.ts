@@ -1,4 +1,6 @@
 // Server side. It takes signed txs and the plan. It holds no key and cannot change a tx.
+import { addressToScript } from "./network";
+import { bytesToHex, parseTx } from "./tx";
 import { verifyJob, type VerifyPolicy } from "./verify";
 import type { ChainSource, Job, Step } from "./types";
 
@@ -114,6 +116,12 @@ export class Broadcaster {
           if (s.state === "sent" && this.now() - s.sentAt > (this.o.stuckAfterMs ?? 3 * 3600_000)) st.stuck.push(step.id);
           continue;
         }
+        // The user took the coins back. Our steps can pay more than the refund and replace it, so stop now.
+        if (spend.spent && (await this.isRefund(job, spend.txid))) {
+          Object.assign(st, { status: "cancelled", reason: `transaction ${spend.txid} sent the coins back to the refund address`, stuck: [], updatedAt: this.now() });
+          await this.store.putState(st);
+          return this.report(job, st);
+        }
         if (s.state !== "waiting") this.o.log?.(`${step.id}: not in the mempool or a block now (was ${s.state})`);
         s.state = "waiting";
         delete s.height;
@@ -135,6 +143,13 @@ export class Broadcaster {
       await this.store.putState(st);
       return this.report(job, st);
     });
+  }
+  /** `sweep` makes this form only: key path spends and one output to the refund address. No step has it. */
+  private async isRefund(job: Job, txid: string): Promise<boolean> {
+    const hex = await this.chain.txHex(txid);
+    if (!hex) return false;
+    const tx = parseTx(hex);
+    return tx.outputs.length === 1 && bytesToHex(tx.outputs[0]!.script) === bytesToHex(addressToScript(job.refundAddress, job.network)) && tx.inputs.every((i) => i.witness.length === 1);
   }
   private toSent(s: StepState) {
     s.state = "sent";

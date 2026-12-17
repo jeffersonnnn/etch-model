@@ -9,7 +9,7 @@ import { LocalJob } from "../lib/recover";
 import { openStore } from "../lib/store";
 import { chainFor, chooseFile, saveFile } from "./etch-job";
 import { feePanel, payTo, refundPanel } from "./job-actions";
-import { boxes, problemBox, testNotice, type View } from "./parts";
+import { boxes, pageHead, problemBox, testNotice, type View } from "./parts";
 import { btn, facts, h, p, reason, region } from "./ui";
 import { exportRecovery } from "@etch/btc";
 import { isTest } from "../lib/network";
@@ -21,7 +21,7 @@ export function recover(): View {
   const state = region("state", { role: "status" });
   const work = region("work");
   const actions = region("actions");
-  const el = h("div", { class: "recover" }, h("h1", { tabindex: "-1" }, c.title), p("", c.body), chooseFile("recover-file", c.choose, async (f) => open(await f.text())), stored.el, job.el, state.el, work.el, actions.el);
+  const el = h("div", { class: "recover" }, pageHead("recover", h("h1", { tabindex: "-1" }, c.title), p("lead", c.body)), h("div", { class: "slip" }, chooseFile("recover-file", c.choose, async (f) => open(await f.text()))), stored.el, job.el, state.el, work.el, actions.el);
   let loop: ReturnType<typeof poll> | null = null;
   let closed = false;
 
@@ -54,7 +54,7 @@ export function recover(): View {
         if (closed) return;
         const all = [...r.pieces.map((x) => ({ ...x, key: `piece-${x.index}`, label: fill(copy.run.piece, { N: x.index + 1 }) })), { ...r.manifest, key: "manifest", label: copy.run.list }, ...(r.page ? [{ ...r.page, key: "page", label: copy.run.page }] : [])];
         work.set(r, () => [p("", r.status === "done" || r.status === "final" ? c.finished : c.finishing), r.reason && p("notice notice--bad", fill(copy.run.reason, { REASON: r.reason })),
-          boxes(all.map((b) => ({ key: b.key, label: b.label, state: b.state, text: b.state === "in_block" ? fill(copy.run.in_block, { HEIGHT: int(b.height ?? 0) }) : copy.run[b.state] })), copy.run.boxes)]);
+          boxes(all.map((b, i) => ({ seed: f.pieces[i]?.sha256 ?? `${f.payAddress} ${b.key}`, key: b.key, label: b.label, state: b.state, text: b.state === "in_block" ? fill(copy.run.in_block, { HEIGHT: int(b.height ?? 0) }) : copy.run[b.state] })), copy.run.boxes)]);
         if (r.status === "final") loop?.stop();
       }, 30_000);
     };

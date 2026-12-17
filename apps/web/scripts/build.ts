@@ -13,7 +13,7 @@ export async function buildSite() {
   const tmp = `${dist}.next`;
   fs.rmSync(tmp, { recursive: true, force: true });
   const run = async (entry: string, define: Record<string, string> = {}, splitting = true) => {
-    const r = await Bun.build({ entrypoints: [path.join(root, entry)], outdir: path.join(tmp, "assets"), target: "browser", format: "esm", minify: true, splitting, define, naming: { entry: "[name]-[hash].[ext]", chunk: "c-[hash].[ext]", asset: "[name]-[hash].[ext]" } });
+    const r = await Bun.build({ entrypoints: [path.join(root, entry)], outdir: path.join(tmp, "assets"), target: "browser", format: "esm", minify: true, splitting, define, external: ["/fonts/*"], naming: { entry: "[name]-[hash].[ext]", chunk: "c-[hash].[ext]", asset: "[name]-[hash].[ext]" } });
     if (!r.success) throw new AggregateError(r.logs, "the build failed");
     const name = path.basename(r.outputs.find((o) => o.kind === "entry-point" || o.path.endsWith(".css"))!.path);
     const sizes = r.outputs.map((o) => { const b = fs.readFileSync(o.path); return { file: path.basename(o.path), bytes: b.length, gzip: Bun.gzipSync(b).length, btc: b.includes("TapSighash") }; });

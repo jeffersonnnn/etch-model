@@ -1,7 +1,7 @@
 import { copy } from "../content/copy";
 import { fill, int, size } from "../lib/format";
 import type { GalleryItem } from "../lib/types";
-import { problemBox, type Ctx, type View } from "./parts";
+import { pageHead, problemBox, type Ctx, type View } from "./parts";
 import { btn, h, link, p, reason } from "./ui";
 
 export function gallery(ctx: Ctx): View {
@@ -23,5 +23,5 @@ export function gallery(ctx: Ctx): View {
     }
   }
   void more(null);
-  return { el: h("div", { class: "gallery-page" }, h("h1", { tabindex: "-1" }, c.title), list, foot), title: c.title };
+  return { el: h("div", { class: "gallery-page" }, pageHead("gallery", h("h1", { tabindex: "-1" }, c.title)), list, foot), title: c.title };
 }

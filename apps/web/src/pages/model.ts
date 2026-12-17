@@ -7,7 +7,7 @@ import { explorer, ordinals } from "../lib/network";
 import { Runner } from "../lib/runner";
 import { modelUrl, postOnX } from "../lib/share";
 import type { EtchView, GalleryItem, Network } from "../lib/types";
-import { boxes, problemBox, promptBox, type Ctx, type View } from "./parts";
+import { boxes, pageHead, problemBox, promptBox, type Ctx, type View } from "./parts";
 import { btn, copyButton, emit, facts, h, link, p, reason, region } from "./ui";
 
 type Known = { network: Network; manifestId: string; name: string; about: string; prompt: string; params: number | null; pageUrl: string | null; runUrl: string | null; heights: (number | null)[]; listed: boolean };
@@ -21,7 +21,9 @@ export function modelPage(ctx: Ctx, id: string): View {
   const demo = region("demo");
   const info = region("facts");
   const share = region("share");
-  const el = h("div", { class: "model", "data-state": "loading" }, title, about, say.el, grid.el, demo.el, info.el, share.el);
+  const el = h("div", { class: "model", "data-state": "loading" }, pageHead(id, title, about, say.el), h("div", { class: "model__main" }, grid.el, demo.el), info.el, share.el);
+  /** The hashes of the pieces, for the patterns. Only decoration: readFromChain makes the real check. */
+  let shas: string[] = [];
   const stop = new AbortController();
   let runner: Runner | null = null;
   const tell = (t: string) => say.set(t, () => p("phase__text", t));
@@ -60,9 +62,13 @@ export function modelPage(ctx: Ctx, id: string): View {
         const done = all.filter((b) => b.state === "ok").length;
         if (all.length > 1) tell(fill(c.reading, { DONE: done, ALL: all.length }));
         emit("boxes", { read: all });
-        grid.set(all.map((b) => [b.state, b.source]), () => boxes(all.map((b) => ({ key: b.kind === "piece" ? `piece-${b.index}` : "manifest", label: b.kind === "piece" ? fill(copy.run.piece, { N: b.index + 1 }) : copy.run.list, state: b.state, text: c[b.state] + (b.state === "ok" && b.source ? ` (${fill(c.from, { SOURCE: b.source })})` : "") })), c.pieces));
+        grid.set([shas, all.map((b) => [b.state, b.source])], () => boxes(all.map((b) => ({ seed: b.kind === "piece" ? shas[b.index] : k.manifestId, key: b.kind === "piece" ? `piece-${b.index}` : "manifest", label: b.kind === "piece" ? fill(copy.run.piece, { N: b.index + 1 }) : copy.run.list, state: b.state, text: c[b.state] + (b.state === "ok" && b.source ? ` (${fill(c.from, { SOURCE: b.source })})` : "") })), c.pieces));
       };
-      const r = await readFromChain(k.manifestId, sources(k.network, ctx.api.base), { signal: stop.signal, onBox: (_, all) => show(all) });
+      let seen: ReadBox[] = [];
+      if (isEtchId(id) && !shas.length) void ctx.api.etch(id).then((v) => { shas = v.manifest.json?.pieces.map((x) => x.sha256) ?? []; if (seen.length) show(seen); }, () => undefined);
+      const r = await readFromChain(k.manifestId, sources(k.network, ctx.api.base), { signal: stop.signal, onBox: (_, all) => show((seen = all)) });
+      shas = r.manifest.pieces.map((x) => x.sha256);
+      show(r.boxes);
       const meta = (r.manifest.meta ?? {}) as { name?: unknown; about?: unknown; prompt?: unknown; params?: unknown };
       const shown = name(k.name || meta.name);
       if (!k.about && typeof meta.about === "string") about.textContent = meta.about;

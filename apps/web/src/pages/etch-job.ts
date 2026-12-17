@@ -65,7 +65,7 @@ export function etchJob(ctx: Ctx, id: string): View {
     say.set(lines, () => lines.map((t) => p(s.phase === "mismatch" || s.phase === "rejected" ? "notice notice--bad" : "phase__text", t)));
     if (s.view) emit("boxes", { view: s.view });
     drawStep(s, f, n);
-    drawBoxes(s, n);
+    drawBoxes(s, f, n);
     drawActions(s, f, n);
     // The file from before the payment can refund. The signed one can also finish the job.
     newer.set([s.rec?.rev, s.rec?.savedRev, s.phase === "refunded"], () => s.rec && f?.job && s.rec.rev > s.rec.savedRev && s.phase !== "refunded" && s.phase !== "final" && [
@@ -135,12 +135,15 @@ export function etchJob(ctx: Ctx, id: string): View {
     step.clear();
   }
 
-  function drawBoxes(s: State, n: Network) {
+  function drawBoxes(s: State, f: RecoveryFile | null, n: Network) {
     if (!s.view || (s.view.status === "waiting_for_payment" && s.phase !== "sending")) return progress.clear();
     const v = s.view;
     const all = [...v.pieces, v.manifest, v.page];
-    progress.set(all.map((b) => [b.state, b.height, b.txid]), () => {
+    progress.set([f?.modelSha256, all.map((b) => [b.state, b.height, b.txid])], () => {
+      // A piece has its own hash. The list and the page get their hash late, so their squares come from the hash of the model.
+      const seed = (b: Box) => (b.kind === "piece" ? v.manifest.json?.pieces[b.index]?.sha256 ?? f?.pieces[b.index]?.sha256 : null) ?? `${id} ${b.kind} ${b.index}`;
       const one = (b: Box): BoxView => ({
+        seed: seed(b),
         key: b.kind === "piece" ? `piece-${b.index}` : b.kind, label: b.kind === "piece" ? fill(c.piece, { N: b.index + 1 }) : b.kind === "manifest" ? c.list : c.page, state: b.state,
         text: b.state === "in_block" ? (b.height === null ? c.inBlockPlain : fill(c.in_block, { HEIGHT: int(b.height) })) : c[b.state],
         links: b.txid && b.state !== "not_sent" ? [link(`${explorer(n)}/tx/${b.txid}`, c.tx), " ", b.state === "in_block" && b.inscriptionId ? link(`${ordinals(n)}/inscription/${b.inscriptionId}`, c.inscription) : null] : null,

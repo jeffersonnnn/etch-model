@@ -21,6 +21,8 @@ export function addressToScript(address: string, network: Network): Uint8Array {
   } catch {
     throw new Error(`${address} is not a valid ${network} address`);
   }
+  // Anyone can spend a pay-to-anchor output, so it is never an address of the user.
+  if ((decoded.type as string) === "p2a") throw new Error(`${address} is not a valid ${network} address`);
   return OutScript.encode(decoded);
 }
 export const scriptToAddress = (script: Uint8Array, network: Network): string => Address(params(network)).encode(OutScript.decode(script));
