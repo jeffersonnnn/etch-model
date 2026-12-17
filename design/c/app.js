@@ -66,7 +66,7 @@ gal.forEach(([n, p], i) => { const q = el("button", { type: "button" }, el("canv
 function measure() { const vh = innerHeight, flat = document.body.classList.contains("flat"); geo = secs.map((s, i) => { const pin = i ? s.firstElementChild : s, off = i && !flat ? Math.min(0, vh - pin.offsetHeight) : 0; if (i) pin.style.top = off + "px"; const top = s.getBoundingClientRect().top + scrollY; return { pin, a: top - off, b: top + s.offsetHeight - vh }; }); dirty = true; }
 function locate(y) { let k = 0; for (let i = 0; i < geo.length; i++) if (y >= geo[i].a - 1) k = i; const g = geo[k], n = geo[k + 1]; return { k, p: cl((y - g.a) / Math.max(1, g.b - g.a)), t: n ? cl((y - Math.max(g.b, g.a)) / Math.max(1, n.a - Math.max(g.b, g.a))) : 0 }; }
 function state() {
-  let { k, p, t } = locate(reduced ? scrollY : ys), e = ss(.14, .9, t); if (reduced) { if (t > .5) k++; p = k === 2 || k === 3 ? 1 : k === 4 ? .2 : k ? .95 : 0; e = 0; }
+  let { k, p, t } = locate(reduced ? scrollY : ys), e = ss(.14, .9, t); if (reduced) { if (t > .5) k++; p = k === 2 || k === 3 ? 1 : k === 4 ? .42 : k ? .95 : 0; e = 0; }
   scr = { k, t: e, p };
   const R = locate(scrollY); geo.forEach((g, i) => { if (!i) return; const o = i === R.k ? 1 - ss(.05, .42, R.t) : i === R.k + 1 ? ss(.58, .9, R.t) : 0; if (g.o !== o) { g.o = o; g.pin.style.opacity = o; g.pin.style.pointerEvents = o < .3 ? "none" : ""; } }); return scr;
 }
