@@ -39,22 +39,17 @@ Use the look of the launch film: pink paper, registration marks at the corners o
 Push in on one control at a time (0.5 s, slow in and slow out) and hold while it changes. Make each caption change on the click, not before it.
 Music: Goldberg Variation 1, first half (0.28 s to 57 s, with its repeat), same CC0 recording, 12 dB lower than the effects of the clicks.
 
-## What we made (2026-12-17): `renders/demo-v3-10mb.mp4`, 59.5 s
+## What we made (2026-12-17): `renders/demo-v4-10mb.mp4`, 59.5 s, all on etchamodel.xyz (mainnet)
 | Step | Recording | Video time |
 |---|---|---|
-| 1 Run the bird | etchamodel.xyz | 0 |
-| 2 to 4 Sizes, both samples, run the small version | etchamodel.xyz, report ca15a134... | 6.2 |
-| 5, 6 Name, full price | etchamodel.xyz, a live quote of 15,632 sats | 20.4 |
-| 7 Key and recovery file | etchamodel.xyz. The button was pressed one time. Time cut | 29.9 |
-| 8 Pay step | etchamodel.xyz, same job, same 15,632 sats. Not paid. The QR code and the address are covered in the page | 36.7 |
-| 9, 10 Boxes, model page | Finished testnet4 job 6cf8c126..., with the test notice and a label in the window bar. Time cut | 41.0 |
+| 1 Run the bird | First page. The camera keeps today's price out of the picture | 0 |
+| 2 to 4 Sizes, both samples, run the small version | Report ca15a134... | 6.2 |
+| 5, 6 Name, full price | A quote of 15,632 sats at 0.4 sat/vB. The small line gives the date and says that the price moves | 20.4 |
+| 7 Key and recovery file | The button was pressed one time. Time cut | 29.9 |
+| 8 Pay step | Same job, same 15,632 sats. Not paid. The QR code and the address are covered in the page | 36.7 |
+| 9, 10 Boxes, model page | Small Bird, etch 7c465698..., block 980,563 | 41.0 |
 | End card | The engraved bird, negative | 55.2 |
 
+Steps 5 to 8 and steps 9 and 10 are two jobs. The small line in step 8 says that we did not pay the first one.
 The upload and the press lines (shots 2 and 3) are not in the film: the report page opens on a finished model.
-The page line 'Both were asked to continue "Once upon a time"' is wrong for this report, so the camera keeps it out of the picture (it passes in one scroll).
-
-**Mainnet version of steps 9 and 10, when the bird is in a block:**
-1. Run `PROF=<empty folder> node launch/media/src/cap-demo.mjs boxes model`. Copy `boxes.mp4` and `model.mp4` to `demo/assets/cap/`.
-2. In `demo/words.js`, set `live` to `"mainnet"`. In `demo/index.html`, change `tboxes.mp4` to `boxes.mp4` and `tmodel.mp4` to `model.mp4`.
-3. Set `data-media-start` of the two model clips from the marks in `model.json`. Check the camera frames in `demo/demo.js` with `npx hyperframes snapshot`.
-4. Run `tools/render-demo.sh <new name>`.
+`demo-v3` is the older cut with a testnet4 job in steps 9 and 10. Do not post it: it shows an old price as today's price.

@@ -149,3 +149,10 @@ summary { cursor: pointer; font-weight: 700; transition: color .18s } summary::m
 }
 @media (max-width: 480px) { .header { padding-block: .8rem } .logo { font-size: 1.05rem; gap: .5rem } .logo img { width: 32px; height: 32px } .nav { gap: .85rem } .nav__link { font-size: .95rem } .price th, .price td { padding-left: .5rem } .price small { font-size: .82rem } .price thead th, .price td { font-size: .92rem } .price tfoot td { font-size: 1rem } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important } }
+
+/* The contract address, when the token is live */
+.contract-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; padding: 9px 16px; background: var(--ink); color: var(--paper-light); font-size: 15px; text-align: center }
+.contract-bar code { font: inherit; font-weight: 600; overflow-wrap: anywhere; user-select: all }
+.contract-bar a { color: inherit }
+.contract-bar button { color: var(--ink); background: var(--paper-light); border-color: var(--paper-light); padding: 3px 12px; font-size: 14px; min-height: 30px }
+.contract-bar :focus-visible { outline-color: var(--ink-2) }

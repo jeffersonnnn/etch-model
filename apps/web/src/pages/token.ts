@@ -24,7 +24,7 @@ export function token(ctx: Ctx): View {
       const [t, v] = await Promise.all([ctx.api.token(), ctx.api.votes()]);
       const min = int(t.holderMin);
       facts.set(t, () => [h("ul", { class: "benefits" }, h("li", {}, fill(c.benefit1, { MIN: min })), h("li", {}, c.benefit2)),
-        h("p", { class: "contract", "data-live": String(t.live) }, t.live && t.address ? [h("span", {}, fill(c.address, { ADDRESS: t.address })), copyButton(t.address, copy.pay.copyAddress)] : c.notLive)]);
+        h("p", { class: "contract", "data-live": String(t.live) }, t.live && t.address ? [h("span", {}, fill(c.address, { ADDRESS: t.address })), copyButton(t.address, copy.pay.copyAddress), " ", link(`https://pump.fun/coin/${t.address}`, c.buy)] : c.notLive)]);
       check.set([t.live, holderSession()?.wallet], () => {
         const out = h("div", { "aria-live": "polite" });
         const s = holderSession();

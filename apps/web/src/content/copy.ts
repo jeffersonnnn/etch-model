@@ -229,6 +229,7 @@ export const copy = {
     title: "$ETCH",
     benefit1: "Hold {MIN} $ETCH and you pay no service fee. You still pay the miners.",
     benefit2: "Holders vote on which community model gets etched next.",
+    barLabel: "$ETCH contract address", barCopy: "Copy", buy: "Open on pump.fun",
     address: "Contract address: {ADDRESS}", notLive: "Contract address: not live yet",
     checkTitle: "Check your wallet", check: "Sign a message and we read your $ETCH balance. It isn't a transaction and it costs nothing.", checkWith: "Check with {WALLET}", later: "The check opens when the token is live.",
     holds: "This wallet holds {N} $ETCH. The service fee is off for the next 24 hours.",

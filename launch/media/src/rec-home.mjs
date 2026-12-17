@@ -18,7 +18,7 @@ await browse(async (p, ctx) => {
     await p.evaluate(() => { const e = document.querySelector("[data-section=hero] .stage"); scrollTo({ top: e.getBoundingClientRect().top + scrollY - 10, behavior: "instant" }); }); const st = () => p.evaluate(() => document.querySelector("[data-prompt=home]").dataset.state);
     for (let i = 0; i < 90 && await st() === "running"; i++) await sleep(400); // the page writes a first story by itself
     meta.stage = await rect("[data-section=hero] .stage"); meta.row = await rect(".prompt__label"); meta.input = await rect("#prompt-home"); meta.btn = await rect(".prompt__run"); meta.say = await rect(".say"); meta.view = await rect(".view");
-    const b = p.locator(".prompt__run"); await b.hover(); await sleep(300); t0 = Date.now(); await go(600); meta.marks.press = Date.now() - t0; await Promise.all([b.click(), go(12000, async () => /[.!?]"?\s*$/.test(await p.evaluate(() => document.querySelector(".prompt__text").textContent)))]); await go(480); meta.text = await p.evaluate(() => document.querySelector(".say").textContent);
+    const b = p.locator(".prompt__run"); await b.hover(); await sleep(300); t0 = Date.now(); await go(600); meta.marks.press = Date.now() - t0; await Promise.all([b.click(), go(4600, async () => /^.{62,}[.!?]"?\s*$/s.test(await p.evaluate(() => document.querySelector(".say").textContent)))]); await go(480); meta.text = await p.evaluate(() => document.querySelector(".say").textContent);
   }
   writeFileSync(join(dir, "meta.json"), JSON.stringify(meta, null, 1)); console.log(what, meta.frames.length, "frames", JSON.stringify({ ...meta, frames: undefined }));
 }, { w: W, h: H, dpr: 2 });

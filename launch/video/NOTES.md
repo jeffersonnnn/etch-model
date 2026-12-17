@@ -60,8 +60,8 @@ Signature move: the loupe on the breast of the bird grows until the whole frame 
 | Integers in the ink | `design/shared/bird.etch`, as the page shows them |
 | 20 pieces | An example, and the film says "An example with 20 pieces". Small Bird itself is one piece |
 | 20 hashes, and the wrong one | Real SHA-256 sums of 20 slices of `bird.etch`. The wrong one has one changed bit in slice 13 |
-| Block 166,863 and 155,946 bytes | `packages/btc/work/bird1.log` (testnet4). `back.etch`, read from the chain, is the same file byte for byte |
-| The two stories | Real output of the model: temperature 0.35, top-p 0.9, seeds 15 and 4 |
+| Block 980,563, 94,915 bytes, $7.08 | The live site and blockstream.info for the piece. 15,633 sats, paid by the owner |
+| The two stories | Real output of the model: temperature 0.35, top-p 0.9, seeds 23 and 20 |
 
 The browser in the film is a drawing of the new page with the real labels. The model page on the live site can look different.
 Compare it with the live page before you post.
@@ -80,7 +80,11 @@ Compare it with the live page before you post.
 `film/` is the HyperFrames project. `film-tall/` is made from it by `tools/build-pages.mjs`, so do not edit it.
 `film/engrave.js` comes from `design/f/scene.js`. The shaders and the plate are the same, and the film clock replaces the page clock.
 
-## Delivered (2026-12-17)
+## Delivered for mainnet (2026-12-17)
+`launch-wide-v3-10mb.mp4` (9.5 MB) and `launch-tall-v3-10mb.mp4` (9.4 MB), with the masters `launch-*-v3.mp4`. Last card: block 980,563, 94,915 bytes for $7.08 (read from the live site). -14.1 LUFS, -1.8 dBTP. Frames checked at 6 times in both.
+"$7.08" is what the bird cost. It is not today's price.
+
+## First delivery, testnet4 (do not post)
 | File in `renders/` | Use |
 |---|---|
 | `launch-wide-v2-x.mp4` (50 MB), `launch-tall-v2-x.mp4` (38 MB) | Upload to X |
@@ -110,5 +114,5 @@ Signature move: one orange piece hops from box to box on the rail, one hop for e
 | Secondary action | The window gives a little under each click. The bird blinks and opens its beak on the last card |
 | Appeal | The same paper, two inks and bird as the launch film |
 
-Figures: all from the recordings (1,056,540, 94,915, 2.92 bits, 4.6%, 15,632 sats, block 166,882 on testnet4, 127,709).
+Figures: all from the recordings (1,056,540, 94,915, 2.92 bits, 4.6%, 15,632 sats, block 980,563).
 Sound: Goldberg Variation 1, second half with its repeat (57.35 s to the end), and the same Kenney effects. Both CC0. Measured: -14.1 LUFS, -1.4 dBTP. I did not hear it.

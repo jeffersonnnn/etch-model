@@ -7,7 +7,7 @@ import type { Network } from "./lib/types";
 import { home } from "./pages/home";
 import { lost } from "./pages/lost";
 import { loadingView, problemBox, testNotice, type Ctx, type View } from "./pages/parts";
-import { emit, h, link, reason } from "./pages/ui";
+import { copyButton, emit, h, link, reason } from "./pages/ui";
 
 type Route = { name: string; test: RegExp; load: (ctx: Ctx, id: string) => View | Promise<View> };
 /** @etch/btc is only in the chunks of "etch", "job", "model" and "recover". */
@@ -34,8 +34,11 @@ document.getElementById("app")!.append(
   h("header", { class: "header" }, link("/", [h("img", { src: "/mark.svg", alt: "", width: 38, height: 38 }), copy.site], { class: "logo" }), nav), main,
   h("footer", { class: "footer" }, h("div", { class: "footer__in" }, h("span", { class: "footer__name" }, copy.site), link("/recover", copy.nav.recover))));
 
+let mint: string | null = null;
+/** The contract address, at the top of every page. Only the address that our server gives, only on mainnet, and only when the token is live. */
+const contractBar = (a: string) => h("aside", { class: "contract-bar", "aria-label": copy.token.barLabel }, h("strong", {}, copy.token.barLabel), " ", h("code", {}, a), " ", copyButton(a, copy.token.barCopy), " ", link(`https://pump.fun/coin/${a}`, copy.token.buy));
 function showNotice() {
-  notice.replaceChildren(...(isTest(network) ? [testNotice(network)] : []));
+  notice.replaceChildren(...(isTest(network) ? [testNotice(network)] : mint ? [contractBar(mint)] : []));
 }
 function go(path: string) {
   history.pushState(null, "", path);
@@ -56,6 +59,7 @@ async function show(moved: boolean) {
   if (!asked && r?.name !== "recover") {
     asked = true;
     ctx.api.health().then((x) => { network = x.network; rememberNetwork(network); showNotice(); listeners.forEach((f) => f(network)); }, () => (asked = false));
+    ctx.api.token().then((t) => { mint = t.live && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(t.address ?? "") ? t.address : null; showNotice(); }, () => undefined);
   }
   let next: View;
   try {

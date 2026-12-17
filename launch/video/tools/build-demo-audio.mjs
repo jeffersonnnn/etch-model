@@ -2,9 +2,9 @@
 import { execFileSync as run, spawnSync } from "node:child_process"; import { fileURLToPath } from "node:url"; import { mkdirSync } from "node:fs";
 const D = fileURLToPath(new URL("..", import.meta.url)), DUR = 59.5, cues = []; mkdirSync(D + "demo/assets/audio", { recursive: true }); const at = (f, t, v) => cues.push([f, t, v]);
 [6.2, 20.4, 29.9, 36.7, 41, 45.6, 55.15].forEach((t, i) => at(["card-shove-1", "card-shove-3", "card-shove-4"][i % 3], t + .04, .8)); // a new sheet
-[1.25, 16.6, 21.1, 22.1, 23.95, 30.55, 33.85, 36.45, 44.85, 51.1].forEach(t => at("click2", t, 1)); // clicks
+[2.25, 16.6, 21.1, 22.1, 23.95, 30.55, 33.85, 36.45, 45.12, 50.35].forEach(t => at("click2", t, 1)); // clicks
 [6.2, 9.9, 15, 20.4, 24.3, 29.9, 36.7, 41, 45.6].forEach((t, i) => at(["card-place-1", "card-place-2", "card-place-4", "card-place-3"][i % 4], t + .4, .6)); // the piece lands on the rail
-[31.7, 47.2].forEach(t => at("impactPlank_medium_002", t + .06, .6)); at("impactSoft_heavy_002", 55.95, .8);
+[31.7].forEach(t => at("impactPlank_medium_002", t + .06, .6)); at("impactSoft_heavy_002", 55.95, .8);
 const args = ["-y", "-v", "error", "-ss", "57.35", "-i", D + "audio-src/goldberg-var1-ishizaka-cc0.flac"]; for (const c of cues) args.push("-i", `${D}audio-src/sfx/${c[0]}.ogg`);
 let f = `[0:a]aresample=48000,aformat=channel_layouts=stereo,afade=t=in:d=0.04,acompressor=threshold=-26dB:ratio=2:attack=25:release=400:makeup=1.6,volume=0.8,adelay=200:all=1,apad[m];`; cues.forEach(([, t, v], i) => f += `[${i + 1}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${(v * .5).toFixed(3)},adelay=${Math.round(t * 1000)}:all=1[c${i}];`);
 f += cues.map((_, i) => `[c${i}]`).join("") + `amix=inputs=${cues.length}:normalize=0:duration=longest,apad[fx];[m][fx]amix=inputs=2:normalize=0,atrim=0:${DUR},afade=t=out:st=${DUR - 1}:d=1`;

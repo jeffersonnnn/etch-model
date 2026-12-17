@@ -12,8 +12,8 @@ window.DEMO = (() => {
     [29.9, 36.7, "Your browser makes the key. Save the file.", "The payment step opens when you choose the same file again"],
     [36.7, 41.0, "Send one payment. We can't spend it.", "The address is hidden. We did not pay this one"],
     [41.0, 45.6, "A box fills when its piece is in a block.", T ? "A finished job on the test network" : "Small Bird, Bitcoin block 980,563"],
-    [45.6, 51.0, "The page checks each hash.", "It reads the pieces back from the chain"],
-    [51.0, 55.2, "Then the model runs on your device.", T ? "Test network job, 127,709 bytes" : "Small Bird, 94,915 bytes"],
+    [45.6, 50.4, "The page checks each hash.", "It reads the pieces back from the chain"],
+    [50.4, 55.2, "Then the model runs on your device.", T ? "Test network job, 127,709 bytes" : "Small Bird, 94,915 bytes"],
   ];
   return { live, cap, bar: T ? "Test network (testnet4)" : "etchamodel.xyz", big: T ? "tboxes" : "boxes", model: T ? "tmodel" : "model" };
 })();

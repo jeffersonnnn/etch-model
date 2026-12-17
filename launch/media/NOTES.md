@@ -8,7 +8,7 @@ Made on 2026-12-17 from the live testnet4 site, the testnet4 chain and files in 
 3. Run `node launch/media/make.mjs`. It makes each file that has its values. `node launch/media/make.mjs 01 18` makes only these.
 4. Look at each new file. Compare the numbers with `posts.md`.
 
-Without `birdBytes` and `mainnetBlock`, files 01 and 18 go to `drafts/`.
+Without `birdBytes` and `mainnetBlock`, files 01 and 18 go to `drafts/`. All values are in now.
 
 | File | State | Needs |
 |---|---|---|
@@ -16,7 +16,7 @@ Without `birdBytes` and `mainnetBlock`, files 01 and 18 go to `drafts/`.
 | 13 (PNG) | Done again for mainnet | Nothing |
 | 03, 07, 10, 14 (MP4, no sound) | Done | Nothing |
 | 09 (GIF), 20 (MP4) | Done again from etchamodel.xyz | Nothing |
-| 01, 18 (GIF) | Draft made, command tested | `mainnetBlock`. `node launch/video/tools/finish.mjs` fills it in and makes them |
+| 01, 18 (GIF) | Done from etchamodel.xyz | Nothing. The button between the prompt and the story is cut out, so the story fits |
 | 05 (GIF) | Script tested on a job with one piece | `etchId` of a complete job with 3 pieces. Run it at each change of state |
 | 11 (GIF) | Done | Nothing |
 | 16 (GIF) | Script written, not tested | `refundFile`, and `--send` for the last picture |
@@ -62,7 +62,6 @@ Three directions were possible: the engraving as the stage, the live page as the
 Licences: Chonburi and Libre Franklin (SIL OFL), GSAP (standard licence, no cost). No music.
 
 ## Open points (2026-12-17)
-- 01 and 18 wait for the block of the bird.
 - 11: an earlier press run gave 3,781,061 bytes, 1.99 bits and +4.7% on the tuning text. The live run gave other numbers, and the GIF shows the live run.
 - 02 has the label "testnet4 site", but post 02 says "our live site". The run was on the testnet4 site. 03 and 10 have the same kind of label.
 - The mainnet press refused a new upload of stories260K.bin (held-out quality limit). The 127,709-byte result in 02, 03, 07, 08, 14 and 15 is from the run before it.

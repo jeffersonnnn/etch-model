@@ -56,6 +56,6 @@ The bird model is on mainnet (after the owner's yes) and runs on the first scree
 | Token | Not launched. `TOKEN_MINT` empty in `/opt/etch-model/.env.main` |
 
 **Deploy:** `./deploy/push.sh` (builds the site with deploy/pins.env, copies, restarts both servers). The press worker serves mainnet only (`PRESS_SHARED`).
-**When the token is live:** set `TOKEN_MINT` and `SOLANA_RPC` in `.env.main`, then push.
+**When the token is live:** `./deploy/set-token.sh <mint>` (checks only), then `./deploy/set-token.sh <mint> --live`. `--off` takes it away. The address then shows at the top of every page, on the home page and on /token.
 **Compression facts:** 15.2M Llama type: 30.4 MB to 3.78 MB, 1.99 bits. 10.6M GPT-2 type: 42.6 MB to 3.63 MB, 2.73 bits. Small Bird: 2.92 bits.
 **Open:** a refund with a real wallet on mainnet, a stranger's complete mainnet job, Leather, phones, Safari and Firefox.
