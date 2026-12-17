@@ -23,8 +23,8 @@ try {
   else if (cmd === "add-model") {
     const raw = fs.readFileSync(a[0]!), report = JSON.parse(fs.readFileSync(a[1]!, "utf8")), id = newId(), t = Date.now();
     if (raw.subarray(0, 5).toString("latin1") !== "ETCH\x01" || report.bytes !== raw.length) throw new Error("The file and the report do not belong together.");
-    fs.mkdirSync(path.join(cfg.data, "models"), { recursive: true });
-    fs.writeFileSync(path.join(cfg.data, "models", `${id}.etch`), raw);
+    fs.mkdirSync(path.join(cfg.data, "files"), { recursive: true });
+    fs.writeFileSync(path.join(cfg.data, "files", `${id}.etch`), raw);
     db.query("INSERT INTO models (id, state, source, repo, created, updated, report, etch_size, etch_sha) VALUES (?,?,?,?,?,?,?,?,?)").run(id, "ready", "upload", null, t, t, JSON.stringify(report), raw.length, sha256(raw));
     console.log(id);
   } else if (cmd === "hide" || cmd === "show") console.log(db.query("UPDATE etches SET hidden = ? WHERE id = ?").run(cmd === "hide" ? 1 : 0, a[0] ?? "").changes ? "Done." : "This etch is not here.");

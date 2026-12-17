@@ -2,7 +2,7 @@
 // End-to-end runs from a terminal. MAINNET IS REFUSED unless ETCH_MAINNET_ENABLE=1 (the owner's yes).
 //   keygen  --network testnet4 --out keys/testnet4.json
 //   new     --network testnet4 --in model.bin --job work/a.recovery.json --ord <addr> --refund <addr> [--fee-address <addr>] [--waive]
-//           [--fee-rate 1] [--piece-size 395000] [--type text/javascript] [--page page.html] [--name bird]
+//           [--fee-rate 1] [--piece-size 395000] [--type text/javascript] [--page page.html | --no-page] [--name bird]
 //   pay     --job <file> --wallet keys/testnet4.json [--amount <sats>] [--broadcast]      a test wallet pays the job
 //   build   --job <file> [--fee-rate n]
 //   run     --job <file> --state work/state [--every 30] [--once] --broadcast
@@ -75,7 +75,7 @@ const commands: Record<string, () => Promise<void> | void> = {
     const page = opt("page") ? fs.readFileSync(opt("page")!, "utf8") : `<!doctype html><pre id="m">${PAGE_TOKEN}</pre>`;
     const f = createRecovery({
       network, feeRate: rate(), pieces: contentSplit(new Uint8Array(fs.readFileSync(need("in"))), Number(opt("piece-size") ?? 395_000), opt("type")),
-      meta: { name: opt("name") ?? "test" }, page: { contentType: "text/html;charset=utf-8", template: page }, refundAddress: need("refund"), ordinalsAddress: need("ord"),
+      meta: { name: opt("name") ?? "test" }, page: flag("no-page") ? null : { contentType: "text/html;charset=utf-8", template: page }, refundAddress: need("refund"), ordinalsAddress: need("ord"),
       feeAddress: opt("fee-address") ?? null, serviceFee: { percent: 15, min: 3_000, waived: flag("waive") },
     });
     secret(job, exportRecovery(f));
