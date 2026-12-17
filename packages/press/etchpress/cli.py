@@ -87,12 +87,13 @@ def press(a):
             f = (np.log(LIMIT * 0.92) - np.log(max(lo[1], 1e-3))) / (np.log(hi[1]) - np.log(max(lo[1], 1e-3))); D = float(np.exp(np.log(lo[0]) + np.clip(f, 0.15, 0.85) * np.log(hi[0] / lo[0])))
         else: D = D * float(np.clip((LIMIT / max(abs(dl), 2e-3)) ** 0.9, 0.05, 12))
     if n1 <= RETRAIN_MAX and a.retrain and time.time() < end - 120:
-        lam, D = a.lam, a.D; mixd = [(A, 1.0)]; k = 0
+        lam, D = a.lam, a.D; mixd = [(A, 1.0)]; k = 0; start = w
         rounds = max(1, a.rounds)
         for k in range(rounds):
             stop = time.time() + (end - time.time() - 30) / (rounds - k)
-            ints, ex, _ = qat.train(c, tok, w, w, mixd, D, lam, a.iters, "cpu", B=24, T=min(192, c.seq), S=S, deadline=stop)
+            ints, ex, _ = qat.train(c, tok, start, w, mixd, D, lam, a.iters, "cpu", B=24, T=min(192, c.seq), S=S, deadline=stop)
             raw, _ = fmt.pack(c, tok, ints, ex); dl, ok = consider("retrain", raw)
+            start = tensorize(fmt.unpack(raw)[2])   # the next round goes on from here, so no training is lost
             f = float(np.clip((LIMIT * 0.9 / max(dl, 5e-3)) ** 0.7, 0.4, 2.2)); lam *= f; D *= f
     if best is None: raise load.Refused("no file passed the quality limit in the time allowed")
     raw, (c3, t3, w3), method = best
@@ -114,7 +115,7 @@ def main():
     for n in ("press", "check"):
         q = s.add_parser(n); q.add_argument("--model", required=True); q.add_argument("--tokenizer", default=os.path.join(data.W, "tok512.bin"))
     q = s.choices["press"]; q.add_argument("--out", required=True); q.add_argument("--report"); q.add_argument("--minutes", type=float, default=30)
-    q.add_argument("--tries", type=int, default=7); q.add_argument("--no-retrain", dest="retrain", action="store_false"); q.add_argument("--rounds", type=int, default=2)
+    q.add_argument("--tries", type=int, default=7); q.add_argument("--no-retrain", dest="retrain", action="store_false"); q.add_argument("--rounds", type=int, default=3)
     q.add_argument("--iters", type=int, default=100000); q.add_argument("--lam", type=float, default=0.05); q.add_argument("--D", type=float, default=3e-5)
     q = s.add_parser("run"); q.add_argument("file"); q.add_argument("--prompt", default=""); q.add_argument("--n", type=int, default=200); q.add_argument("--temp", type=float, default=0.8)
     a = p.parse_args()

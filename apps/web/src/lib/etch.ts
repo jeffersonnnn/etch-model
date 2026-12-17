@@ -88,7 +88,7 @@ export class Etch {
 
     if (st === "waiting_for_payment") {
       if (!rec) return s("no_key");
-      if (rec.rev >= 0) return view ? this.send(s, rec) : s("sending");
+      if (rec.rev >= 0) return view ? this.send(s, rec) : s(unknown ? "missing" : "offline");
       if (!rec.checked) return s("check_file");
       return this.pay(s, rec);
     }

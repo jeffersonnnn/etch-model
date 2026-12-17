@@ -15,7 +15,7 @@ const ax = spline(AX), rad = spline([[-1.22, .03], [-1.05, .062], [-.8, .11], [-
 const wid = spline([[-1.22, .12], [-1.0, .15], [-.78, .16], [-.5, .25], [-.2, .4], [.02, .442], [.18, .448]]);
 const seg = (x, y, z, a, b, r1, r2) => { const px = x - a[0], py = y - a[1], pz = z - a[2], bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2], h = cl((px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz)); return Math.hypot(px - bx * h, py - by * h, pz - bz * h) - (r1 + (r2 - r1) * h); };
 const ell = (x, y, z, c, r) => { const px = x - c[0], py = y - c[1], pz = z - c[2], k0 = Math.hypot(px / r[0], py / r[1], pz / r[2]), k1 = Math.hypot(px / r[0] ** 2, py / r[1] ** 2, pz / r[2] ** 2); return k0 < 1e-4 ? -Math.min(...r) : k0 * (k0 - 1) / k1; };
-export const EYE = [.655, 1.085, .262], EYER = .043;
+export const EYE = [.66, 1.085, .226], EYER = .054;
 export const HEAD = [.5, 1.03, 0];
 export function bird(x, y, z) {
   const az = Math.abs(z);

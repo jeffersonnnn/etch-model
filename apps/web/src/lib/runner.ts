@@ -6,6 +6,7 @@ export type WorkerLike = { postMessage(m: unknown, transfer?: Transferable[]): v
 export type RunOptions = { max?: number; temp?: number; seed?: number; onText: (piece: string, all: string) => void };
 export type RunResult = { text: string; tokens: number; ms: number; stopped: boolean };
 
+/** 0.5 and not the engine's 0.8: at 0.8 the small story model falls into junk tokens in most long runs. */
 export class Runner {
   private w: WorkerLike;
   private runs = 0;
@@ -45,7 +46,7 @@ export class Runner {
     old?.ok({ text: old.text, tokens: 0, ms: 0, stopped: true });
     return new Promise((ok, fail) => {
       this.current = { id: ++this.runs, text: "", o, ok, fail };
-      this.post({ t: "run", run: this.runs, prompt: prompt.slice(0, 2000), max: o.max ?? 256, temp: o.temp ?? 0.8, ...(o.seed === undefined ? {} : { seed: o.seed }) });
+      this.post({ t: "run", run: this.runs, prompt: prompt.slice(0, 2000), max: o.max ?? 256, temp: o.temp ?? 0.5, ...(o.seed === undefined ? {} : { seed: o.seed }) });
     });
   }
   stop = () => this.post({ t: "stop" });
