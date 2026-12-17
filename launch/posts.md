@@ -18,8 +18,6 @@ Voice: `launch/STYLE-X.md` (a default until the owner names a reference X accoun
 | `94,915` | Size of the final bird file in bytes | The final `.etch` file |
 | `2.92` | `BIRD_BYTES` x 8 / 260,032, two decimals | Calculated |
 | `15,633 sats, about $7` | What the mainnet etch of the bird cost, in sats | The mainnet transactions |
-| `[MAINNET_BLOCK]` | Block height of the bird on mainnet | The bird's model page |
-| `[MAINNET_PAGE_LINK]` | Link to the bird's on-chain page on an ordinals explorer | The bird's model page |
 
 ## Posting order
 
@@ -74,7 +72,7 @@ Piece size: up to 395,000 bytes
 Price: the miner fee plus 15% for us, with a 3,000 sat minimum
 Keys: made in your browser, for one job
 
-The bird on our first page lives on the chain too. This is its own page: [MAINNET_PAGE_LINK]
+The bird on our first page lives on the chain too. This is its own page: https://ordinals.com/content/f179b9eae0ff7bec6dc1bf55aa664d502f1ed382492de766ea85a20c76f273cai0
 
 *Everything you write this way is public and permanent, so etch a model you'd be happy for strangers to run.*
 
@@ -103,7 +101,7 @@ Piece size: up to 395,000 bytes
 Price: the miner fee plus 15% for us, with a 3,000 sat minimum
 Keys: made in your browser, for one job
 
-The bird on our first page lives on the chain too. This is its own page: [MAINNET_PAGE_LINK]
+The bird on our first page lives on the chain too. This is its own page: https://ordinals.com/content/f179b9eae0ff7bec6dc1bf55aa664d502f1ed382492de766ea85a20c76f273cai0
 
 𝘌𝘷𝘦𝘳𝘺𝘵𝘩𝘪𝘯𝘨 𝘺𝘰𝘶 𝘸𝘳𝘪𝘵𝘦 𝘵𝘩𝘪𝘴 𝘸𝘢𝘺 𝘪𝘴 𝘱𝘶𝘣𝘭𝘪𝘤 𝘢𝘯𝘥 𝘱𝘦𝘳𝘮𝘢𝘯𝘦𝘯𝘵, 𝘴𝘰 𝘦𝘵𝘤𝘩 𝘢 𝘮𝘰𝘥𝘦𝘭 𝘺𝘰𝘶'𝘥 𝘣𝘦 𝘩𝘢𝘱𝘱𝘺 𝘧𝘰𝘳 𝘴𝘵𝘳𝘢𝘯𝘨𝘦𝘳𝘴 𝘵𝘰 𝘳𝘶𝘯.
 
@@ -122,7 +120,7 @@ etchamodel.xyz
 ### X native
 
 ```text
-There's a storytelling AI in Bitcoin block [MAINNET_BLOCK], and your browser can run it.
+There's a storytelling AI in Bitcoin block 980,563, and your browser can run it.
 
 It's a very small one. It started as a 260,032-parameter model that writes children's stories, we trained it further on stories about birds, and the finished file is 94,915 bytes. Today we're opening the tool that put it there.
 
@@ -139,8 +137,8 @@ It's a very small one. It started as a 260,032-parameter model that writes child
 File: 94,915 bytes, down from 1,056,540
 Bits for each weight: 2.92
 Cost to write: 15,633 sats, about $7
-Block: [MAINNET_BLOCK]
-Page on the chain: [MAINNET_PAGE_LINK]
+Block: 980,563
+Page on the chain: https://ordinals.com/content/f179b9eae0ff7bec6dc1bf55aa664d502f1ed382492de766ea85a20c76f273cai0
 
 The engine that unpacks and runs it is 12,499 bytes of plain JavaScript, also stored on the chain. If our site is down, the bird's own page still has everything it needs, as long as you can reach a Bitcoin explorer that serves inscriptions.
 
@@ -152,7 +150,7 @@ Try the bird, then bring your own model: etchamodel.xyz
 ### Unicode copy-ready
 
 ```text
-There's a storytelling AI in Bitcoin block [MAINNET_BLOCK], and your browser can run it.
+There's a storytelling AI in Bitcoin block 980,563, and your browser can run it.
 
 It's a very small one. It started as a 260,032-parameter model that writes children's stories, we trained it further on stories about birds, and the finished file is 94,915 bytes. Today we're opening the tool that put it there.
 
@@ -169,8 +167,8 @@ It's a very small one. It started as a 260,032-parameter model that writes child
 File: 94,915 bytes, down from 1,056,540
 Bits for each weight: 2.92
 Cost to write: 15,633 sats, about $7
-Block: [MAINNET_BLOCK]
-Page on the chain: [MAINNET_PAGE_LINK]
+Block: 980,563
+Page on the chain: https://ordinals.com/content/f179b9eae0ff7bec6dc1bf55aa664d502f1ed382492de766ea85a20c76f273cai0
 
 The engine that unpacks and runs it is 12,499 bytes of plain JavaScript, also stored on the chain. If our site is down, the bird's own page still has everything it needs, as long as you can reach a Bitcoin explorer that serves inscriptions.
 
@@ -200,7 +198,7 @@ The first page of our site has a language model running in it. Press the button 
 1. We started with stories260K, a tiny Llama model by Andrej Karpathy, shared under the MIT licence.
 2. We trained it further on stories from the TinyStories dataset that mention birds, nests and feathers again and again.
 3. We rounded and packed the weights, which brought the file down to 94,915 bytes.
-4. We wrote the file to Bitcoin. It's in block [MAINNET_BLOCK].
+4. We wrote the file to Bitcoin. It's in block 980,563.
 
 **What's inside the file**
 
@@ -225,7 +223,7 @@ The first page of our site has a language model running in it. Press the button 
 1. We started with stories260K, a tiny Llama model by Andrej Karpathy, shared under the MIT licence.
 2. We trained it further on stories from the TinyStories dataset that mention birds, nests and feathers again and again.
 3. We rounded and packed the weights, which brought the file down to 94,915 bytes.
-4. We wrote the file to Bitcoin. It's in block [MAINNET_BLOCK].
+4. We wrote the file to Bitcoin. It's in block 980,563.
 
 𝗪𝗵𝗮𝘁'𝘀 𝗶𝗻𝘀𝗶𝗱𝗲 𝘁𝗵𝗲 𝗳𝗶𝗹𝗲
 
@@ -1029,7 +1027,7 @@ Think of an old game cartridge that came with the console inside it.
 
 *The page needs a browser and an explorer that serves inscriptions, and it loads no code from our site.*
 
-See the engine at work on the bird's own page: [MAINNET_PAGE_LINK]
+See the engine at work on the bird's own page: https://ordinals.com/content/f179b9eae0ff7bec6dc1bf55aa664d502f1ed382492de766ea85a20c76f273cai0
 ```
 
 ### Unicode copy-ready
@@ -1059,7 +1057,7 @@ Think of an old game cartridge that came with the console inside it.
 
 𝘛𝘩𝘦 𝘱𝘢𝘨𝘦 𝘯𝘦𝘦𝘥𝘴 𝘢 𝘣𝘳𝘰𝘸𝘴𝘦𝘳 𝘢𝘯𝘥 𝘢𝘯 𝘦𝘹𝘱𝘭𝘰𝘳𝘦𝘳 𝘵𝘩𝘢𝘵 𝘴𝘦𝘳𝘷𝘦𝘴 𝘪𝘯𝘴𝘤𝘳𝘪𝘱𝘵𝘪𝘰𝘯𝘴, 𝘢𝘯𝘥 𝘪𝘵 𝘭𝘰𝘢𝘥𝘴 𝘯𝘰 𝘤𝘰𝘥𝘦 𝘧𝘳𝘰𝘮 𝘰𝘶𝘳 𝘴𝘪𝘵𝘦.
 
-See the engine at work on the bird's own page: [MAINNET_PAGE_LINK]
+See the engine at work on the bird's own page: https://ordinals.com/content/f179b9eae0ff7bec6dc1bf55aa664d502f1ed382492de766ea85a20c76f273cai0
 ```
 
 ## Post 14
@@ -1377,7 +1375,7 @@ TinyStories, by Ronen Eldan and Yuanzhi Li, is a dataset of short tales written 
 
 1. More training, on the TinyStories tales that are full of birds.
 2. The press, which took the file down to 94,915 bytes.
-3. The engine and the page that run it from block [MAINNET_BLOCK].
+3. The engine and the page that run it from block 980,563.
 
 Our upload box reads the original llama2.c format directly, so a model you trained with that project can go in as a .bin file.
 
@@ -1412,7 +1410,7 @@ TinyStories, by Ronen Eldan and Yuanzhi Li, is a dataset of short tales written 
 
 1. More training, on the TinyStories tales that are full of birds.
 2. The press, which took the file down to 94,915 bytes.
-3. The engine and the page that run it from block [MAINNET_BLOCK].
+3. The engine and the page that run it from block 980,563.
 
 Our upload box reads the original llama2.c format directly, so a model you trained with that project can go in as a .bin file.
 

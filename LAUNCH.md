@@ -50,7 +50,7 @@ The bird model is on mainnet (after the owner's yes) and runs on the first scree
 |---|---|
 | Site | https://etchamodel.xyz (mainnet, container `etch-main`), https://etch.2-24-46-80.sslip.io (testnet4, `etch-server`) |
 | Engine on mainnet | `ce1b55f48a692d6380d30b0c340c1d5662cf4de6d7e3679481ddd36a46727b03i0`, block 980,555, 12,499 bytes |
-| Small Bird on mainnet | etch id `7c4656986cacc74a935b1504c6a5d9c9`, sent 15:57, 94,915 bytes, 15,633 sats. Waits for a block |
+| Small Bird on mainnet | etch id `7c4656986cacc74a935b1504c6a5d9c9`, sent 15:57, 94,915 bytes, 15,633 sats, block 980,563 (16:54 WAT) |
 | Owner addresses | fee and refund `bc1qmppx893dd9lj4eyhjnx85axy86qqg8jkd7zmgc`, ordinals `bc1p6xy6ytxxmwmlygxj5zclr6judz2kd3hlx7zmmytx4w3p4nlc9ssshh5pla` |
 | Pay with SOL | Built, OFF. No real swap or refund is proven (scripts/sol-proof.md) |
 | Token | Not launched. `TOKEN_MINT` empty in `/opt/etch-model/.env.main` |
