@@ -144,7 +144,7 @@ Cost to write: [BIRD_COST]
 Block: [MAINNET_BLOCK]
 Page on the chain: [MAINNET_PAGE_LINK]
 
-The engine that unpacks and runs it is 12,053 bytes of plain JavaScript, also stored on the chain. If our site is down, the bird's own page still has everything it needs, as long as you can reach a Bitcoin explorer that serves inscriptions.
+The engine that unpacks and runs it is 12,499 bytes of plain JavaScript, also stored on the chain. If our site is down, the bird's own page still has everything it needs, as long as you can reach a Bitcoin explorer that serves inscriptions.
 
 *You give it the first few words and it makes up the rest, often with a bird in it.*
 
@@ -174,7 +174,7 @@ Cost to write: [BIRD_COST]
 Block: [MAINNET_BLOCK]
 Page on the chain: [MAINNET_PAGE_LINK]
 
-The engine that unpacks and runs it is 12,053 bytes of plain JavaScript, also stored on the chain. If our site is down, the bird's own page still has everything it needs, as long as you can reach a Bitcoin explorer that serves inscriptions.
+The engine that unpacks and runs it is 12,499 bytes of plain JavaScript, also stored on the chain. If our site is down, the bird's own page still has everything it needs, as long as you can reach a Bitcoin explorer that serves inscriptions.
 
 𝘠𝘰𝘶 𝘨𝘪𝘷𝘦 𝘪𝘵 𝘵𝘩𝘦 𝘧𝘪𝘳𝘴𝘵 𝘧𝘦𝘸 𝘸𝘰𝘳𝘥𝘴 𝘢𝘯𝘥 𝘪𝘵 𝘮𝘢𝘬𝘦𝘴 𝘶𝘱 𝘵𝘩𝘦 𝘳𝘦𝘴𝘵, 𝘰𝘧𝘵𝘦𝘯 𝘸𝘪𝘵𝘩 𝘢 𝘣𝘪𝘳𝘥 𝘪𝘯 𝘪𝘵.
 
@@ -881,7 +881,7 @@ Size: up to 30 million parameters
 Weights: .safetensors only
 Language: English, since we measure quality on English text
 
-A few Llama variants are refused, such as ones with bias terms, a custom head size or scaled rotary positions. Our engine is 12,053 bytes and doesn't have code for them. The page tells you which rule your model hit.
+A few Llama variants are refused, such as ones with bias terms, a custom head size or scaled rotary positions. Our engine is 12,499 bytes and doesn't have code for them. The page tells you which rule your model hit.
 
 **Please check the licence**
 
@@ -913,7 +913,7 @@ Size: up to 30 million parameters
 Weights: .safetensors only
 Language: English, since we measure quality on English text
 
-A few Llama variants are refused, such as ones with bias terms, a custom head size or scaled rotary positions. Our engine is 12,053 bytes and doesn't have code for them. The page tells you which rule your model hit.
+A few Llama variants are refused, such as ones with bias terms, a custom head size or scaled rotary positions. Our engine is 12,499 bytes and doesn't have code for them. The page tells you which rule your model hit.
 
 𝗣𝗹𝗲𝗮𝘀𝗲 𝗰𝗵𝗲𝗰𝗸 𝘁𝗵𝗲 𝗹𝗶𝗰𝗲𝗻𝗰𝗲
 
@@ -1002,16 +1002,16 @@ Start at the first one: etchamodel.xyz/etch
 | Media | `launch/media/13-the-engine.png` (image) |
 | Kind | explainer |
 | Post when | now |
-| Alt text | The first lines of the engine source beside its size, 12,053 bytes, and its testnet4 block, 166,863. |
+| Alt text | The first lines of the engine source beside its size, 12,499 bytes, and its Bitcoin block, 980,555. |
 
 ### X native
 
 ```text
 One script runs every model we etch, and we wrote it to the chain as well.
 
-It's 12,053 bytes of plain JavaScript, written by us from top to bottom. An etched model is a pile of numbers until something like this opens it.
+It's 12,499 bytes of plain JavaScript, written by us from top to bottom. An etched model is a pile of numbers until something like this opens it.
 
-**What fits in 12,053 bytes**
+**What fits in 12,499 bytes**
 
 1. A decoder that turns the packed bytes back into weights.
 2. A tokenizer that splits your prompt into the model's word pieces.
@@ -1025,7 +1025,7 @@ Every model page on the chain is a few lines of HTML. It holds the list of piece
 
 It runs on your processor and keeps up to 1,024 word pieces of text in mind. A tiny model is quick. One near the 30 million limit will be noticeably slower, since this is ordinary JavaScript with no graphics card involved.
 
-The same 12,053 bytes are on testnet4 today, in block 166,863.
+Those 12,499 bytes are in Bitcoin block 980,555.
 
 Think of an old game cartridge that came with the console inside it.
 
@@ -1039,9 +1039,9 @@ See the engine at work on the bird's own page: [MAINNET_PAGE_LINK]
 ```text
 One script runs every model we etch, and we wrote it to the chain as well.
 
-It's 12,053 bytes of plain JavaScript, written by us from top to bottom. An etched model is a pile of numbers until something like this opens it.
+It's 12,499 bytes of plain JavaScript, written by us from top to bottom. An etched model is a pile of numbers until something like this opens it.
 
-𝗪𝗵𝗮𝘁 𝗳𝗶𝘁𝘀 𝗶𝗻 12,053 𝗯𝘆𝘁𝗲𝘀
+𝗪𝗵𝗮𝘁 𝗳𝗶𝘁𝘀 𝗶𝗻 12,499 𝗯𝘆𝘁𝗲𝘀
 
 1. A decoder that turns the packed bytes back into weights.
 2. A tokenizer that splits your prompt into the model's word pieces.
@@ -1055,7 +1055,7 @@ Every model page on the chain is a few lines of HTML. It holds the list of piece
 
 It runs on your processor and keeps up to 1,024 word pieces of text in mind. A tiny model is quick. One near the 30 million limit will be noticeably slower, since this is ordinary JavaScript with no graphics card involved.
 
-The same 12,053 bytes are on testnet4 today, in block 166,863.
+Those 12,499 bytes are in Bitcoin block 980,555.
 
 Think of an old game cartridge that came with the console inside it.
 
