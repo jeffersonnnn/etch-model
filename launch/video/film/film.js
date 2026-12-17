@@ -6,8 +6,8 @@ const E = createEngraver(document.getElementById("gl"), document.getElementById(
 const io = (a, b, t) => { const x = cl((t - a) / (b - a)); return x < .5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2; }, out = (a, b, t) => 1 - (1 - cl((t - a) / (b - a))) ** 4, bump = (a, b, t) => sin(PI * cl((t - a) / (b - a))), lg = (a, b, t) => a * exp(log(b / a) * t), ring = (t, f, d) => t < 0 ? 0 : exp(-t * d) * sin(t * f);
 
 // ---- times
-const words1 = DATA.stories[0].trim().split(" ").slice(0, 9), words2 = DATA.stories[1].trim().split(" ").slice(0, 12);
-const say1 = words1.map((_, i) => 1 + i * .435), say2 = words2.map((_, i) => 25.36 + i * .145), says = [...say1, ...say2];
+const words1 = DATA.stories[0].trim().split(" ").slice(0, 10), words2 = DATA.stories[1].trim().split(" ").slice(0, 12);
+const say1 = words1.map((_, i) => i < 5 ? 1 + i * .435 : 3.32 + (i - 5) * .29), say2 = words2.map((_, i) => 25.36 + i * .145), says = [...say1, ...say2];
 const ORD = [6, 13, 10, 0, 1, 2, 3, 4, 5, 7, 8, 9, 12, 11, 14, 15, 16, 17, 18, 19], RK = ORD.map((_, i) => ORD.indexOf(i)); // box k holds plate ORD[k], so the eye is cut first
 const LAND = Array.from({ length: N }, (_, i) => i < 3 ? 13.9 + i * .58 : 15.5 + (i - 3) * .145), CUT = i => i < 3 ? .55 : .34;
 const HOMEIN = Array.from({ length: N }, (_, i) => i === BAD ? 21.9 : 20.95 + i * .068), FIX = 23.5, CHORD = 23.62, END = 27.3;
@@ -50,7 +50,7 @@ function draw(T) {
       if (pan < 1) { g.save(); g.globalAlpha = 1 - pan; E.corners(whole(HM.x, hy, HM.s * .95, 24), (a, b) => E.reg(a, b, 11)); g.restore(); }
       let n = 0; for (let i = 0; i < N; i++) { const [bx, by, Q] = boxAt(i, T), y = by + (1 - pan) * VH, c = (T - LAND[i]) / CUT(i); if (c >= 1) n++; if (y - Q / 2 < VH + 60) E.box(bx, y, Q, i + 1, c >= 1, c > 0 && c < 1); }
       for (let i = 0; i < 4; i++) { const c = (T - LAND[i] - .04) / CUT(i); if (c > 0 && c < 1) E.cutter(q, ORD[i], c, TALL ? 2 : 2.2); }
-      if (pan > .9) { g.globalAlpha = (pan - .9) * 10; mono(`An example with ${N} pieces: ${n} ${n === 1 ? "is" : "are"} in a block`, TALL ? 70 : 100, TALL ? 318 : 222, TALL ? 28 : 30, PLATE.PINK, 500); g.globalAlpha = 1; }
+      const t = `An example with ${N} pieces: ${n} ${n === 1 ? "is" : "are"} in a block`; if ($("#count").textContent !== t) $("#count").textContent = t;
     };
   } else { // ---- back from the chain, over the proof
     const pan = io(19.85, 20.7, T), join = back(cl((T - CHORD + .06) / .4)), gap = 10 * (1 - join), hs = HM.s * (T > CHORD ? 1 : 1), t2 = T - CHORD;
@@ -99,16 +99,17 @@ const split = el => { el.innerHTML = el.innerHTML.split(/<br\s*\/?>/).map(l => `
 const enter = (s, T, o = {}) => document.querySelectorAll(s).forEach((el, k) => tl.fromTo(split(el), { yPercent: 150, rotation: 5 }, { yPercent: 0, rotation: 0, duration: .55, ease: "back.out(1.5)", stagger: o.st ?? .05, transformOrigin: "0% 100%" }, at(T) + k * .12));
 const leave = (s, T) => tl.to(s, { y: -46, opacity: 0, duration: .2, ease: "power2.in", stagger: .03 }, at(T));
 const story = (s, list, times) => { const o = $(s); list.forEach((w, i) => { const e = document.createElement("span"); e.className = "sw"; e.textContent = w; o.append(" ", e); tl.fromTo(e, { opacity: 0, y: 16, scaleX: .86, scaleY: 1.14 }, { opacity: 1, y: 0, scaleX: 1, scaleY: 1, duration: .24, ease: "back.out(2.2)" }, at(times[i])); tl.fromTo(e, { color: "#c93200" }, { color: "#14227f", duration: .5, ease: "none" }, at(times[i]) + .22); }); };
-story("#s1", words1, say1); leave("#c1 > *", 5.2);
-tl.fromTo("#c2 .card", { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: .42, ease: "back.out(1.3)" }, at(7.35)); enter("#c2 h2", 7.5); tl.fromTo("#c2 p", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .35, ease: "power3.out" }, at(7.85)); tl.to("#c2 .card", { scaleY: 0, transformOrigin: "50% 100%", duration: .22, ease: "power3.in" }, at(9.72));
+story("#s1", words1, say1); leave("#c1 > *", 5.25);
+tl.fromTo("#c2 .card", { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: .42, ease: "back.out(1.3)" }, at(7.35)); enter("#c2 h2", 7.5); tl.fromTo("#c2 p", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .35, ease: "power3.out" }, at(7.7)); tl.to("#c2 .in", { opacity: 0, duration: .12, ease: "none" }, at(9.7)); tl.to("#c2 .card", { scaleY: 0, transformOrigin: "50% 100%", duration: .22, ease: "power3.in" }, at(9.72));
 enter("#c3 h2", 11.35); leave("#c3 > *", 12.72);
-enter("#c4 h2", 13.35); leave("#c4 > *", 19.72);
+enter("#c4 h2", 13.35); tl.fromTo("#count", { opacity: 0 }, { opacity: 1, duration: .25, ease: "none" }, at(13.6)); leave("#c4 h2, #count", 19.6);
+tl.fromTo("#slot", { opacity: 0 }, { opacity: 1, duration: .04, ease: "none" }, at(13.62)); tl.to("#slot", { opacity: 0, duration: .1, ease: "none" }, at(19.8)); // pieces come out from under the headline
 enter("#c5 h2", 20.4, { st: .04 }); leave("#c5 > *", 22.16);
-enter("#c5b h2", 22.32, { st: .03 }); leave("#c5b > *", 23.78);
+enter("#c5b h2", 22.32, { st: .03 }); leave("#c5b > *", 23.7);
 // the page was in a browser all the time
 const Z = TALL ? { s: .8, y: 80 } : { s: .76, y: 92 };
 tl.to("#page", { scale: Z.s, y: Z.y, duration: .95, ease: "expo.inOut" }, at(23.85)); tl.fromTo("#win", { opacity: 0 }, { opacity: 1, duration: .2, ease: "none" }, at(24.1));
-tl.fromTo("#site > *", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: .45, ease: "back.out(1.4)", stagger: .07 }, at(23.95)); enter("#c6 h2", 24.35);
+tl.fromTo("#site > *", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: .45, ease: "back.out(1.4)", stagger: .07 }, at(24.02)); enter("#c6 h2", 24.35);
 tl.fromTo("#cur", { x: 420, y: 520, rotation: 14 }, { x: 0, duration: .75, ease: "power2.out" }, at(24.4)); tl.to("#cur", { y: 0, rotation: 0, duration: .75, ease: "sine.inOut" }, at(24.4)); // x and y have different eases: an arc
 tl.to("#cur", { scale: .84, duration: .08, ease: "power2.in" }, at(25.12)); tl.to("#cur", { scale: 1, duration: .3, ease: "back.out(3)" }, at(25.2)); tl.to("#btn", { scaleX: .95, scaleY: .88, duration: .08, ease: "power2.in" }, at(25.12)); tl.to("#btn", { scaleX: 1, scaleY: 1, duration: .4, ease: "elastic.out(1.1,.45)" }, at(25.2)); tl.to("#cur", { x: 300, y: 330, opacity: 0, duration: .4, ease: "power2.in" }, at(25.7));
 story("#s2", words2, say2);
@@ -120,4 +121,4 @@ const clock = { t: 0 }; let shown = -1; const paint = t => { if (t !== shown) { 
 tl.to(clock, { t: DUR, duration: DUR, ease: "none", onUpdate: () => paint(clock.t) }, 0);
 addEventListener("hf-seek", e => paint(min(DUR, e.detail.time))); window.__draw = draw;
 (window.__hf ||= {}).buildReady = Object.assign(window.__hf?.buildReady || {}, { fonts: Promise.all(['400 40px Chonburi', '500 40px "Libre Franklin"', '700 40px "Libre Franklin"'].map(f => document.fonts.load(f))).then(() => { shown = -1; paint(clock.t); }) });
-paint(0); (window.__timelines ||= {}).main = tl;
+paint(0); window.FILM = tl;

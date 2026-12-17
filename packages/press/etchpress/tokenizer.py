@@ -40,6 +40,19 @@ class Tok:
         if len(self.cache) < 300000: self.cache[w] = ids
         return ids
 
+    def parts_of(self, word):
+        """Every list entry that the merge of `word` passes through. A smaller list must keep them all."""
+        R, M, seen = self.rank, self.prio, set(); parts = []
+        if self.mode == 0:
+            for ch in word.decode("utf8", "replace"): b = ch.encode(); parts += [b] if b in R else [bytes([x]) for x in b]
+        else: parts = [bytes([x]) for x in word]
+        seen.update(parts)
+        while len(parts) > 1:
+            r, at = min((M.get(a + b, 1 << 30), i) for i, (a, b) in enumerate(zip(parts, parts[1:])))
+            if r == 1 << 30: break
+            parts[at:at + 2] = [parts[at] + parts[at + 1]]; seen.add(parts[at])
+        return [R[p] for p in seen if p in R]
+
     def encode(self, text, bos=True):
         out = [self.bos] if bos and self.bos >= 0 else []
         if self.mode == 0:

@@ -8,7 +8,9 @@ import math
 import numpy as np, torch, torch.nn.functional as F
 from .model import forward, names
 
+import os
 Q = 4  # steps of 2^(1/4)
+EMB = int(os.environ.get('EMB', '0'))
 
 
 def curvature(w, c, batches, freq=None):
@@ -65,7 +67,7 @@ def steps(S, w, c, D, rows=True, cols=True, clamp=60):
         k = (L - L.median(1, keepdim=True).values).median(0).values.clamp(-clamp, clamp)
         if not rows: r = r * 0
         if not cols: k = k * 0
-        out[nm] = (int(round(float(mid) + 0.5 * Q * math.log2(D))), r.round().long(), k.round().long())
+        out[nm] = (int(round(float(mid) + 0.5 * Q * math.log2(D))) - (EMB if nm == "emb" else 0), r.round().long(), k.round().long())
     return out
 
 

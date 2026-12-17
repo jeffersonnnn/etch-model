@@ -174,7 +174,7 @@ export class Etch {
       } catch (e) {
         return s("check_file", { rec, problem: text(e) });
       }
-    if (payment.state !== "none")
+    if (payment.state !== "none" && !(online && rec.network === "regtest")) // regtest has no public API
       try {
         if (await startedBy(f, this.d.chain(rec.network), utxos)) return s("needs_file", { rec, problem: "This job was signed in another browser. Use the newer recovery file from there. Do not pay again." });
       } catch (e) {

@@ -13,6 +13,8 @@ def vocab(c, w, tok, stream, keep_chars=False):
     if keep_chars:
         for i, t in enumerate(tok.toks):
             if t is not None and len(t) == 1 and tok.rank.get(t) == i and (tok.mode == 1 or t[0] < 128): used[i] = True
+    for i in np.flatnonzero(used):
+        if tok.toks[i]: used[tok.parts_of(tok.toks[i])] = True   # the steps on the way to a longer word
     order = getattr(tok, "reorder", None)
     keep = [i for i in range(c.vocab) if used[i]]
     if order:

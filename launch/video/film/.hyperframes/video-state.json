@@ -1,7 +1,7 @@
 {
   "version": 1,
   "historyId": "912f8362-4d82-43ae-b1a9-7226ec726ccb",
-  "currentRevision": "3ed890d1-b23e-453b-8790-68cefd6f0a79",
+  "currentRevision": "feadfbde-e726-4333-a1a6-16656782b63d",
   "pendingChanges": false,
   "files": {
     "assets/fonts/chonburi-400.woff2": {
@@ -33,20 +33,16 @@
       "content": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/48/483878d2626de0114edd2380cb961de2f092f2395d9ed7648bf4dc7175cd1d39"
     },
     "film.js": {
-      "hash": "47e6011834a9147b7f8720be368fa97e722e9809712c44d293c883330b8a67b7",
-      "content": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/47/47e6011834a9147b7f8720be368fa97e722e9809712c44d293c883330b8a67b7"
+      "hash": "1b0ab62b49a0207c5e197ac11d8f1fedc7f375c8797956be309fd6b491bc1ada",
+      "content": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/1b/1b0ab62b49a0207c5e197ac11d8f1fedc7f375c8797956be309fd6b491bc1ada"
     },
     "hyperframes.json": {
       "hash": "2e45d4097961148e5298358b6fcce824630a2f02a4760b69828bde171530a525",
       "content": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/2e/2e45d4097961148e5298358b6fcce824630a2f02a4760b69828bde171530a525"
     },
     "index.html": {
-      "hash": "abe1a421c68ad1d7061b7cf27af09a5a1441dedda4be5217089b3737a5ac9658",
-      "content": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/ab/abe1a421c68ad1d7061b7cf27af09a5a1441dedda4be5217089b3737a5ac9658"
-    },
-    "portrait.html": {
-      "hash": "d2045adfc648a633c9dbcb4f99edbb885b70e00ca6dac973c956f2cd4a8b6485",
-      "content": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/d2/d2045adfc648a633c9dbcb4f99edbb885b70e00ca6dac973c956f2cd4a8b6485"
+      "hash": "0f46e70989e3660f645b9d1b76fe72fa7ae8f10576190c4103da18af4990093f",
+      "content": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/0f/0f46e70989e3660f645b9d1b76fe72fa7ae8f10576190c4103da18af4990093f"
     },
     "words.js": {
       "hash": "55269b6dec852c18a6f09684b782f948b6780ccb4291fa1bc02901cd72e87509",
@@ -107,11 +103,150 @@
           "after": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/55/55269b6dec852c18a6f09684b782f948b6780ccb4291fa1bc02901cd72e87509"
         }
       }
+    },
+    "4b354265-c242-4c29-8226-00005f2c0552": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797513356148,
+      "endedAt": 1797513356150,
+      "files": {
+        "film.js": {
+          "before": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/47/47e6011834a9147b7f8720be368fa97e722e9809712c44d293c883330b8a67b7",
+          "after": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/c4/c4b8cb0dfef319feddacf7231468ab41dc112b374922bd9e585a6e7577b9ca91"
+        },
+        "index.html": {
+          "before": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/ab/abe1a421c68ad1d7061b7cf27af09a5a1441dedda4be5217089b3737a5ac9658",
+          "after": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/f9/f9523aa72cab1b4217fe9efa1996028d964d296162051b539f672c53e6f30a73"
+        },
+        "portrait.html": {
+          "before": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/d2/d2045adfc648a633c9dbcb4f99edbb885b70e00ca6dac973c956f2cd4a8b6485",
+          "after": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/05/0552a515c2ff522ad0f6364e13d2db1443af4cdeb0219de6f37e2ef62c86fb39"
+        }
+      }
+    },
+    "cb7bf457-2b92-48f2-8f76-da523963c172": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797513391144,
+      "endedAt": 1797513391146,
+      "files": {
+        "film.js": {
+          "before": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/c4/c4b8cb0dfef319feddacf7231468ab41dc112b374922bd9e585a6e7577b9ca91",
+          "after": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/f0/f0efcae485e3fb82696d0c34bece4587f39e1e063b748c9f7760b6e9091191d6"
+        },
+        "index.html": {
+          "before": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/f9/f9523aa72cab1b4217fe9efa1996028d964d296162051b539f672c53e6f30a73",
+          "after": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/0f/0f46e70989e3660f645b9d1b76fe72fa7ae8f10576190c4103da18af4990093f"
+        },
+        "portrait.html": {
+          "before": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/05/0552a515c2ff522ad0f6364e13d2db1443af4cdeb0219de6f37e2ef62c86fb39",
+          "after": null
+        }
+      }
+    },
+    "feadfbde-e726-4333-a1a6-16656782b63d": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797513453217,
+      "endedAt": 1797513453218,
+      "files": {
+        "film.js": {
+          "before": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/f0/f0efcae485e3fb82696d0c34bece4587f39e1e063b748c9f7760b6e9091191d6",
+          "after": "/Users/jefferson/.cache/hyperframes/history/912f8362-4d82-43ae-b1a9-7226ec726ccb/blobs/1b/1b0ab62b49a0207c5e197ac11d8f1fedc7f375c8797956be309fd6b491bc1ada"
+        }
+      }
     }
   },
   "checks": {
-    "latest": null,
-    "revisions": {},
+    "latest": {
+      "revision": "cb7bf457-2b92-48f2-8f76-da523963c172",
+      "id": "d1615974-d219-4769-ad05-3030979ba924"
+    },
+    "revisions": {
+      "4b354265-c242-4c29-8226-00005f2c0552": [
+        {
+          "id": "a8534724-5cd5-49a8-887b-651e6112b5ee",
+          "scope": "project",
+          "report": "/Users/jefferson/dev/december/etch-model/launch/video/film/.hyperframes/artifacts/checks/a8534724-5cd5-49a8-887b-651e6112b5ee.json",
+          "metadata": {
+            "ok": false,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1797513362163,
+          "contentHash": "b9ddbac71897337f24f0b4afdf64ffadcad66ba75e9d1678d3f2eeab28253901",
+          "revision": "4b354265-c242-4c29-8226-00005f2c0552",
+          "inputFingerprint": "a786cc58ef1d1398fc62f683c0316f85c61496159ce91247ed928b2c427a8576",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "cb7bf457-2b92-48f2-8f76-da523963c172": [
+        {
+          "id": "d1615974-d219-4769-ad05-3030979ba924",
+          "scope": "project",
+          "report": "/Users/jefferson/dev/december/etch-model/launch/video/film/.hyperframes/artifacts/checks/d1615974-d219-4769-ad05-3030979ba924.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1797513396257,
+          "contentHash": "51973d80a9d02c7d41d0efbd23fc37e296a72662c5b49a054c62eda8a28a8454",
+          "revision": "cb7bf457-2b92-48f2-8f76-da523963c172",
+          "inputFingerprint": "dbbc1230f25f855f865c1f05e0c7ed113193ad94c896625c2b9e077b145826ca",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
     "unversioned": []
   },
   "snapshots": {
@@ -907,5 +1042,19 @@
         "attribution": "unversioned"
       }
     ]
-  }
+  },
+  "renders": {
+    "latest": {
+      "id": "407ea6e7-c0a5-40b1-abd1-8f1e3111a413",
+      "completedAt": 1797513426013,
+      "output": "/Users/jefferson/dev/december/etch-model/launch/video/renders/draft-02.mp4",
+      "status": "completed",
+      "revision": "cb7bf457-2b92-48f2-8f76-da523963c172"
+    },
+    "retainedRevisions": [
+      "cb7bf457-2b92-48f2-8f76-da523963c172",
+      "4b354265-c242-4c29-8226-00005f2c0552"
+    ]
+  },
+  "pendingArtifactCleanup": []
 }
