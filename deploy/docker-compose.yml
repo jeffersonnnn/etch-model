@@ -16,9 +16,8 @@ services:
       PORT: "8787"
       DATA_DIR: /data
       SHARED_DIR: /shared
-      TRUSTED_PROXIES: 172.31.77.1 # the gateway: the proxy on the host comes from this address
-    ports: ["127.0.0.1:${ETCH_PORT:-8787}:8787"]
-    networks: [etch-net]
+      TRUSTED_PROXIES: 172.31.77.2 # the front Caddy container on this network
+    networks: { etch-front: { ipv4_address: 172.31.77.10 } }
     volumes:
       - /opt/etch-model/app-data:/data
       - /opt/etch-model/shared:/shared
@@ -71,6 +70,6 @@ services:
     logging: { driver: json-file, options: { max-size: 5m, max-file: "3" } }
 
 networks:
-  etch-net:
-    name: etch-net
-    ipam: { config: [{ subnet: 172.31.77.0/24, gateway: 172.31.77.1 }] }
+  etch-front: # the front Caddy joins it: docker network connect --ip 172.31.77.2 etch-front career-workspace-prod-caddy-1
+    name: etch-front
+    ipam: { config: [{ subnet: 172.31.77.0/24, gateway: 172.31.77.128 }] }
