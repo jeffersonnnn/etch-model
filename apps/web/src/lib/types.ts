@@ -7,7 +7,7 @@ export type Fees = { network: Network; rate: number; tier: string; fast: number;
 
 export type Stage = { stage: string; t?: number; [k: string]: unknown };
 export type PressReport = {
-  bytes_before: number; bytes: number; params: number; params_kept?: number; bpp?: number; text?: string; loss_rise?: number; sample_before?: string; sample_after?: string;
+  bytes_before: number; bytes: number; params: number; params_kept?: number; bpp?: number; text?: string; prompt?: string; loss_rise?: number; sample_before?: string; sample_after?: string;
 };
 export type ModelState = "receiving" | "fetching" | "queued" | "pressing" | "ready" | "refused" | "failed";
 export type ModelView = {
