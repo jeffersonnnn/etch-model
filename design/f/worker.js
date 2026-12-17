@@ -8,9 +8,10 @@ async function load() {
   const { Model } = patched ? await import(URL.createObjectURL(new Blob([src.replace(mark, mark + "(s.ints||={})[y]=F;")], { type: "text/javascript" }))) : await import("../shared/engine.js");
   model = await Model.decode(raw.slice()); const ints = [];
   for (const [k, w] of Object.entries(model.w)) { const q = model.ints?.[k]; if (q) ints.push(q); else if (!patched && w.length > 999) { let m = 1e9; for (const v of w) if (v && Math.abs(v) < m) m = Math.abs(v); ints.push(Int32Array.from(w, v => Math.round(v / m))); } }
-  const all = new Int16Array(ints.reduce((a, b) => a + b.length, 0)); let o = 0; for (const a of ints) { all.set(a, o); o += a.length; }
+  // leave out empty rows (words that the model never uses), so every part of the portrait gets ink
+  const all = new Int16Array(ints.reduce((a, b) => a + b.length, 0)); let o = 0; for (const a of ints) for (let i = 0; i < a.length; i += 64) { const row = a.subarray(i, i + 64); let z = 0; for (const v of row) z += !v; if (z < row.length * .5) { all.set(row, o); o += row.length; } }
   const hashes = []; for (let i = 0; i < N; i++) hashes.push(await hex(piece(i)));
-  postMessage({ ready: 1, ints: all, hashes }, [all.buffer]);
+  const used = all.slice(0, o); postMessage({ ready: 1, ints: used, hashes }, [used.buffer]);
 }
 onmessage = async ({ data: d }) => {
   if (d.init) return load().catch(e => postMessage({ error: e.message }));

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Etch a Model</title>
+<meta name="description" content="Put your AI model on Bitcoin"><link rel="icon" href="mark.svg"><link rel="preload" href="fonts/chonburi-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Chonburi;src:url(fonts/chonburi-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Libre Franklin";font-weight:500;src:url(fonts/libre-franklin-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Libre Franklin";font-weight:700;src:url(fonts/libre-franklin-700.woff2) format("woff2");font-display:swap}
+:root{--pink:#f5ccd0;--blue:#14227f;--orange:#ff5a1c;--light:#fff1f1;--bg:var(--pink);--ink:var(--blue)}
+*{box-sizing:border-box;margin:0}html{background:var(--pink);-webkit-text-size-adjust:100%}body{font:500 17px/1.5 "Libre Franklin",sans-serif;color:var(--blue);font-feature-settings:"kern","liga";overflow-x:hidden}
+canvas.full{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none}main{position:relative;z-index:1}
+h1,h2,h3,.say,.big{font-family:Chonburi,serif;font-weight:400;letter-spacing:-.012em}h1{font-size:clamp(34px,4.72vw,78px);line-height:1.06}h2{font-size:clamp(31px,3.9vw,62px);line-height:1.1;text-wrap:balance}h3{font-size:20px;line-height:1.2}
+p{text-wrap:pretty}a{color:inherit}small,.sm{font-size:14px;line-height:1.45}
+button,input{font:inherit;color:inherit;border-radius:0}button,.btn{font-size:16px;background:var(--blue);color:var(--light);border:0;height:46px;padding:0 20px;font-weight:700;cursor:pointer;transition:background .18s,color .18s;white-space:nowrap}button:hover,.btn:hover{background:#3346c4}button:active{background:#0c165a}
+button.alt{background:none;box-shadow:inset 0 0 0 1.5px currentColor;color:var(--ink)}button.alt:hover{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+input[type=text]{font-size:16px;height:46px;width:100%;border:1.5px solid var(--blue);background:var(--light);padding:0 13px;transition:background .18s,box-shadow .18s}input[type=text]:hover{background:#fff}input[type=text]:focus{box-shadow:inset 0 -4px 0 var(--orange);outline:0}input::placeholder{color:#59609a;opacity:1}
+.stage{touch-action:pan-y}
+/* first screen */
+.hero{position:relative;min-height:max(100vh,780px);padding:0 max(40px,calc(50vw - 780px))}
+nav{position:absolute;left:max(40px,calc(50vw - 780px));right:max(40px,calc(50vw - 780px));top:0;height:74px;display:flex;align-items:center;gap:30px;z-index:2}nav a{text-decoration:none;font-weight:700;padding:8px 0;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 5px)/0 2px no-repeat;transition:background-size .25s}nav a:hover,nav a[aria-current]{background-size:100% 2px}nav .logo{display:flex;gap:12px;align-items:center;margin-right:auto;font:400 21px Chonburi;background:none}nav img{width:38px;height:38px;display:block}
+.hero .stage{position:absolute;left:max(18px,calc(50vw - 800px));top:66px;bottom:0;width:min(47.500vw,780px)}
+.col{margin-left:auto;width:min(48.200%,760px);padding:80px 0 20px;min-height:max(100vh,780px);display:flex;flex-direction:column}
+.col .sub{margin-top:12px;font-size:16.500px;line-height:1.47}
+.rule{height:10px;margin:14px 0 12px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='10' fill='none' stroke='%2314227f' stroke-width='.9'%3E%3Cpath d='M-2 3.20 0 5.00 2 6.80 4 8.12 6 8.60 8 8.12 10 6.80 12 5.00 14 3.20 16 1.88 18 1.40 20 1.88 22 3.20 24 5.00 26 6.80 28 8.12 30 8.60 32 8.12 34 6.80 36 5.00 38 3.20 40 1.88 42 1.40 44 1.88 46 3.20 48 5.00 50 6.80'/%3E%3Cpath d='M-2 8.60 0 8.11 2 6.78 4 4.98 6 3.18 8 1.87 10 1.40 12 1.89 14 3.22 16 5.02 18 6.82 20 8.13 22 8.60 24 8.11 26 6.78 28 4.98 30 3.18 32 1.87 34 1.40 36 1.89 38 3.22 40 5.02 42 6.82 44 8.13 46 8.60 48 8.11 50 6.78'/%3E%3Cpath d='M-2 3.17 0 1.86 2 1.40 4 1.90 6 3.24 8 5.04 10 6.83 12 8.14 14 8.60 16 8.10 18 6.76 20 4.96 22 3.17 24 1.86 26 1.40 28 1.90 30 3.24 32 5.04 34 6.83 36 8.14 38 8.60 40 8.10 42 6.76 44 4.96 46 3.17 48 1.86 50 1.40'/%3E%3C/svg%3E") 0 0/48px 10px repeat-x}
+.run>p{font-size:15px;line-height:1.42}.row{display:flex;gap:9px;align-items:center}.run form{margin-top:9px}.run label{font-family:Chonburi;font-size:18px;white-space:nowrap;margin-right:2px}
+.run{flex:1;display:flex;flex-direction:column}.view{flex:1 0 84px;overflow:hidden;margin:11px 0 12px}.say{font-size:19.500px;line-height:28px;transition:transform .45s cubic-bezier(.3,0,.1,1);letter-spacing:0}.say .w{animation:wet 1.300s both}@keyframes wet{0%{color:#b32c00;text-shadow:.6px 0 #b32c00,-.6px 0 #b32c00}35%{color:#b32c00}100%{color:var(--blue);text-shadow:0 0 transparent}}
+.pay{display:grid;grid-template-columns:1.420fr 1fr;border:1.5px solid var(--blue);background:var(--light);margin-top:auto;position:relative}.up{padding:14px 18px 13px;position:relative;transition:background .2s}.cost{padding:14px 16px 13px;border-left:2px dotted var(--blue);display:flex;flex-direction:column;gap:5px}.cost button{margin-top:auto;align-self:start}.cost p{line-height:1.36;font-size:15.500px}.cost b{font:400 21px Chonburi}.cost small{font-size:12.500px;line-height:1.35}
+.up h3{margin-bottom:8px}.drop{display:block;border:1.5px dashed var(--blue);padding:9px 12px;font-size:14.500px;line-height:1.36;cursor:pointer;transition:background .2s,border-color .2s}.drop:hover{background:#fbdfe1}.up .row{margin-top:9px}.up .row button{padding:0 14px}.up>small{display:block;margin-top:7px;font-size:13.500px}.up input[type=file]{position:absolute;opacity:0;width:1px;height:1px}.up input[type=file]:focus-visible+.drop{outline:3px solid var(--orange);outline-offset:2px}
+body.over .up{background:var(--orange)}body.over .drop{border-style:solid;background:var(--light)}
+.est{position:absolute;inset:0 0 0 0;background:var(--light);padding:14px 16px 13px;display:flex;flex-direction:column;gap:4px;font-size:14.500px;line-height:1.38}.est p{overflow-wrap:anywhere}.est[hidden]{display:none}.est b{font:400 25px/1.1 Chonburi}.est .err{color:#a3230a;font-weight:700}.cost{position:relative}
+.hint{transition:opacity .3s;position:absolute;left:0;right:0;bottom:10px;padding-right:14px;text-align:right;font-size:13.500px}
+/* the other sections */
+.sec{--pad:max(40px,calc(50vw - 700px));position:relative;min-height:100vh;color:var(--ink)}.sec[data-bg=blue]{--ink:var(--pink);--bg:var(--blue)}.sec[data-bg=orange]{--ink:#0d1768;--bg:var(--orange)}
+.pin{position:relative;min-height:100vh;display:grid;grid-template-columns:1fr 1fr;gap:0 5vw;align-items:center;padding:56px var(--pad)}.pin .stage{align-self:stretch;min-height:420px}.tx>*+*{margin-top:18px}.tx p{max-width:33em;font-size:18px}
+.live .sec{height:200vh}.live .sec.short{height:135vh}.live .pin{position:sticky;top:0;height:100vh}.live .tx,.live .notes{will-change:opacity}
+.sec.wide .pin{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:26px 5vw;align-items:start;padding-top:84px}.wide .stage{grid-column:1/-1}.wide .tx{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 5vw}.wide .tx>*+*{margin:8px 0 0}.wide .tx .cnt{grid-column:2;margin-top:14px;font-weight:700}
+.big{font-size:clamp(30px,4vw,58px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.size{border-top:1.5px solid;border-bottom:1.5px solid;padding:16px 0 14px}.size small{display:block;margin-top:8px}
+.hash{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:15px;border-top:1.5px solid;padding-top:14px}.hash dd{margin:0;font-variant-numeric:tabular-nums;font-weight:700;overflow-wrap:anywhere}.hash .no{color:#a3230a}
+.table{width:100%;max-width:470px;border-collapse:collapse;font-variant-numeric:tabular-nums}.table td{border-top:1.5px solid;padding:9px 0;transition:background .2s}.table td+td{text-align:right;font-weight:700}.table tr:hover td{background:#fbdfe1}.table i{display:inline-block;width:12px;height:12px;margin-right:9px;background:var(--blue)}.table .o i{background:var(--orange)}.table .n i{background:none;box-shadow:inset 0 0 0 1.5px}
+.roll.big{display:inline-flex;font-size:44px;background:var(--blue);color:var(--light);padding:9px 12px 8px;gap:2px;font-size:44px;line-height:1.1;height:66px;overflow:hidden}.roll i{font-style:normal;display:block;height:1.1em;width:.74em;text-align:center;overflow:hidden}.roll i.p{width:.4em}.roll i.p:first-child{width:.8em}.roll i.d b{display:block;font-weight:400;transition:transform .5s cubic-bezier(.3,1.350,.5,1)}.roll i span{display:block;height:1.1em}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;max-width:470px;height:40px;background:linear-gradient(currentColor,currentColor) 0 50%/100% 2px no-repeat,repeating-linear-gradient(90deg,currentColor 0 1.5px,transparent 1.500px 5%) 0 50%/100% 14px no-repeat;display:block;cursor:pointer}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:34px;background:var(--orange);border:2px solid var(--blue);transition:background .18s}input[type=range]::-moz-range-thumb{width:16px;height:30px;border-radius:0;background:var(--orange);border:2px solid var(--blue)}input[type=range]:hover::-webkit-slider-thumb{background:#ff8a5c}
+.gal .pin{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:22px;padding-top:64px;align-items:stretch}.notes{display:grid;grid-template-columns:1.250fr 1fr 1fr;grid-template-rows:1fr 1fr;list-style:none;padding:0;border:1.5px solid var(--blue)}
+.note{position:relative;display:flex;flex-direction:column;padding:15px 17px 13px;border-left:2.5px dotted var(--blue);border-top:2.5px dotted var(--blue);min-height:230px;transition:background .25s}.note:nth-child(1){grid-row:1/3;border:0}.note:nth-child(2),.note:nth-child(3){border-top:0}.note:hover{background:#fff1f199}.note:nth-child(1):hover{background:none;box-shadow:inset 0 -5px 0 var(--orange)}.note b{font:400 21px/1.2 Chonburi}.note:first-child b{font-size:30px}.note div.art{flex:1;min-height:0;position:relative;margin:4px 0 8px}.note canvas{position:absolute;inset:0;width:100%;height:100%}.note .stage{flex:1;min-height:300px;margin:4px 0 10px}.note small{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}.tag{font-size:13.500px;font-weight:700}
+.end .pin{grid-template-columns:1.050fr 1fr}.end h2{font-size:clamp(38px,5.600vw,88px);line-height:1.04}.end .last{font:400 20px/1.5 Chonburi;max-width:26em;min-height:4.5em}.end button{background:var(--pink);color:var(--blue)}.end button:hover{background:#fff}
+/* the film */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:20px;padding:16px max(40px,calc(50vw - 780px));opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;background:var(--pink);border-top:1.5px solid var(--blue)}.bar div{flex:1}.bar h3{font-size:23px}.bar p{font-size:15.500px;margin-top:2px}
+.film main>*{transition:opacity .35s;opacity:0;pointer-events:none}.film .bar{opacity:1;visibility:visible}.film{overflow:hidden}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:1440px){.col .sub{font-size:19px}.run>p{font-size:16.500px}.say{font-size:24px;line-height:34px}.view{flex-basis:102px}}@media(min-width:1700px){.say{font-size:29px;line-height:42px}.view{flex-basis:126px}}
+@media(max-width:1119px){
+nav{left:20px;right:20px;height:64px;gap:18px}nav .logo span{font-size:16px;white-space:nowrap}nav .logo{gap:9px}nav a{font-size:15px}nav{gap:14px}.hero{padding:0 20px;display:flex;flex-direction:column}.col{display:contents}h1{order:1;padding-top:78px;font-size:clamp(33px,9.400vw,64px)}.col .sub{order:2;margin-top:14px}.hero .stage{position:relative;order:3;left:0;top:0;width:100%;height:min(112vw,640px);margin-top:8px}.hint{bottom:-26px;text-align:center;padding:0}.rule{order:4;margin-top:40px}.run{order:5}.pay{order:6;grid-template-columns:1fr;margin:18px 0 44px}.cost{border-left:0;border-top:2px dotted}.cost button{margin-top:8px}.run .row{flex-wrap:wrap}.run label{width:100%}.run input{width:100%}.run form button{width:100%}.view{flex:none;height:140px}.run .row button{padding:0 14px}
+.sec{--pad:20px}.pin,.sec.wide .pin,.end .pin{display:flex;flex-direction:column;align-items:stretch;gap:24px;padding:60px 20px}.pin .stage{order:-1;flex:none;height:min(108vw,600px);min-height:0}.wide .stage{height:min(126vw,620px)}.wide .tx{display:block}.wide .tx>*+*{margin-top:16px}.tx p{font-size:17px}.gal .stage{order:0;height:100vw}.notes{grid-template-columns:1fr 1fr;grid-template-rows:none}.note:nth-child(1){grid-column:1/3;grid-row:auto}.note:nth-child(n+2){border-top:2.5px dotted}.note:nth-child(even){border-left:0}.note{min-height:250px;padding:13px}.note div.art{min-height:120px}.note b{font-size:17px}.note small{display:block}.note small span{display:block}.bar{padding:14px 20px;gap:12px}.bar h3{font-size:18px}.bar p{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="gl" class="full" aria-hidden="true"></canvas><canvas id="ov" class="full" aria-hidden="true"></canvas>
+<main>
+<header class="hero" data-bg="paper">
+  <nav aria-label="Main"><a class="logo" href="#top" aria-label="Etch a Model"><img src="mark.svg" alt=""><span>Etch a Model</span></a><a href="#top" aria-current="page">Etch</a><a href="#gallery">Gallery</a><a href="#token">Token</a></nav>
+  <div class="stage"><p class="hint" id="hint"></p></div>
+  <div class="col">
+    <h1>Put your AI model on Bitcoin</h1>
+    <p class="sub">Upload a small language model. We shrink it, cut it into pieces and write each piece into a Bitcoin block. After that, anyone can open a page that reads the pieces back from the chain and runs the model in their browser.</p>
+    <div class="rule" aria-hidden="true"></div>
+    <div class="run"><p>This one is running in your browser right now. It's a 260,032-parameter story model about a small bird, and the whole file is <span data-f="kb"></span> KB.</p>
+      <form id="pf" class="row"><label for="pr">Start a story</label><input type="text" id="pr" value="Once there was a small bird who" maxlength="200" autocomplete="off"><button>Write the rest</button></form>
+      <div class="view"><p class="say" id="out">Once there was a small bird who</p></div></div>
+    <div class="pay">
+      <form class="up" id="up"><h3>Upload a model</h3><input type="file" id="file" accept=".safetensors,.bin"><label class="drop" for="file">Drop a .safetensors or llama2.c .bin file here, or paste a Hugging Face link</label>
+        <div class="row"><input type="text" id="hf" aria-label="Hugging Face link" placeholder="hf.co/name/model" autocomplete="off" spellcheck="false"><button>Check price</button></div><small>Llama and GPT-2 types, up to 30 million parameters</small></form>
+      <div class="cost"><p>Writing this file to Bitcoin costs <b data-f="price"></b> at today's fee</p><small><span data-f="miner"></span> goes to miners and <span data-f="service"></span> to us. The other <span data-f="keep"></span> sats stay yours, on your inscriptions.</small><button type="button" id="show">Show me</button><div class="est" id="est" role="status" hidden></div></div>
+    </div>
+  </div>
+</header>
+
+<section class="sec" data-bg="paper"><div class="pin"><div class="stage"></div><div class="tx"><h2>Your file gets a lot smaller before it touches the chain</h2>
+<p>Miners charge by the byte, so the shrinking is where your money is saved. We drop everything the model doesn't need to run: the training leftovers, the second copy of shared weights, the words it never uses. Then each weight is rounded to as few bits as it can stand, and a coder built for weights packs what's left.</p>
+<p>Before you pay, you see the size before and after, and the same prompt answered by both versions. If the small one reads worse, keep your money.</p>
+<div class="size"><div class="big" id="sz" aria-hidden="true"></div><small>The bird model went from 1,056,540 bytes to <span data-f="bytes"></span>.</small></div></div></div></section>
+
+<section class="sec wide" data-bg="blue"><div class="pin"><div class="tx"><h2>One box for each piece</h2><p>A piece holds up to 395,000 bytes, because a Bitcoin transaction can't be much bigger than that. Each box fills when a miner puts its piece in a block. Close the tab if you like. The boxes will be right when you come back.</p><p class="cnt" id="cnt"></p></div><div class="stage"></div></div></section>
+
+<section class="sec" data-bg="paper"><div class="pin"><div class="tx"><h2>The page doesn't take our word for it</h2><p>A model page downloads each piece from the chain, hashes it, and compares the hash with the list that was written next to it. One wrong byte and it refuses to run. The decoder and the engine are on the chain too, so the page still works if this site goes away.</p>
+<dl class="hash" aria-live="polite"><dt>On the list</dt><dd id="h1"></dd><dt>Downloaded</dt><dd id="h2"></dd><dt>Result</dt><dd id="h3"></dd></dl><button type="button" id="byte" class="alt">Change one byte</button></div><div class="stage"></div></div></section>
+
+<section class="sec" data-bg="orange"><div class="pin"><div class="stage"></div><div class="tx"><h2>You hold the key</h2><p>Your browser makes a key for this one job and signs every transaction itself. We get signed transactions to broadcast and nothing else. You also get a recovery file. Keep it: with it you can finish the job or pull the unspent coins back without us.</p></div></div></section>
+
+<section class="sec" data-bg="paper"><div class="pin"><div class="tx"><h2>What it costs</h2><p>You pay once, in bitcoin. The price is the miner fee for your bytes plus 15% for us, with a 3,000 sat minimum. If fees drop before we finish, the leftover goes back to your wallet.</p>
+<div><label for="rg">A model with <b id="cp"></b> parameters, estimated</label><input type="range" id="rg" min="0" max="100" value="78"></div><div class="roll big" id="roll" aria-hidden="true"></div>
+<table class="table"><tbody><tr><td><i></i>Miners</td><td id="cm"></td></tr><tr class="o"><td><i></i>Us</td><td id="cs"></td></tr><tr class="n"><td><i></i>Stays on your inscriptions</td><td id="ck"></td></tr><tr class="n"><td>Pieces</td><td id="cn"></td></tr></tbody></table></div><div class="stage"></div></div></section>
+
+<section class="sec gal short" id="gallery" data-bg="paper"><div class="pin"><h2>Etched models</h2><ul class="notes" id="notes"></ul></div></section>
+
+<section class="sec short" id="token" data-bg="orange"><div class="pin"><div class="stage"></div><div class="tx"><h2>$ETCH</h2><p>Hold 1,000,000 $ETCH and you pay no service fee. Holders also vote on which community model gets etched next.</p><p><b>Contract address: not live yet</b></p></div></div></section>
+
+<section class="sec end" data-bg="blue"><div class="pin"><div class="tx"><h2>What will your model say?</h2><p class="last" id="last"></p><button type="button" id="again">Upload a model</button></div><div class="stage"></div></div></section>
+</main>
+<div class="bar" id="bar"><div aria-live="polite"><h3 id="b1"></h3><p id="b2"></p></div><button type="button" id="stop">Stop</button></div>
+<script type="module" src="app.js"></script></body></html>

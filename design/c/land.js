@@ -17,7 +17,7 @@ export function buildLand(model, drops = 70000) {
     let r = 0, a = .5, f = .2, prev = 1; for (let q = 0; q < O.length; q++) { const ca = Math.cos(.5 + q * 1.1), sa = Math.sin(.5 + q * 1.1); let v = 1 - Math.abs(O[q]((wx * ca - wz * sa) * f + 11.3, (wx * sa + wz * ca) * f + 4.7)); v *= v; r += v * a * prev; prev = cl(v * 1.5, 0, 1); a *= .5; f *= 2.03; }
     const spine = -3.6 + 1.5 * Math.sin(x * .21 + .8), d = Math.abs(wz - spine), along = .2 + .8 * Math.exp(-(((x - 1.5) / 6.2) ** 2)) + .34 * Math.exp(-(((x + 12) / 4.4) ** 2)) + .42 * Math.exp(-(((x - 13.5) / 3.8) ** 2));
     const env = along * (Math.exp(-((d / 5.4) ** 1.35)) * .85 + .25 * Math.exp(-((d / 1.7) ** 2)));
-    let y = env * (3.1 + 8.6 * r) + r * 1.15; const fd = Math.hypot((x - .5) / 10.5, (z - 8) / 5.8), field = 1 - ss(.62, 1.12, fd + O[0](x * .3, z * .3) * .08);
+    let y = env * (4.6 + 5 * r) + r * 1.15 + 5.2 * Math.exp(-(((Math.hypot(x - .7, (z + 4.4) * 1.1) - r * .9) / 1.9) ** 2)) * (.6 + .5 * r); { const cap = Math.max(9.4 - 1.5 * Math.hypot(x - .7, (z + 4.4) * .92), 4.3 + 1.2 * Math.sin(x * .9)) + r * 2.1, k = cl(.5 + (y - cap) * .9, 0, 1); y = y + (cap - y) * k; } const fd = Math.hypot((x - .5) / 10.5, (z - 8) / 5.8), field = 1 - ss(.62, 1.12, fd + O[0](x * .3, z * .3) * .08);
     y += (.45 + (10 - z) * .17 + O[1](x * .13, z * .13) * .3 - y) * field; h[j * W + i] = y / 10;
   }
   // water
@@ -30,6 +30,8 @@ export function buildLand(model, drops = 70000) {
       if (sed > cap || dh > 0) { const q = dh > 0 ? Math.min(dh, sed) : (sed - cap) * .3; sed -= q; h[k] += q * (1 - u) * (1 - v); h[k + 1] += q * u * (1 - v); h[k + W] += q * (1 - u) * v; h[k + W + 1] += q * u * v; }
       else { const q = Math.min((cap - sed) * .3, -dh); for (const [o, w] of br) h[k + o] -= q * w; sed += q; }
       sp = Math.sqrt(Math.max(0, sp * sp - dh * 40)); wa *= .985; } }
+  // rock falls until no slope is too steep
+  const tal = 10 / W * 4 * .155; for (let q = 0; q < 46; q++) for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const k = (q & 1 ? H - 1 - j : j) * W + (q & 1 ? W - 1 - i : i); let b = k, m = 0; for (const o of [1, -1, W, -W]) { const d = h[k] - h[k + o]; if (d > m) { m = d; b = k + o; } } if (m > tal) { const d = (m - tal) * .42; h[k] -= d; h[b] += d; } }
   // smooth a little, then enlarge with a cubic filter
   let g = h; for (let q = 0; q < 2; q++) { const h = g; g = new Float32Array(W * H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const a = Math.max(0, i - 1), b = Math.min(W - 1, i + 1), c = Math.max(0, j - 1) * W, d = Math.min(H - 1, j + 1) * W, e = j * W; g[e + i] = h[e + i] * .4 + (h[e + a] + h[e + b] + h[c + i] + h[d + i]) * .15; } }
   const out = new Float32Array(TW * TH), B = f => [(1 - f) ** 3 / 6, (3 * f ** 3 - 6 * f * f + 4) / 6, (-3 * f ** 3 + 3 * f * f + 3 * f + 1) / 6, f ** 3 / 6];

@@ -40,8 +40,10 @@ def train(c, tok, start, teacher, mix, D, lam, iters, dev="mps", B=64, T=256, lr
         x, y = torch.cat(xs), torch.cat(ys)
         W = {n: ste(U[n]) * st[n] for n in U}
         lg = forward(W, c, x).float().reshape(-1, c.vocab)
-        with torch.no_grad(): tl = forward(tw, c, x).float().reshape(-1, c.vocab).log_softmax(-1)
-        lce = F.cross_entropy(lg, y.reshape(-1)); kl = F.kl_div(lg.log_softmax(-1), tl, log_target=True, reduction="batchmean")
+        lce = F.cross_entropy(lg, y.reshape(-1)); kl = lce * 0
+        if ce < 1:
+            with torch.no_grad(): tl = forward(tw, c, x).float().reshape(-1, c.vocab).log_softmax(-1)
+            kl = F.kl_div(lg.log_softmax(-1), tl, log_target=True, reduction="batchmean")
         R = sum(rate(U[n]) for n in mats) / N
         loss = ce * lce + (1 - ce) * kl + lam * min(1, z / 0.2) * R
         opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(U.values(), 5.0); opt.step()

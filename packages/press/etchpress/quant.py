@@ -38,13 +38,13 @@ def curvature(w, c, batches):
     return S
 
 
-def steps(S, w, c, D, rows=True, cols=True, clamp=12):
+def steps(S, w, c, D, rows=True, cols=True, clamp=24):
     """base, row and col exponents (ints) for each matrix at distortion D."""
     out = {}
     for nm, sh, kind in names(c):
         if len(sh) == 1:
             m = float(w[nm].abs().mean()) + 1e-8
-            out[nm] = (int(round(Q * math.log2(m / 16))), None, None); continue
+            out[nm] = (int(round(Q * math.log2(m / 48))), None, None); continue
         if nm == "pos":
             out[nm] = (int(round(Q * math.log2(float(w[nm].std()) / 2 + 1e-9))), torch.zeros(sh[0]).long(), torch.zeros(sh[1]).long()); continue
         if nm == "emb":
@@ -52,9 +52,12 @@ def steps(S, w, c, D, rows=True, cols=True, clamp=12):
             if c.tied: M = M + torch.outer(*S["head"])
         else: M = torch.outer(*S[nm])
         L = -0.5 * torch.log2(M.cpu().double() + 1e-30) * Q          # log step for D = 1
-        L = L.clamp(max=float(L.median()) + 40)
-        mu = L.mean(); r = (L.mean(1) - mu) if rows else torch.zeros(sh[0]); k = (L.mean(0) - mu) if cols else torch.zeros(sh[1])
-        out[nm] = (int(round(float(mu) + 0.5 * Q * math.log2(D))), r.round().clamp(-clamp, clamp).long(), k.round().clamp(-clamp, clamp).long())
+        # Medians, not means: words that are never used have no curvature at all, and they must not move the others.
+        r = L.median(1).values; mid = r.median(); r = (r - mid).clamp(-clamp, clamp)
+        k = (L - L.median(1, keepdim=True).values).median(0).values.clamp(-clamp, clamp)
+        if not rows: r = r * 0
+        if not cols: k = k * 0
+        out[nm] = (int(round(float(mid) + 0.5 * Q * math.log2(D))), r.round().long(), k.round().long())
     return out
 
 
