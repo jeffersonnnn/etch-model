@@ -6,6 +6,7 @@ import { Broadcaster, classify, MemoryStore } from "../../src/broadcaster";
 import { build, continueJob, NeedFunds, publicJob, sweep } from "../../src/job";
 import { addressToScript } from "../../src/network";
 import { parseInscriptions } from "../../src/envelope";
+import { EsploraSource } from "../../src/esplora";
 import { FileStore } from "../../src/server";
 import { parseTx } from "../../src/tx";
 import { FakeChain } from "../fake-chain";
@@ -157,4 +158,16 @@ test("cancel takes back what is not in a block", async () => {
   const s = (await sweep(f, chain, { feeRate: 2, cancel: true }))!;
   expect(s.inputs.map((i) => i.txid)).toEqual([f.job!.steps[0]!.inputs[0]!.txid]); // it replaces the fund tx
   expect(s.fee).toBeGreaterThan(f.job!.steps.reduce((n, x) => n + x.fee, 0));
+});
+
+test("Esplora: one API is down, the other one gives the answer", async () => {
+  const { f } = await start([500]);
+  const hex = f.job!.steps[0]!.hex;
+  const api = (reply: () => Response) =>
+    new EsploraSource(["http://dead", "http://live"], { fetch: (async (u: string) => { if (u.startsWith("http://dead")) throw new Error("The operation timed out"); return reply(); }) as unknown as typeof fetch });
+  expect(await api(() => new Response("ok")).broadcast(hex)).toBe(f.job!.steps[0]!.txid);
+  const refusal = await api(() => new Response("sendrawtransaction RPC error -26: dust", { status: 400 })).broadcast(hex).catch((e) => e.message);
+  expect(classify(refusal)).toBe("rejected");
+  expect(await api(() => new Response("Transaction not found", { status: 404 })).outspend("00".repeat(32), 0)).toEqual({ spent: false });
+  expect(new EsploraSource(["http://dead"], { fetch: (async () => { throw new Error("The operation timed out"); }) as unknown as typeof fetch }).broadcast(hex).catch((e) => classify(e.message))).resolves.toBe("retry");
 });

@@ -1,0 +1,32 @@
+Etch a Model
+Etch
+Gallery
+Token
+Put your AI model on Bitcoin
+Upload a small language model. We shrink it, cut it into pieces and write each piece into a Bitcoin block. After that, anyone can open a page that reads the pieces back from the chain and runs the model in their browser.
+Upload a model
+Drop a .safetensors or llama2.c .bin file here, or paste a Hugging Face link
+Llama and GPT-2 types, up to 30 million parameters
+This one is running in your browser right now. It's a 260,032-parameter story model about a small bird, and the whole file is {BIRD_KB} KB.
+Start a story
+Once there was a small bird who
+Write the rest
+Writing this file to Bitcoin costs {BIRD_PRICE} at today's fee
+{BIRD_MINER} goes to miners and {BIRD_SERVICE} to us
+Your file gets a lot smaller before it touches the chain
+Miners charge by the byte, so the shrinking is where your money is saved. We drop everything the model doesn't need to run: the training leftovers, the second copy of shared weights, the words it never uses. Then each weight is rounded to as few bits as it can stand, and a coder built for weights packs what's left.
+Before you pay, you see the size before and after, and the same prompt answered by both versions. If the small one reads worse, keep your money.
+The bird model went from 1,056,540 bytes to {BIRD_BYTES}.
+One box for each piece
+A piece holds up to 395,000 bytes, because a Bitcoin transaction can't be much bigger than that. Each box fills when a miner puts its piece in a block. Close the tab if you like. The boxes will be right when you come back.
+The page doesn't take our word for it
+A model page downloads each piece from the chain, hashes it, and compares the hash with the list that was written next to it. One wrong byte and it refuses to run. The decoder and the engine are on the chain too, so the page still works if this site goes away.
+You hold the key
+Your browser makes a key for this one job and signs every transaction itself. We get signed transactions to broadcast and nothing else. You also get a recovery file. Keep it: with it you can finish the job or pull the unspent coins back without us.
+What it costs
+You pay once, in bitcoin. The price is the miner fee for your bytes plus 15% for us, with a 3,000 sat minimum. If fees drop before we finish, the leftover goes back to your wallet.
+Etched models
+$ETCH
+Hold 1,000,000 $ETCH and you pay no service fee. Holders also vote on which community model gets etched next.
+Contract address: not live yet
+What will your model say?

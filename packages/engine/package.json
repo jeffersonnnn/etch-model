@@ -1,1 +1,6 @@
-{ "name": "@etch/engine", "version": "0.1.0", "private": true, "type": "module", "scripts": { "test": "node test/parity.mjs" } }
+{
+  "name": "@etch/engine", "version": "0.1.0", "private": true, "type": "module",
+  "exports": { ".": "./src/page.js" },
+  "scripts": { "test": "node test/parity.mjs", "build": "esbuild src/page.js --bundle --minify --format=esm --target=es2022 --charset=utf8 --outfile=dist/engine.js" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}

@@ -74,6 +74,8 @@ export class EsploraSource implements ChainSource {
       } catch (e) {
         errors.push(`network: ${(e as Error).message}`);
       }
-    throw new Error(errors.join(" | "));
+    // A node's definite answer counts more than a timeout at another API.
+    const answers = errors.filter((e) => !e.startsWith("network:"));
+    throw new Error((answers.length ? answers : errors).join(" | "));
   }
 }

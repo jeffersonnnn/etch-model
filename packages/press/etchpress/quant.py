@@ -51,7 +51,7 @@ def steps(S, w, c, D, rows=True, cols=True, clamp=12):
             a, b = S["emb_in"]; M = torch.outer(a, b)
             if c.tied: M = M + torch.outer(*S["head"])
         else: M = torch.outer(*S[nm])
-        L = -0.5 * torch.log2(M.double().cpu() * 1.0 + 1e-30) * Q          # log step for D = 1
+        L = -0.5 * torch.log2(M.cpu().double() + 1e-30) * Q          # log step for D = 1
         L = L.clamp(max=float(L.median()) + 40)
         mu = L.mean(); r = (L.mean(1) - mu) if rows else torch.zeros(sh[0]); k = (L.mean(0) - mu) if cols else torch.zeros(sh[1])
         out[nm] = (int(round(float(mu) + 0.5 * Q * math.log2(D))), r.round().clamp(-clamp, clamp).long(), k.round().clamp(-clamp, clamp).long())

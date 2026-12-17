@@ -1,0 +1,22 @@
+{
+  "name": "@etch/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun src/main.ts",
+    "admin": "bun src/admin.ts",
+    "test": "bun test --timeout 60000 test",
+    "typecheck": "../../packages/btc/node_modules/.bin/tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@noble/curves": "2",
+    "@resvg/resvg-js": "^2.6.2",
+    "@scure/base": "2",
+    "busboy": "^1.6.0",
+    "hono": "^5.0.3"
+  },
+  "devDependencies": {
+    "@types/busboy": "^1.5.5"
+  }
+}

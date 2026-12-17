@@ -112,7 +112,7 @@ class Tokenizer {
   }
   encode(s) {
     const out = this.bos >= 0 ? [this.bos] : [];
-    if (s) for (const [w] of (this.mode ? s.matchAll(SPLIT) : (" " + s).matchAll(/ ?[^ ]+| +/g))) this.merge(w, out);
+    if (s) for (const [w] of (this.mode ? s.matchAll(SPLIT) : (" " + s).matchAll(/ *[^ ]+| +/g))) this.merge(w, out);
     return out;
   }
 }

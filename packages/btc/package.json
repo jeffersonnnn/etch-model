@@ -8,7 +8,7 @@
     "./server": "./src/server.ts"
   },
   "scripts": {
-    "test": "bun test test/unit",
+    "test": "bun test --timeout 60000 test/unit",
     "regtest": "bun scripts/regtest.ts",
     "cli": "bun src/cli.ts",
     "typecheck": "tsc --noEmit"

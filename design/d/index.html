@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Etch a Model</title><link rel="icon" href="mark.svg" type="image/svg+xml">
+<meta name="description" content="Upload a small language model. We shrink it, cut it into pieces and write each piece into a Bitcoin block.">
+<link rel="preload" href="fonts/suez.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/cabin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Suez;src:url(fonts/suez.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Cabin;src:url(fonts/cabin.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--ink:#2b2623;--paper:#f8efd9;--saf:#f1b434;--fg:#2b2623;--sky:#ece2c2;--focus:#14507a;--bad:#a42c1f}
+*{box-sizing:border-box}html{background:#e9e0c4;color:var(--ink);font:400 18px/1.5 Cabin,"Gill Sans",sans-serif;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+body{margin:0}h1,h2,h3,p{margin:0}h1,h2,h3,.num{font-family:Suez,Rockwell,serif;font-weight:400;text-wrap:balance}
+a{color:inherit}button,input{font:inherit;color:inherit}canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;display:block;pointer-events:none}
+#land{z-index:0;opacity:0;transition:opacity .7s}#over{z-index:2;opacity:0;transition:opacity .7s}.on #land,.on #over{opacity:1}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}.dark :is(nav,.copy) :focus-visible{outline-color:#ffd877}
+nav{position:fixed;z-index:4;top:0;left:0;right:0;height:72px;padding:0 max(28px,4.4vw);display:flex;align-items:center;gap:30px;color:var(--fg)}
+nav a{text-decoration:none;font-weight:600;padding:8px 2px;background:linear-gradient(currentColor,currentColor) 0 86%/0 2px no-repeat;transition:background-size .25s}nav a:hover,nav a[aria-current]{background-size:100% 2px}
+nav .logo{display:flex;align-items:center;gap:10px;margin-right:auto;font:400 23px Suez;background:none}nav .logo svg{width:38px;height:38px;fill:currentColor}
+.btn{position:relative;border:0;background:var(--ink);color:#fdf5e1;font-weight:650;padding:11px 18px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}.btn:hover{background:var(--saf);color:var(--ink)}.btn:active{background:#d99a1c}
+.btn.two{background:transparent;color:inherit}.btn.two:hover{background:var(--saf);color:var(--ink)}.btn[disabled]{opacity:.55;cursor:default}
+.ink{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:currentColor}
+.paper{position:relative;background:var(--paper) radial-gradient(120% 90% at 20% 0,#fffaeb 0,#f8efd900 60%);color:var(--ink);box-shadow:5px 6px 0 #2b262324}
+main{position:relative;z-index:1}
+section{position:relative}.copy h2{font-size:clamp(32px,3.45vw,58px);line-height:1.04;margin-bottom:15px}.copy p+p{margin-top:13px}.copy{color:var(--fg)}
+h1{font-size:clamp(44px,6.35vw,104px);line-height:.98;letter-spacing:-.012em}.sub{margin-top:16px;font-size:17.5px;line-height:1.47}
+.drop{margin-top:18px;padding:15px 16px 13px;transition:background .2s}.drop .row{display:flex;gap:13px;align-items:center}.drop .hint{font-size:15.5px;line-height:1.32}
+.drop .lim{font-size:14.5px;line-height:1.3;color:#5a4f45}
+.drop.over{background:#ffe7a1}.drop.over .ink{animation:jig .32s steps(2) infinite}@keyframes jig{50%{transform:translate(1.5px,-1.5px) rotate(.25deg)}}
+.field{position:relative;flex:1;min-width:0}.field input{width:100%;border:0;background:#fffdf4;padding:9px 11px;outline-offset:2px;transition:background .15s}.field input:hover,.field input:focus{background:#fff6d2}.field input::placeholder{color:#6b6056;opacity:1}
+.est{margin-top:11px;min-height:46px;font-size:15.5px;line-height:1.38;display:flex;gap:13px;align-items:center;border-top:1.5px solid #2b262340;padding-top:11px}.est b{font-weight:700}.est.err span{color:var(--bad);font-weight:600}.est .btn{padding:8px 14px}
+.hung{transform-origin:50% 0;will-change:transform}.peg{position:absolute;top:-17px;width:11px;height:33px;z-index:1}.peg.l{left:24px}.peg.r{right:24px}
+.sing{padding:19px 20px 15px;font-size:15.5px;line-height:1.4}.sing label{display:block;font:400 19px Suez;margin:11px 0 6px}.sing form{display:grid;grid-template:'l b' 'f f'/1fr auto;gap:9px;align-items:end;margin-top:12px}.sing form label{grid-area:l;margin:0}.sing form .field{grid-area:f}.sing form .btn{grid-area:b;padding:7px 12px}
+.story{height:133px;overflow-y:auto;margin:12px 0 10px;font-size:17px;line-height:1.55;scrollbar-width:thin;scrollbar-color:#2b262366 transparent;white-space:pre-wrap;overflow-wrap:anywhere}.story i{font-style:normal;color:#6a5a48}.story span.w{opacity:0}.story span.in{opacity:1}
+.cost{border-top:1.5px solid #2b262340;padding-top:9px;line-height:1.36}.cost b{font:400 18px Suez}.cost small{display:block;font-size:14.5px;color:#5a4f45}
+.tag{padding:15px 22px 13px;text-align:center;font-size:16.5px;line-height:1.25}.tag .num{display:block;font-size:46px;line-height:1.1}
+.note{margin-top:20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-weight:600;min-height:44px;font-size:16.5px}
+.bill{padding:20px 22px 16px;font-size:16px}.bill label{display:flex;justify-content:space-between;font-weight:600;gap:10px}.bill dl{margin:9px 0 0}.bill dl div{display:flex;justify-content:space-between;border-top:1.5px solid #2b262333;padding:7px 4px;transition:background .15s}.bill dl div:hover{background:#f1b43455}.bill dd{margin:0;font-weight:650}.bill .tot{font:400 23px Suez}.bill .tot dd{font-weight:400}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:linear-gradient(var(--ink),var(--ink)) 0 50%/100% 2.5px no-repeat;margin:2px 0 0;cursor:pointer}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:26px;background:var(--saf);border:2.5px solid var(--ink);border-radius:48% 52% 40% 46%;transition:background .15s}input[type=range]:hover::-webkit-slider-thumb{background:#ffcf5c}input[type=range]::-moz-range-thumb{width:18px;height:22px;background:var(--saf);border:2.5px solid var(--ink);border-radius:48%}
+.print{display:block;padding:10px 10px 11px;text-decoration:none;font-size:14.5px;line-height:1.32;border:0;text-align:left;width:100%}.print canvas{position:static;width:100%;height:auto;aspect-ratio:1/1.08;display:block;background:#efe2c0}.print h3{font-size:19px;line-height:1.1;margin:10px 0 4px}.print em{font-style:normal;display:inline-block;background:#2b2623;color:#fbf1dc;padding:1px 7px;margin-top:6px;font-size:13.5px;font-weight:600}.print em.real{background:var(--saf);color:var(--ink)}.print:hover{background-color:#fff4cf}.print.real{cursor:pointer}
+.ca{margin-top:20px;display:inline-block;padding:11px 16px;font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* wide screens: one long landscape. The page scrolls down, the land moves sideways. */
+.pan main{position:fixed;inset:0;overflow:clip}.pan section{position:absolute;inset:0;pointer-events:none;will-change:transform}.pan section :is(.copy,.hung){pointer-events:auto}
+.pan .copy{position:absolute;left:max(28px,4.4vw);width:min(38.6vw,680px);top:clamp(206px,27vh,330px)}.pan #s1 .copy{font-size:16.5px;width:39.6vw}.pan #s0 .copy{top:88px;width:min(39vw,640px)}.pan #s0 h1{width:60vw}
+.pan .hung{position:absolute;top:0}.pan #s6 .copy{width:17vw;top:24vh}.pan #s6 .copy h2{font-size:clamp(38px,4vw,60px)}.pan #s8 .copy{width:min(43vw,680px);top:23vh}.pan #s8 h2{font-size:clamp(50px,6vw,96px);line-height:1}
+.pan .view{display:none}
+/* phones, short windows and reduced motion: a normal page with the land behind it */
+.flow #over{z-index:0}.flow #spacer{display:none}.flow nav{position:absolute}.flow section{padding:0 max(20px,4.4vw)}.flow .copy{max-width:600px;padding:26px 0}
+.flow .view{height:56vh;min-height:330px}.flow section:not(#s0)>.copy{padding:26px 20px;margin:0 -20px;background:color-mix(in srgb,var(--bg) 93%,transparent)}.flow .hung{margin:26px 0;max-width:480px}.flow #s0 .copy{padding-top:88px}
+.flow #s0 .lead{margin:-88px -20px 0;padding:88px 20px 22px;background:linear-gradient(#d7dcd2f2 70%,#e9e0c400)}.flow .prints{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:30px 18px;max-width:900px}.flow .prints .hung{margin:0}.flow #s8{padding-bottom:62vh}.flow .tag{width:230px}
+@media(max-width:560px){nav{gap:18px;padding:0 20px}html{font-size:17px}nav .logo{font-size:20px}nav .logo svg{width:32px;height:32px}.drop .row.a{flex-direction:column;align-items:stretch;gap:9px}.drop .hint{text-align:left}}
+@media(min-width:1000px) and (max-height:770px){.pan #s0 h1{font-size:clamp(44px,5.6vw,72px)}.story{height:104px}.sub{font-size:16.5px}}
+</style></head>
+<body>
+<canvas id="land" aria-hidden="true"></canvas><canvas id="over" aria-hidden="true"></canvas>
+<nav aria-label="Main"><a class="logo" href="#s0" aria-label="Etch a Model"><svg viewBox="0 0 96 96" aria-hidden="true"><path fill-rule="evenodd" d="M54 11C66 10 76 17 79 27L94 34L79 39C80 60 69 76 51 78L51 84H92V91H4V84H41V78C36 77 32 75 28 72L8 80L2 72L25 57C28 42 33 34 37 28C39 18 45 12 54 11ZM62 23A4.5 4.5 0 1 0 62 32A4.5 4.5 0 1 0 62 23ZM42 46L46.500 45L45 66L41.500 66ZM51 43L56 42L54 70L50 70ZM60.500 45L65.500 44L62 64L59 65Z"/></svg>Etch a Model</a><a href="#s0" data-go="0">Etch</a><a href="#s6" data-go="6">Gallery</a><a href="#s7" data-go="7">Token</a></nav>
+<main>
+<section id="s0"><div class="copy"><div class="lead"><h1>Put your AI model on Bitcoin</h1><p class="sub">Upload a small language model. We shrink it, cut it into pieces and write each piece into a Bitcoin block. After that, anyone can open a page that reads the pieces back from the chain and runs the model in their browser.</p></div><div class="view"></div>
+<div class="drop paper" id="drop" data-ink><input type="file" id="file" class="sr" tabindex="-1" aria-hidden="true" accept=".safetensors,.bin"><div class="row a"><button class="btn" id="pick" aria-describedby="hint lim">Upload a model</button><p class="hint" id="hint">Drop a .safetensors or llama2.c .bin file here, or paste a Hugging Face link</p></div>
+<form class="row" id="hf" style="margin:11px 0 8px"><div class="field" data-ink><input id="link" inputmode="url" autocomplete="off" spellcheck="false" aria-label="Hugging Face link" placeholder="huggingface.co/name/model"></div><button class="btn two" data-ink>Check size</button></form><p class="lim" id="lim">Llama and GPT-2 types, up to 30 million parameters</p>
+<div class="est" id="est" role="status"><button class="btn two" data-ink id="show">Show me</button><span id="estT">Watch the bird model go into its blocks.</span></div></div></div>
+<div class="hung paper sing" id="sheet" data-ink><p>This one is running in your browser right now. It's a 260,032-parameter story model about a small bird, and the whole file is <span data-f="KB"></span> KB.</p><form id="go"><label for="prompt">Start a story</label><div class="field" data-ink><input id="prompt" maxlength="200" autocomplete="off" value="Once there was a small bird who"></div><button class="btn" id="write">Write the rest</button></form><div class="story" id="story" tabindex="0" role="region" aria-label="The story"></div><div class="cost"><p>Writing this file to Bitcoin costs <b data-f="PRICE"></b> at today's fee</p><small><span data-f="MINER"></span> goes to miners and <span data-f="SERVICE"></span> to us</small></div></div></section>
+<section id="s1"><div class="copy"><h2>Your file gets a lot smaller before it touches the chain</h2><p>Miners charge by the byte, so the shrinking is where your money is saved. We drop everything the model doesn't need to run: the training leftovers, the second copy of shared weights, the words it never uses. Then each weight is rounded to as few bits as it can stand, and a coder built for weights packs what's left.</p><p>Before you pay, you see the size before and after, and the same prompt answered by both versions. If the small one reads worse, keep your money.</p><p>The bird model went from 1,056,540 bytes to <span data-f="BYTES"></span>.</p></div><div class="hung paper tag" id="tag" data-ink aria-hidden="true"><span class="num" id="bytes">1,056,540</span>bytes on the wire</div><div class="view"></div></section>
+<section id="s2"><div class="copy"><h2>One box for each piece</h2><p>A piece holds up to 395,000 bytes, because a Bitcoin transaction can't be much bigger than that. Each box fills when a miner puts its piece in a block. Close the tab if you like. The boxes will be right when you come back.</p><p class="note"><span id="boxT">Sample job: 0 of 12 pieces are in blocks</span></p></div><div class="view"></div></section>
+<section id="s3"><div class="copy"><h2>The page doesn't take our word for it</h2><p>A model page downloads each piece from the chain, hashes it, and compares the hash with the list that was written next to it. One wrong byte and it refuses to run. The decoder and the engine are on the chain too, so the page still works if this site goes away.</p><p class="note"><button class="btn two" data-ink id="fix" hidden>Send the right piece</button><span id="ckT" role="status">Each bird must match its mark on the pole.</span></p></div><div class="view"></div></section>
+<section id="s4"><div class="copy"><h2>You hold the key</h2><p>Your browser makes a key for this one job and signs every transaction itself. We get signed transactions to broadcast and nothing else. You also get a recovery file. Keep it: with it you can finish the job or pull the unspent coins back without us.</p></div><div class="view"></div></section>
+<section id="s5"><div class="copy"><h2>What it costs</h2><p>You pay once, in bitcoin. The price is the miner fee for your bytes plus 15% for us, with a 3,000 sat minimum. If fees drop before we finish, the leftover goes back to your wallet.</p></div><div class="hung paper bill" id="bill" data-ink><label for="size"><span>Size after shrinking</span><span id="sizeT"></span></label><input type="range" id="size" min="0" max="100" value="18"><dl><div><dt>Pieces</dt><dd id="bP"></dd></div><div><dt>Miners</dt><dd id="bM"></dd></div><div><dt>Us</dt><dd id="bS"></dd></div><div class="tot"><dt>You pay about</dt><dd id="bT"></dd></div></dl></div><div class="view"></div></section>
+<section id="s6"><div class="copy"><h2>Etched models</h2></div><div class="prints" id="prints"></div><div class="view"></div></section>
+<section id="s7"><div class="copy"><h2>$ETCH</h2><p>Hold 1,000,000 $ETCH and you pay no service fee. Holders also vote on which community model gets etched next.</p><p class="ca paper" data-ink>Contract address: not live yet</p></div><div class="view"></div></section>
+<section id="s8"><div class="copy"><h2>What will your model say?</h2><button class="btn" id="again" style="margin-top:10px;font-size:20px;padding:14px 24px">Upload a model</button></div></section>
+</main><div id="spacer"></div>
+<script type="module">
+import { facts, price } from "../shared/facts.js"; import { Model } from "../shared/engine.js"; import { PAL, rgb } from "./pal.js"; import { frameSVG, clamp, mix, smooth, drawBird, mark, rng } from "./ink.js"; import { Scene, N } from "./scene.js";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement, usd = v => "$" + (v >= 1000 ? Math.round(v).toLocaleString("en") : v.toFixed(2)), num = v => Math.round(v).toLocaleString("en");
+const kb = b => b >= 1e6 ? (b / 1e6).toFixed(b >= 1e7 ? 0 : 1) + " MB" : Math.max(1, Math.round(b / 1000)) + " KB";
+const bp = price(facts.birdBytes); Object.entries({ KB: facts.birdKB, PRICE: usd(bp.usd), MINER: usd(bp.minerUsd), SERVICE: usd(bp.serviceUsd), BYTES: num(facts.birdBytes) }).forEach(([k, v]) => $$(`[data-f=${k}]`).forEach(e => e.textContent = v));
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches, secs = $$("main section");
+// pen frames
+const ro = new ResizeObserver(es => es.forEach(({ target: t }) => { const s = t.querySelector(":scope>.ink"), w = t.offsetWidth, h = t.offsetHeight; if (!w) return; s.setAttribute("viewBox", `0 0 ${w} ${h}`); s.innerHTML = `<path d="${frameSVG(w, h, { seed: w | 0, w: t.matches(".paper") ? 2.8 : 2.3 })}"/>`; }));
+const frames = () => $$("[data-ink]").forEach(t => { if (t.querySelector(":scope>.ink")) return; const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("class", "ink"); s.setAttribute("aria-hidden", "true"); t.append(s); ro.observe(t); });
+const pegs = () => $$(".hung").forEach(h => ["l", "r"].forEach(k => h.insertAdjacentHTML("afterbegin", `<svg class="peg ${k}" viewBox="0 0 11 33" aria-hidden="true"><path d="M1.500 3Q5.500-1 9.500 3L8.700 31Q5.500 34 2.300 31Z" fill="#caa36b" stroke="#2b2623" stroke-width="1.800"/><path d="M5.500 15V31M1.800 13H9.200M1.900 16H9" stroke="#2b2623" stroke-width="1.300" fill="none"/></svg>`)));
+// gallery prints
+const items = [["Small Bird", num(facts.birdParams) + " parameters, " + facts.birdKB + " KB", 0, "Runs on this page", 1], ["Tin Whistle", "1.2 million parameters, 340 KB", 2, "Sample"], ["Salt Marsh", "15 million parameters, 4.4 MB", 1, "Sample"], ["Night Bus", "6 million parameters, 1.7 MB", 3, "Sample"]];
+$("#prints").innerHTML = items.map(([n, d, k, l, real], i) => `<div class="hung" data-print="${i}"><${real ? "button" : "div"} class="print paper${real ? " real" : ""}" data-ink><canvas width="380" height="410" aria-hidden="true"></canvas><h3>${n}</h3>${d}<br><em${real ? ' class="real"' : ""}>${l}</em></${real ? "button" : "div"}></div>`).join("");
+frames(); pegs();
+// layout and scroll
+let pan, W, H, scene, starts = [], model, tries = 0; const hold = [.5, 1.25, 1.2, 1.3, .5, .55, .5, .45, .12], travel = .95;
+let cur = { u: 0, p: new Array(N).fill(0) };
+function layout() {
+  W = innerWidth; H = innerHeight; const was = pan; pan = !still && W >= 1000 && H >= 660; root.classList.toggle("pan", pan); root.classList.toggle("flow", !pan); if (was !== pan) H = innerHeight; if (!pan) { W = root.clientWidth; }
+  let a = 0; starts = hold.map(h => { const s = a; a += (h + travel) * H; return s; }); $("#spacer").style.height = pan ? a - travel * H + H + "px" : 0;
+  PAL.forEach((q, i) => secs[i].style.setProperty("--bg", mixHex(q.skyB, q.skyT, .35))); if (scene) { scene.layout(W, H, pan); hang(); if (!pan) $$(".hung").forEach(h => h.style.cssText = ""); } read();
+}
+const mixHex = (a, b, t) => "#" + rgb(a).map((v, i) => Math.round(mix(v, rgb(b)[i], t) * 255).toString(16).padStart(2, "0")).join("");
+function read() {
+  const s = scrollY; if (pan) { let i = 0; while (i < N - 1 && s >= starts[i + 1]) i++; const r = (s - starts[i]) / H, h = hold[i]; let u = i; const dr = .012; if (r < h) u += (i ? mix(-dr, dr, r / h) : dr * r / h) * (i < N - 1 ? 1 : 0); else { const t = clamp((r - h) / travel); u += mix(dr, i < N - 2 ? 1 - dr : 1, t * t * (3 - 2 * t)); } cur.u = Math.min(N - 1, u); cur.p = hold.map((h, k) => clamp(((s - starts[k]) / H + .38) / (h + .38))); }
+  else { const v = innerHeight, mid = secs.map(e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2 - v / 2; }); cur.p = secs.map(e => { const r = e.getBoundingClientRect(); return clamp((v * .75 - r.top) / (r.height * .8)); }); let i = 0; while (i < N - 1 && secs[i + 1].getBoundingClientRect().top < v * .72) i++; let f = 0; if (i < N - 1) { const t = secs[i + 1].getBoundingClientRect().top; f = smooth(1.12, .72, t / v); } if (still) f = f > .5 ? 1 : 0; cur.u = i + f; }
+}
+const goTo = i => { scrollTo({ top: pan ? starts[i] + hold[i] * H * .3 * (i ? 1 : 0) : i ? secs[i].offsetTop : 0, behavior: still ? "auto" : "smooth" }); };
+$$("nav a").forEach(a => a.onclick = e => { e.preventDefault(); goTo(+(a.dataset.go || 0)); });
+addEventListener("focusin", e => { if (!pan || !e.target.matches(":focus-visible")) return; const i = secs.findIndex(s => s.contains(e.target)); if (i >= 0 && Math.abs(cur.u - i) > .3) scrollTo({ top: starts[i] + hold[i] * H * .3, behavior: "auto" }); });
+addEventListener("scroll", read, { passive: true }); let rt; addEventListener("resize", () => { if (!pan && innerWidth === W && Math.abs(innerHeight - H) < 130) return; clearTimeout(rt); rt = setTimeout(layout, 160); });
+// sheets that hang from the lowest wire
+let hung = [];
+function hang() {
+  if (!pan) { hung = []; scene.hang = []; return; } const set = (el, s, f, x, w) => { const q = scene.sp(s, f, 2), S = scene.spans[q], X = v => (s * W + v - S.x1) / (S.x2 - S.x1); el.style.left = x + "px"; el.style.width = w + "px"; return { el, sp: q, t: [X(x + 29), X(x + w - 29)], w: 5200, x, wd: w, s }; };
+  const x0 = W * .664 + scene.pole.arm + 14, w0 = Math.min(W * .972 - scene.pole.arm - 14 - x0, 460); hung = [set($("#sheet"), 0, .664, x0, w0), set($("#tag"), 1, .5, W * .742 - 140, 280), set($("#bill"), 5, .5, W * .742 - 180, 360)];
+  const a = W * .272 + scene.pole.arm + 22, b = W * .972 - scene.pole.arm - 22, g = 26, w = Math.min(230, (b - a - g * 3) / 4), sp = (b - a - w * 4) / 3; $$("[data-print]").forEach((el, i) => hung.push(set(el, 6, .272, a + i * (w + sp), w))); scene.hang = hung; for (let i = 0; i < 200; i++) scene.wires(1 / 120, true);
+}
+function portraits() { const P = [["#7c5f43", "#f3e8cc", "#f1b434", "#98775a", "#8c6a49"], ["#7a5348", "#f1e2cf", "#d9776a", "#8d6a5a", "#9b5a4c"], ["#5d7280", "#f6eeca", "#f3cf5b", "#6f8ea3", "#3f6d92"], ["#6e5a48", "#ebe0c9", "#c9b48e", "#8d7357", "#5f4a3a"]], bg = ["#cfdcd6", "#e9d9a5", "#e8c8ae", "#b9bccb"]; $$("[data-print] canvas").forEach((cv, i) => { const c = cv.getContext("2d"), k = P[items[i][2]], ws = scene.ws, r = rng(i + 3), hd = [0, -.3, .12, -.08][i]; c.fillStyle = bg[i]; c.fillRect(0, 0, 380, 410); c.fillStyle = "#2b2623"; for (let y = 8; y < 410; y += 7) for (let x = 0; x < 380; x += 19) { const w = Math.abs(ws[(y * 31 + x + i * 977) % ws.length]) * 11; c.globalAlpha = .5; c.fillRect(x, y + Math.sin(x * .02 + y) * 1.2, 19.5, Math.min(3.2, .35 + w * (y / 410))); } c.globalAlpha = 1; c.fillStyle = k[4]; c.beginPath(); c.moveTo(0, 352); c.bezierCurveTo(120, 336, 250, 362, 380, 344); c.lineTo(380, 360); c.bezierCurveTo(250, 378, 120, 352, 0, 368); c.fill(); c.lineWidth = 4; c.strokeStyle = "#2b2623"; c.stroke(); drawBird(c, 206, 350, { s: 270, face: i % 2 ? -1 : 1, hface: i === 2 ? -1 : 1, head: hd, crest: i === 0 || i === 3, m: mark(ws, 3 + i * 41), open: i === 1 ? .9 : 0 }, { ink: "#2b2623", back: k[0], belly: k[1], breast: k[2], wing: k[3], cap: k[4], leg: "#54402f", beak: "#463b33", eye: "#fffaf0" }); }); }
+$("[data-print='0'] .print").onclick = () => { goTo(0); tell($("#prompt").value); };
+// the story: words leave the beak and settle on the sheet
+let ctl, queue = [], writing = 0, gap = 0; const story = $("#story");
+async function tell(prompt, seed) {
+  ctl?.abort(); const my = ctl = new AbortController(); queue = []; story.textContent = ""; story.scrollTop = 0; scene && (scene.words = scene.words.filter(w => w.drift)); if (!model) return; prompt = prompt.trim() || "Once there was a small bird who"; const i = document.createElement("i"); i.textContent = prompt; story.append(i); writing = 1; $("#write").textContent = "Start again"; let buf = "";
+  try { for await (const t of model.generate(prompt, { max: 230, temp: seed ? .5 : .55, seed: seed || Date.now(), signal: my.signal })) { if (my.signal.aborted) return; for (const ch of t) { if (/\s/.test(ch) && buf.trim()) { queue.push(buf); buf = ""; } buf += ch; } while (queue.length > 40 && !my.signal.aborted) await new Promise(r => setTimeout(r, 120)); } } catch (e) { console.error(e); } if (!my.signal.aborted) { queue.push(buf, null); }
+}
+const font = () => { const s = getComputedStyle(story); return `${s.fontWeight} ${s.fontSize} Cabin`; };
+function emit(s) {
+  const e = document.createElement("span"); e.textContent = s; story.append(e); const fly = pan && !still && cur.u < .5; story.scrollTop = story.scrollHeight; if (!fly || !s.trim()) return; e.className = "w"; const r = e.getClientRects(), q = r[r.length - 1]; if (!q) { e.className = ""; return; }
+  const [x0, y0] = scene.beak(scene.singer); scene.singer.open = 1; const w = s.trimStart(), lead = q.width * (s.length - w.length) / s.length * .62, where = () => { const b = e.getClientRects(); return b[b.length - 1] || q; };
+  scene.words.push({ s: w, x0, y0, x1: () => where().left + lead, y1: () => where().bottom - 6, t: 0, d: .85, arc: 34, rot: -.5 + Math.random() * .3, font: font(), col: "#2b2623", end: () => { e.className = "w in"; } });
+}
+$("#go").onsubmit = e => { e.preventDefault(); tell($("#prompt").value); };
+// estimate
+const est = $("#est"), estT = $("#estT"), showB = $("#show"); let job = null;
+const say = (h, err) => { est.classList.toggle("err", !!err); estT.innerHTML = h; };
+const esc = s => s.replace(/[<>&"]/g, c => `&#${c.charCodeAt(0)};`);
+const BPP = facts.birdBytes / facts.birdParams;
+function quote(name, params, from) { if (params > 30e6) { say(`${esc(name)} has ${num(params / 1e6)} million parameters. The limit is 30 million.`, 1); return; } if (params < 1) { say("We can't find any weights in that file.", 1); return; } const b = params * BPP, p = price(b); job = { name, p, b }; run(p.pieces, `<b>${esc(name.length > 26 ? name.slice(0, 24) + "…" : name)}</b> would cost about <b>${usd(p.usd)}</b>. Estimate for ${kb(b)} after shrinking, in ${p.pieces} ${p.pieces === 1 ? "piece" : "pieces"}.`, from); }
+async function readFile(f, from) { const n = f.name.toLowerCase(); if (!/\.(safetensors|bin)$/.test(n)) return say("We can only read .safetensors and llama2.c .bin files.", 1);
+  if (n.endsWith(".bin")) { const h = new Int32Array(await f.slice(0, 28).arrayBuffer()); const ok = h.length === 7 && h[0] > 0 && h[0] < 8192 && h[2] > 0 && h[2] < 200; return quote(f.name, ok || f.size < 130e6 ? Math.max(1, (f.size - 28) / 4) : f.size / 4, from); }
+  try { const l = Number(new DataView(await f.slice(0, 8).arrayBuffer()).getBigUint64(0, true)); if (l > 5e7 || l < 2) throw 0; const j = JSON.parse(await f.slice(8, 8 + l).text()); let c = 0; for (const k in j) if (k !== "__metadata__") c += j[k].shape.reduce((a, b) => a * b, 1); quote(f.name, c, from); } catch { say("That file doesn't open as safetensors. Try another copy.", 1); } }
+let base = ""; function run(n, msg, from) { base = msg; say(msg); showB.hidden = true; if (!scene) return; if (pan && cur.u > .4) goTo(0); if (!scene.start(n, from)) { showB.hidden = false; } }
+showB.onclick = () => { if (job && !showB.dataset.bird) { run(job.p.pieces, base); return; } run(24, ""); };
+const drop = $("#drop"), file = $("#file"); $("#pick").onclick = () => file.click(); file.onchange = () => { if (file.files[0]) { const r = drop.getBoundingClientRect(); readFile(file.files[0], [r.right - 60, r.top]); file.value = ""; } }; $("#again").onclick = () => { goTo(0); file.click(); };
+let dz = 0; addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); clearTimeout(dz); dz = setTimeout(() => drop.classList.remove("over"), 180); if (scene) { scene.ptr = [e.clientX, e.clientY]; if (pan) { scene.trees[0].kick = (e.clientX - scene.trees[0].x + scene.cam > 0 ? 1 : -1) * 2; } } }); addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) readFile(f, [e.clientX, e.clientY]); });
+$("#hf").onsubmit = async e => { e.preventDefault(); const m = $("#link").value.trim().match(/^(?:https?:\/\/)?(?:huggingface\.co\/|hf\.co\/)?([\w.-]+\/[\w.-]+)/); if (!m) return say("Paste a link like huggingface.co/name/model.", 1); say("Reading the size from Hugging Face."); try { const r = await fetch("https://huggingface.co/api/models/" + m[1]); if (!r.ok) throw 0; const j = await r.json(), c = j.safetensors?.total; if (!c) return say("That page doesn't list a safetensors size. Drop the file here instead.", 1); const b = drop.getBoundingClientRect(); quote(m[1].split("/")[1], c, [b.right - 60, b.top + 40]); } catch { say("We couldn't read that model. Check the link, or drop the file here.", 1); } };
+// price sheet
+const size = $("#size"); const bill = () => { const b = 75000 * Math.pow(8.7e6 / 75000, size.value / 100), p = price(b); $("#sizeT").textContent = kb(b); $("#bP").textContent = p.pieces; $("#bM").textContent = usd(p.minerUsd); $("#bS").textContent = usd(p.serviceUsd); $("#bT").textContent = usd(p.usd); if (scene) { const h = hung.find(z => z.el.id === "bill"); if (h) h.w = 3800 + size.value * 150; } }; size.oninput = bill; bill();
+$("#fix").onclick = () => { $("#fix").hidden = true; scene.checkFix(); };
+function wireScene() {
+  const C = { ok: i => `Piece ${i} matches.`, bad: i => `Piece ${i} doesn't match its mark, so the model won't run.`, all: n => `All ${n} pieces match. The model runs.` }; scene.onCheck = (k, i) => { $("#ckT").textContent = C[k](i); $("#fix").hidden = k !== "bad"; if (k === "bad" && still) return; };
+  scene.onBox = n => $("#boxT").textContent = `Sample job: ${n} of 12 pieces are in blocks`;
+  scene.onShow = (i, n, ph) => { const bird = !base; if (ph === "done") { showB.hidden = false; showB.textContent = "Show me again"; if (bird) say("The real file is so small that it fits in one piece."); else say(base); return; } if (bird) say(ph === "etch" ? `Etching piece ${Math.min(n, i + 1)} of ${n}` : `The bird model, drawn as ${n} pieces so you can watch.`); };
+}
+// pointer
+let lp = 0; addEventListener("pointermove", e => { if (!scene || e.pointerType === "touch") return; const t = performance.now(), dt = Math.max(8, t - lp); lp = t; const s = scene, dx = e.clientX - s.ptr[0], dy = e.clientY - s.ptr[1], v = Math.hypot(dx, dy) / dt * 1000; s.pv = [clamp(dx / dt * 1000, -3000, 3000), dy]; s.ptr = [e.clientX, e.clientY]; if (!still) s.poke(e.clientX, e.clientY, v); const x = e.clientX + s.cam; let hot = null; if (cur.u > 1.5 && cur.u < 2.5) for (const b of s.boxes) if (Math.abs(b.pole.x - x) < 30 && e.clientY > b.y - 4 && e.clientY < b.y + 66) hot = b; if (hot !== s.hot) { s.hot = hot; const n = s.boxes.filter(b => b.bird).length; $("#boxT").textContent = hot ? (hot.bird ? `Sample piece ${hot.n + 1} is in block ${num(hot.pole.no)}` : `Sample piece ${hot.n + 1} is waiting for a miner`) : `Sample job: ${n} of 12 pieces are in blocks`; } }, { passive: true }); document.addEventListener("pointerleave", () => scene && (scene.ptr = [-999, -999]));
+addEventListener("pointerdown", e => { if (scene && e.pointerType === "touch" && !still) { scene.ptr = [e.clientX, e.clientY]; scene.poke(e.clientX, e.clientY, 900); } }, { passive: true });
+// the clock
+let last = 0, ms = 16, nf = 0, dirty = 1; const tag = $("#bytes"); let shown = 0, drift = 0;
+function frame(t) {
+  requestAnimationFrame(frame); if (!scene) return; const raw = t - last, dt = Math.min(.05, raw / 1000); last = t; if (document.hidden) return;
+  if (raw < 200) ms += (raw - ms) * .04; if (++nf === 150 && ms > 24 && scene.q > .5) { scene.q -= .25; scene.land.size(scene.W, scene.H, scene.dpr * scene.q); nf = 0; }
+  paint(dt);
+}
+function paint(dt) {
+  const u = cur.u, s = scene; if (still && !dirty && Math.abs(u - s.u) < 1e-4 && s.lastY === scrollY) return; dirty = Math.max(0, dirty - .02); s.lastY = scrollY; s.u = u; s.p = cur.p; s.cam = u * s.SW + s.off; s.step(still ? 0 : dt); s.draw();
+  root.style.setProperty("--fg", pan || u < .5 ? `rgb(${s.pal.text.map(v => Math.round(v * 255)).join()})` : "#2b2623"); root.classList.toggle("dark", u > 3.5 && u < 7.5);
+  if (pan) { secs.forEach((e, i) => { const x = (i - u) * W, off = Math.abs(i - u) > 1.08; e.style.transform = `translate3d(${x}px,0,0)`; e.style.opacity = off ? 0 : 1; }); for (const h of hung) { if (Math.abs(h.s - u) > 1.1) continue; const q = s.spans[h.sp], a = s.wy(q, h.t[0]), b = s.wy(q, h.t[1]), sw = Math.sin(s.T * .9 + h.x) * .0045 * s.gust; h.el.style.transform = `translate3d(0,${((a + b) / 2 + 9).toFixed(2)}px,0) rotate(${(Math.atan2(b - a, (h.t[1] - h.t[0]) * (q.x2 - q.x1)) + sw).toFixed(5)}rad)`; } }
+  else secs.forEach((e, i) => { const c = e.querySelector(".copy"); if (i) c.style.color = PAL[i].text; });
+  const by = Math.round(mix(1056540, facts.birdBytes, Math.pow(s.gone || 0, .9))); if (by !== shown) { shown = by; tag.textContent = num(by); }
+  const near = Math.round(u), m = near === 6 ? "6" : near === 7 ? "7" : "0"; $$("nav a[data-go]").forEach(a => a.dataset.go === m ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  gap -= dt; if (queue.length && gap <= 0 && (u < .6 || !pan || still)) { const w = queue.shift(); if (w === null) { writing = 0; $("#write").textContent = "Write the rest"; } else { emit(w); gap = still ? 0 : /[.!?,]["']?$/.test(w) ? .38 : .17; } }
+  if (Math.abs(u - 8) < .6 && !still) { drift -= dt; if (drift < 0) { drift = .55; const L = scene.lastWords ||= (story.textContent.match(/[\w']+[.,!?]?/g) || ["Once"]).slice(0, 60), w = L[(scene.lw = (scene.lw || 0) + 1) % L.length], [x, y] = s.beak(s.last); s.last.open = 1; s.words.push({ s: w, x0: x, y0: y, x1: x - W * (pan ? .34 : .55) + Math.random() * 120, y1: y - H * .16 - Math.random() * H * .16, t: 0, d: 4.6, arc: 16, rot: .3, drift: 1, font: `${pan ? 25 : 18}px Suez` }); } }
+}
+if (still) setInterval(() => { if (queue.length) { const w = queue.shift(); if (w === null) { writing = 0; $("#write").textContent = "Write the rest"; } else emit(w); } }, 30);
+async function boot() {
+  layout(); root.classList.add("ready"); await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+  model = await Model.decode(new Uint8Array(await (await fetch("../shared/bird.etch")).arrayBuffer())); await Promise.all([document.fonts.load("20px Suez"), document.fonts.load("17px Cabin")]);
+  try { scene = new Scene($("#land"), $("#over"), model.w["0.gate"], still); } catch (e) { console.warn("No WebGL2, the page runs without the drawing.", e.message); scene = null; }
+  if (scene) { wireScene(); layout(); portraits(); dirty = 1; paint(0); root.classList.add("on"); window.etch = { scene, cur, goTo, starts: () => starts, hold, ms: () => ms }; }
+  requestAnimationFrame(frame); setTimeout(() => tell($("#prompt").value, 15), still ? 0 : 700);
+}
+boot();
+</script></body></html>

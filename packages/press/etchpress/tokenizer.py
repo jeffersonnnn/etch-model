@@ -8,7 +8,7 @@ import json, struct
 import regex
 
 GPT2 = regex.compile(r"'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+")
-CHUNK = regex.compile(rb" ?[^ ]+| +")
+CHUNK = regex.compile(rb" *[^ ]+| +")
 
 
 class Tok:
@@ -18,11 +18,11 @@ class Tok:
         for i, t in enumerate(toks):
             # a letter can be in a Llama list twice, as a raw byte and as a character: the character wins
             if t is not None and (t not in self.rank or (mode == 0 and len(t) == 1)): self.rank[t] = i
-        self.cache = {}
+        self.cache = {}; self.prio = self.rank   # merge priority, the same as the order in a packed file
 
     def _merge(self, w):
         if w in self.cache: return self.cache[w]
-        R = self.rank
+        R = self.rank; M = self.prio
         parts = []
         if self.mode == 0:
             for ch in w.decode("utf8", "replace"):
@@ -32,7 +32,7 @@ class Tok:
         while len(parts) > 1:
             best, at = 1 << 30, -1
             for i in range(len(parts) - 1):
-                r = R.get(parts[i] + parts[i + 1])
+                r = M.get(parts[i] + parts[i + 1])
                 if r is not None and r < best: best, at = r, i
             if at < 0: break
             parts[at:at + 2] = [parts[at] + parts[at + 1]]
@@ -88,6 +88,15 @@ def from_hf(tokenizer_json, vocab, cfg):
     special = {a["id"] for a in t.get("added_tokens", [])}
     pre = json.dumps(t.get("pre_tokenizer")) + json.dumps(t.get("decoder"))
     bytelevel = "ByteLevel" in pre
+    norm = json.dumps(t.get("normalizer"))
+    if bytelevel:
+        pt = t.get("pre_tokenizer") or {}
+        if pt.get("type") != "ByteLevel" or pt.get("use_regex") is False or pt.get("add_prefix_space") or t.get("normalizer"):
+            raise ValueError("this tokenizer splits words in its own way, only the plain GPT-2 split is supported")
+    else:
+        inner = any("\u2581" in s.lstrip("\u2581") for s in m["vocab"])
+        front = '"Prepend"' in norm or "Metaspace" in pre
+        if inner or not front or not m.get("byte_fallback", True): raise ValueError("this tokenizer joins words in its own way, only the plain Llama type is supported")
     toks = [None] * vocab
     u2b = _bytes_to_unicode()
     for s, i in m["vocab"].items():
@@ -110,4 +119,5 @@ def from_hf(tokenizer_json, vocab, cfg):
     if any(a[1] > b[1] for a, b in zip(ids, ids[1:])): order = [i for _, i in ids]
     tk = Tok(toks, 1 if bytelevel else 0, -1 if bos is None else bos, -1 if eos is None else eos)
     tk.reorder = order
+    if order: tk.prio = {toks[i]: k for k, i in enumerate(order)}
     return tk

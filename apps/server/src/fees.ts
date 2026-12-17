@@ -1,0 +1,49 @@
+import { ESPLORA, fetchFees, type FeeRates } from "@etch/btc";
+import type { Config } from "./config";
+
+export type Fees = FeeRates & { rate: number; tier: string; raw: { mempool: unknown; blockstream: unknown }; btcUsd: number | null; at: number; stale: boolean };
+export class FeeService {
+  private last: Fees | null = null;
+  private tried = -Infinity;
+  private running: Promise<Fees | null> | null = null;
+  constructor(private cfg: Config, private f: typeof fetch, private now: () => number) {}
+
+  /** Cached for 30 s. When both sources are down, the last answer is good for 10 minutes. */
+  async get(): Promise<Fees | null> {
+    if (this.now() - this.tried >= 30_000) {
+      this.running ??= this.load().finally(() => (this.running = null));
+      await this.running;
+    }
+    if (!this.last || this.now() - this.last.at > 600_000) return null;
+    return { ...this.last, stale: this.now() - this.last.at > 60_000 };
+  }
+  private async load() {
+    const raw: Fees["raw"] = { mempool: null, blockstream: null };
+    // The package merges the two sources but does not return them, so we look at the answers as they pass.
+    const tap = (async (url: string, init?: RequestInit) => {
+      const r = await this.f(url, init);
+      if (r.ok) raw[String(url).endsWith("/fee-estimates") ? "blockstream" : "mempool"] = await r.clone().json().catch(() => null);
+      return r;
+    }) as typeof fetch;
+    const bases = this.cfg.network === "regtest" ? this.cfg.esplora : ESPLORA[this.cfg.network];
+    const [m, price] = await Promise.all([
+      fetchFees({ mempool: bases.filter((b) => !b.includes("blockstream")), blockstream: bases.filter((b) => b.includes("blockstream")) }, { fetch: tap }).catch(() => null),
+      this.price(),
+    ]);
+    this.tried = this.now();
+    if (m) this.last = { ...m, rate: Math.max(this.cfg.minFeeRate, m[this.cfg.feeTier]), tier: this.cfg.feeTier, raw, btcUsd: price ?? this.last?.btcUsd ?? null, at: this.tried, stale: false };
+    return this.last;
+  }
+  private async price(): Promise<number | null> {
+    const ask = async (url: string, pick: (j: any) => unknown) => {
+      try {
+        const r = await this.f(url, { signal: AbortSignal.timeout(6000) });
+        const n = r.ok ? Number(pick(await r.json())) : NaN;
+        return n > 0 && Number.isFinite(n) ? n : null;
+      } catch {
+        return null;
+      }
+    };
+    return (await ask("https://mempool.space/api/v1/prices", (j) => j?.USD)) ?? (await ask("https://api.coinbase.com/v2/prices/BTC-USD/spot", (j) => j?.data?.amount));
+  }
+}

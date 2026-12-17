@@ -40,7 +40,7 @@ def pack(c, tok, ints, exps):
     return h + e.finish(), sizes
 
 
-def unpack(raw):
+def unpack(raw, ints=False):
     if raw[:5] != MAGIC: raise ValueError("not an .etch file")
     arch, fl = raw[5], raw[6]; p = 7; v = []
     for _ in range(10):
@@ -55,12 +55,12 @@ def unpack(raw):
     lens = d.bytes(c.vocab); text = d.bytes(v[9]); toks = []; o = 0
     for n in lens: toks.append(text[o:o + n] if n else None); o += n
     tok = Tok(toks, fl >> 2 & 1, v[7] - 1, v[8] - 1)
-    w = {}
+    w = {}; I = {}
     for n, s, kind in names(c):
         b = int(d.tensor(1, 1, 0)[0, 0])
         if len(s) == 1:
-            m = int(d.tensor(1, 1, 0)[0, 0]); w[n] = ((d.tensor(1, s[0], kind)[0] + m) * 2.0 ** (b / Q)).astype(np.float32)
+            m = int(d.tensor(1, 1, 0)[0, 0]); I[n] = d.tensor(1, s[0], kind)[0] + m; w[n] = (I[n] * 2.0 ** (b / Q)).astype(np.float32)
         else:
             r = np.cumsum(d.tensor(s[0], 1, 0)[:, 0]); k = np.cumsum(d.tensor(s[1], 1, 0)[:, 0])
-            w[n] = (d.tensor(s[0], s[1], kind) * 2.0 ** ((b + r[:, None] + k[None, :]) / Q)).astype(np.float32)
-    return c, tok, w
+            I[n] = d.tensor(s[0], s[1], kind); w[n] = (I[n] * 2.0 ** ((b + r[:, None] + k[None, :]) / Q)).astype(np.float32)
+    return (c, tok, w, I) if ints else (c, tok, w)
