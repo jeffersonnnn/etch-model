@@ -14,9 +14,9 @@ Voice: `launch/STYLE-X.md` (a default until the owner names a reference X accoun
 
 | Placeholder | What goes there | Source |
 |---|---|---|
-| `[SITE]` | The site address with `https://`, without a slash at the end | Owner buys the domain |
-| `[BIRD_BYTES]` | Size of the final bird file in bytes | The final `.etch` file |
-| `[BIRD_BPP]` | `BIRD_BYTES` x 8 / 260,032, two decimals | Calculated |
+| `etchamodel.xyz` | The site address with `https://`, without a slash at the end | Owner buys the domain |
+| `94,915` | Size of the final bird file in bytes | The final `.etch` file |
+| `2.92` | `BIRD_BYTES` x 8 / 260,032, two decimals | Calculated |
 | `[BIRD_COST]` | What the mainnet etch of the bird cost, in sats | The mainnet transactions |
 | `[MAINNET_BLOCK]` | Block height of the bird on mainnet | The bird's model page |
 | `[MAINNET_PAGE_LINK]` | Link to the bird's on-chain page on an ordinals explorer | The bird's model page |
@@ -42,7 +42,7 @@ Post the launch post first and pin the pinned post. Then post 01 to 20 in order,
 ## Bio
 
 ```text
-Put a small AI model on Bitcoin. We shrink it, write it in pieces, and a page reads it back from the chain and runs it in your browser. [SITE]
+Put a small AI model on Bitcoin. We shrink it, write it in pieces, and a page reads it back from the chain and runs it in your browser. etchamodel.xyz
 ```
 
 ## Pinned post
@@ -63,7 +63,7 @@ Etch a Model takes a model file, makes it much smaller, cuts it into pieces and 
 
 **Etching a model**
 
-1. Open [SITE]/etch and drop in a .safetensors or llama2.c .bin file, or paste a Hugging Face link.
+1. Open etchamodel.xyz/etch and drop in a .safetensors or llama2.c .bin file, or paste a Hugging Face link.
 2. Read the two samples. One comes from your original and one from the small version.
 3. Give it a name, and tell us where the inscriptions and any leftover sats should go.
 4. Save the recovery file your browser makes, then pay once in bitcoin.
@@ -80,7 +80,7 @@ The bird on our first page lives on the chain too. This is its own page: [MAINNE
 
 *Everything you write this way is public and permanent, so etch a model you'd be happy for strangers to run.*
 
-[SITE]
+etchamodel.xyz
 ```
 
 ### Unicode copy-ready
@@ -92,7 +92,7 @@ Etch a Model takes a model file, makes it much smaller, cuts it into pieces and 
 
 𝗘𝘁𝗰𝗵𝗶𝗻𝗴 𝗮 𝗺𝗼𝗱𝗲𝗹
 
-1. Open [SITE]/etch and drop in a .safetensors or llama2.c .bin file, or paste a Hugging Face link.
+1. Open etchamodel.xyz/etch and drop in a .safetensors or llama2.c .bin file, or paste a Hugging Face link.
 2. Read the two samples. One comes from your original and one from the small version.
 3. Give it a name, and tell us where the inscriptions and any leftover sats should go.
 4. Save the recovery file your browser makes, then pay once in bitcoin.
@@ -109,7 +109,7 @@ The bird on our first page lives on the chain too. This is its own page: [MAINNE
 
 𝘌𝘷𝘦𝘳𝘺𝘵𝘩𝘪𝘯𝘨 𝘺𝘰𝘶 𝘸𝘳𝘪𝘵𝘦 𝘵𝘩𝘪𝘴 𝘸𝘢𝘺 𝘪𝘴 𝘱𝘶𝘣𝘭𝘪𝘤 𝘢𝘯𝘥 𝘱𝘦𝘳𝘮𝘢𝘯𝘦𝘯𝘵, 𝘴𝘰 𝘦𝘵𝘤𝘩 𝘢 𝘮𝘰𝘥𝘦𝘭 𝘺𝘰𝘶'𝘥 𝘣𝘦 𝘩𝘢𝘱𝘱𝘺 𝘧𝘰𝘳 𝘴𝘵𝘳𝘢𝘯𝘨𝘦𝘳𝘴 𝘵𝘰 𝘳𝘶𝘯.
 
-[SITE]
+etchamodel.xyz
 ```
 
 ## Launch post
@@ -126,7 +126,7 @@ The bird on our first page lives on the chain too. This is its own page: [MAINNE
 ```text
 There's a storytelling AI in Bitcoin block [MAINNET_BLOCK], and your browser can run it.
 
-It's a very small one. It started as a 260,032-parameter model that writes children's stories, we trained it further on stories about birds, and the finished file is [BIRD_BYTES] bytes. Today we're opening the tool that put it there.
+It's a very small one. It started as a 260,032-parameter model that writes children's stories, we trained it further on stories about birds, and the finished file is 94,915 bytes. Today we're opening the tool that put it there.
 
 **What Etch a Model does**
 
@@ -138,8 +138,8 @@ It's a very small one. It started as a 260,032-parameter model that writes child
 
 **The bird in numbers**
 
-File: [BIRD_BYTES] bytes, down from 1,056,540
-Bits for each weight: [BIRD_BPP]
+File: 94,915 bytes, down from 1,056,540
+Bits for each weight: 2.92
 Cost to write: [BIRD_COST]
 Block: [MAINNET_BLOCK]
 Page on the chain: [MAINNET_PAGE_LINK]
@@ -148,7 +148,7 @@ The engine that unpacks and runs it is 12,053 bytes of plain JavaScript, also st
 
 *You give it the first few words and it makes up the rest, often with a bird in it.*
 
-Try the bird, then bring your own model: [SITE]
+Try the bird, then bring your own model: etchamodel.xyz
 ```
 
 ### Unicode copy-ready
@@ -156,7 +156,7 @@ Try the bird, then bring your own model: [SITE]
 ```text
 There's a storytelling AI in Bitcoin block [MAINNET_BLOCK], and your browser can run it.
 
-It's a very small one. It started as a 260,032-parameter model that writes children's stories, we trained it further on stories about birds, and the finished file is [BIRD_BYTES] bytes. Today we're opening the tool that put it there.
+It's a very small one. It started as a 260,032-parameter model that writes children's stories, we trained it further on stories about birds, and the finished file is 94,915 bytes. Today we're opening the tool that put it there.
 
 𝗪𝗵𝗮𝘁 𝗘𝘁𝗰𝗵 𝗮 𝗠𝗼𝗱𝗲𝗹 𝗱𝗼𝗲𝘀
 
@@ -168,8 +168,8 @@ It's a very small one. It started as a 260,032-parameter model that writes child
 
 𝗧𝗵𝗲 𝗯𝗶𝗿𝗱 𝗶𝗻 𝗻𝘂𝗺𝗯𝗲𝗿𝘀
 
-File: [BIRD_BYTES] bytes, down from 1,056,540
-Bits for each weight: [BIRD_BPP]
+File: 94,915 bytes, down from 1,056,540
+Bits for each weight: 2.92
 Cost to write: [BIRD_COST]
 Block: [MAINNET_BLOCK]
 Page on the chain: [MAINNET_PAGE_LINK]
@@ -178,7 +178,7 @@ The engine that unpacks and runs it is 12,053 bytes of plain JavaScript, also st
 
 𝘠𝘰𝘶 𝘨𝘪𝘷𝘦 𝘪𝘵 𝘵𝘩𝘦 𝘧𝘪𝘳𝘴𝘵 𝘧𝘦𝘸 𝘸𝘰𝘳𝘥𝘴 𝘢𝘯𝘥 𝘪𝘵 𝘮𝘢𝘬𝘦𝘴 𝘶𝘱 𝘵𝘩𝘦 𝘳𝘦𝘴𝘵, 𝘰𝘧𝘵𝘦𝘯 𝘸𝘪𝘵𝘩 𝘢 𝘣𝘪𝘳𝘥 𝘪𝘯 𝘪𝘵.
 
-Try the bird, then bring your own model: [SITE]
+Try the bird, then bring your own model: etchamodel.xyz
 ```
 
 ## Post 01
@@ -201,18 +201,18 @@ The first page of our site has a language model running in it. Press the button 
 
 1. We started with stories260K, a tiny Llama model by Andrej Karpathy, shared under the MIT licence.
 2. We trained it further on stories from the TinyStories dataset that mention birds, nests and feathers again and again.
-3. We rounded and packed the weights, which brought the file down to [BIRD_BYTES] bytes.
+3. We rounded and packed the weights, which brought the file down to 94,915 bytes.
 4. We wrote the file to Bitcoin. It's in block [MAINNET_BLOCK].
 
 **What's inside the file**
 
-It's a real transformer, with 5 layers and 8 attention heads. The original holds 260,032 weights in 1,056,540 bytes. The bird works out at [BIRD_BPP] bits for each of them.
+It's a real transformer, with 5 layers and 8 attention heads. The original holds 260,032 weights in 1,056,540 bytes. The bird works out at 2.92 bits for each of them.
 
 Be fair to it, though. A model this size knows short words, simple feelings and how a bedtime story goes. Ask it about tax law and you'll get a story about a bird.
 
-*A whole language model fits in [BIRD_BYTES] bytes, vocabulary included.*
+*A whole language model fits in 94,915 bytes, vocabulary included.*
 
-Give it a first line and post what it wrote: [SITE]
+Give it a first line and post what it wrote: etchamodel.xyz
 ```
 
 ### Unicode copy-ready
@@ -226,18 +226,18 @@ The first page of our site has a language model running in it. Press the button 
 
 1. We started with stories260K, a tiny Llama model by Andrej Karpathy, shared under the MIT licence.
 2. We trained it further on stories from the TinyStories dataset that mention birds, nests and feathers again and again.
-3. We rounded and packed the weights, which brought the file down to [BIRD_BYTES] bytes.
+3. We rounded and packed the weights, which brought the file down to 94,915 bytes.
 4. We wrote the file to Bitcoin. It's in block [MAINNET_BLOCK].
 
 𝗪𝗵𝗮𝘁'𝘀 𝗶𝗻𝘀𝗶𝗱𝗲 𝘁𝗵𝗲 𝗳𝗶𝗹𝗲
 
-It's a real transformer, with 5 layers and 8 attention heads. The original holds 260,032 weights in 1,056,540 bytes. The bird works out at [BIRD_BPP] bits for each of them.
+It's a real transformer, with 5 layers and 8 attention heads. The original holds 260,032 weights in 1,056,540 bytes. The bird works out at 2.92 bits for each of them.
 
 Be fair to it, though. A model this size knows short words, simple feelings and how a bedtime story goes. Ask it about tax law and you'll get a story about a bird.
 
-𝘈 𝘸𝘩𝘰𝘭𝘦 𝘭𝘢𝘯𝘨𝘶𝘢𝘨𝘦 𝘮𝘰𝘥𝘦𝘭 𝘧𝘪𝘵𝘴 𝘪𝘯 [BIRD_BYTES] 𝘣𝘺𝘵𝘦𝘴, 𝘷𝘰𝘤𝘢𝘣𝘶𝘭𝘢𝘳𝘺 𝘪𝘯𝘤𝘭𝘶𝘥𝘦𝘥.
+𝘈 𝘸𝘩𝘰𝘭𝘦 𝘭𝘢𝘯𝘨𝘶𝘢𝘨𝘦 𝘮𝘰𝘥𝘦𝘭 𝘧𝘪𝘵𝘴 𝘪𝘯 94,915 𝘣𝘺𝘵𝘦𝘴, 𝘷𝘰𝘤𝘢𝘣𝘶𝘭𝘢𝘳𝘺 𝘪𝘯𝘤𝘭𝘶𝘥𝘦𝘥.
 
-Give it a first line and post what it wrote: [SITE]
+Give it a first line and post what it wrote: etchamodel.xyz
 ```
 
 ## Post 02
@@ -275,7 +275,7 @@ Think of posting a parcel. You'd take the shoes out of the box and stuff the soc
 
 *The small file averages 3.93 bits for each weight of the original, and that count includes the vocabulary.*
 
-See what your model shrinks to before you pay anything: [SITE]/etch
+See what your model shrinks to before you pay anything: etchamodel.xyz/etch
 ```
 
 ### Unicode copy-ready
@@ -304,7 +304,7 @@ Think of posting a parcel. You'd take the shoes out of the box and stuff the soc
 
 𝘛𝘩𝘦 𝘴𝘮𝘢𝘭𝘭 𝘧𝘪𝘭𝘦 𝘢𝘷𝘦𝘳𝘢𝘨𝘦𝘴 3.93 𝘣𝘪𝘵𝘴 𝘧𝘰𝘳 𝘦𝘢𝘤𝘩 𝘸𝘦𝘪𝘨𝘩𝘵 𝘰𝘧 𝘵𝘩𝘦 𝘰𝘳𝘪𝘨𝘪𝘯𝘢𝘭, 𝘢𝘯𝘥 𝘵𝘩𝘢𝘵 𝘤𝘰𝘶𝘯𝘵 𝘪𝘯𝘤𝘭𝘶𝘥𝘦𝘴 𝘵𝘩𝘦 𝘷𝘰𝘤𝘢𝘣𝘶𝘭𝘢𝘳𝘺.
 
-See what your model shrinks to before you pay anything: [SITE]/etch
+See what your model shrinks to before you pay anything: etchamodel.xyz/etch
 ```
 
 ## Post 03
@@ -329,7 +329,7 @@ For a .safetensors model, put the weights, config.json and tokenizer.json togeth
 
 **On the page**
 
-1. Open [SITE]/etch and drop the files on the box.
+1. Open etchamodel.xyz/etch and drop the files on the box.
 2. Read the first line. It tells you how many parameters and layers we found, so you can catch a wrong file early.
 3. Watch the press work. It lists the word pieces it kept, measures which weights matter, and then tries several ways to pack them.
 4. Compare the sizes and the two samples when they appear.
@@ -341,7 +341,7 @@ Files ending in .pt, .pth, .pkl or .ckpt can hold code that runs when somebody o
 
 *You can close the tab while it works and come back by the same link, and a model you don't pay for is deleted after 48 hours.*
 
-[SITE]/etch
+etchamodel.xyz/etch
 ```
 
 ### Unicode copy-ready
@@ -357,7 +357,7 @@ For a .safetensors model, put the weights, config.json and tokenizer.json togeth
 
 𝗢𝗻 𝘁𝗵𝗲 𝗽𝗮𝗴𝗲
 
-1. Open [SITE]/etch and drop the files on the box.
+1. Open etchamodel.xyz/etch and drop the files on the box.
 2. Read the first line. It tells you how many parameters and layers we found, so you can catch a wrong file early.
 3. Watch the press work. It lists the word pieces it kept, measures which weights matter, and then tries several ways to pack them.
 4. Compare the sizes and the two samples when they appear.
@@ -369,7 +369,7 @@ Files ending in .pt, .pth, .pkl or .ckpt can hold code that runs when somebody o
 
 𝘠𝘰𝘶 𝘤𝘢𝘯 𝘤𝘭𝘰𝘴𝘦 𝘵𝘩𝘦 𝘵𝘢𝘣 𝘸𝘩𝘪𝘭𝘦 𝘪𝘵 𝘸𝘰𝘳𝘬𝘴 𝘢𝘯𝘥 𝘤𝘰𝘮𝘦 𝘣𝘢𝘤𝘬 𝘣𝘺 𝘵𝘩𝘦 𝘴𝘢𝘮𝘦 𝘭𝘪𝘯𝘬, 𝘢𝘯𝘥 𝘢 𝘮𝘰𝘥𝘦𝘭 𝘺𝘰𝘶 𝘥𝘰𝘯'𝘵 𝘱𝘢𝘺 𝘧𝘰𝘳 𝘪𝘴 𝘥𝘦𝘭𝘦𝘵𝘦𝘥 𝘢𝘧𝘵𝘦𝘳 48 𝘩𝘰𝘶𝘳𝘴.
 
-[SITE]/etch
+etchamodel.xyz/etch
 ```
 
 ## Post 04
@@ -406,7 +406,7 @@ It's a poor fit if you need to update the model every week, or if the weights ar
 
 *We think a model you can keep should be one file, one price and one page that runs it.*
 
-In the video we explain this out loud. Then go and poke at the bird: [SITE]
+In the video we explain this out loud. Then go and poke at the bird: etchamodel.xyz
 ```
 
 ### Unicode copy-ready
@@ -434,7 +434,7 @@ It's a poor fit if you need to update the model every week, or if the weights ar
 
 𝘞𝘦 𝘵𝘩𝘪𝘯𝘬 𝘢 𝘮𝘰𝘥𝘦𝘭 𝘺𝘰𝘶 𝘤𝘢𝘯 𝘬𝘦𝘦𝘱 𝘴𝘩𝘰𝘶𝘭𝘥 𝘣𝘦 𝘰𝘯𝘦 𝘧𝘪𝘭𝘦, 𝘰𝘯𝘦 𝘱𝘳𝘪𝘤𝘦 𝘢𝘯𝘥 𝘰𝘯𝘦 𝘱𝘢𝘨𝘦 𝘵𝘩𝘢𝘵 𝘳𝘶𝘯𝘴 𝘪𝘵.
 
-In the video we explain this out loud. Then go and poke at the bird: [SITE]
+In the video we explain this out loud. Then go and poke at the bird: etchamodel.xyz
 ```
 
 ## Post 05
@@ -473,7 +473,7 @@ Witness bytes count a quarter of what other bytes do, so 4 bytes of model cost a
 
 *One million bytes makes 5 boxes, and the 127,709-byte story model we tested makes 3.*
 
-Boxes from finished jobs are in the gallery: [SITE]/gallery
+Boxes from finished jobs are in the gallery: etchamodel.xyz/gallery
 ```
 
 ### Unicode copy-ready
@@ -503,7 +503,7 @@ Witness bytes count a quarter of what other bytes do, so 4 bytes of model cost a
 
 𝘖𝘯𝘦 𝘮𝘪𝘭𝘭𝘪𝘰𝘯 𝘣𝘺𝘵𝘦𝘴 𝘮𝘢𝘬𝘦𝘴 5 𝘣𝘰𝘹𝘦𝘴, 𝘢𝘯𝘥 𝘵𝘩𝘦 127,709-byte 𝘴𝘵𝘰𝘳𝘺 𝘮𝘰𝘥𝘦𝘭 𝘸𝘦 𝘵𝘦𝘴𝘵𝘦𝘥 𝘮𝘢𝘬𝘦𝘴 3.
 
-Boxes from finished jobs are in the gallery: [SITE]/gallery
+Boxes from finished jobs are in the gallery: etchamodel.xyz/gallery
 ```
 
 ## Post 06
@@ -546,7 +546,7 @@ That was a trial bird. The one on our first page is a newer file.
 
 *All 155,946 bytes came back exactly as we sent them.*
 
-[SITE]
+etchamodel.xyz
 ```
 
 ### Unicode copy-ready
@@ -580,7 +580,7 @@ That was a trial bird. The one on our first page is a newer file.
 
 𝘈𝘭𝘭 155,946 𝘣𝘺𝘵𝘦𝘴 𝘤𝘢𝘮𝘦 𝘣𝘢𝘤𝘬 𝘦𝘹𝘢𝘤𝘵𝘭𝘺 𝘢𝘴 𝘸𝘦 𝘴𝘦𝘯𝘵 𝘵𝘩𝘦𝘮.
 
-[SITE]
+etchamodel.xyz
 ```
 
 ## Post 07
@@ -615,7 +615,7 @@ stories260K came out at 127,709 bytes this way. That averages 3.93 bits for each
 
 *Precision goes to the weights that change the output, and many of the others become zero.*
 
-Watch it happen to your own file: [SITE]/etch
+Watch it happen to your own file: etchamodel.xyz/etch
 ```
 
 ### Unicode copy-ready
@@ -641,7 +641,7 @@ stories260K came out at 127,709 bytes this way. That averages 3.93 bits for each
 
 𝘗𝘳𝘦𝘤𝘪𝘴𝘪𝘰𝘯 𝘨𝘰𝘦𝘴 𝘵𝘰 𝘵𝘩𝘦 𝘸𝘦𝘪𝘨𝘩𝘵𝘴 𝘵𝘩𝘢𝘵 𝘤𝘩𝘢𝘯𝘨𝘦 𝘵𝘩𝘦 𝘰𝘶𝘵𝘱𝘶𝘵, 𝘢𝘯𝘥 𝘮𝘢𝘯𝘺 𝘰𝘧 𝘵𝘩𝘦 𝘰𝘵𝘩𝘦𝘳𝘴 𝘣𝘦𝘤𝘰𝘮𝘦 𝘻𝘦𝘳𝘰.
 
-Watch it happen to your own file: [SITE]/etch
+Watch it happen to your own file: etchamodel.xyz/etch
 ```
 
 ## Post 08
@@ -682,7 +682,7 @@ Fee rates move all day, so your total will differ from this one. The page shows 
 
 *You pay once, and there's no monthly bill for keeping a model on the chain.*
 
-Get a price for your file: [SITE]/etch
+Get a price for your file: etchamodel.xyz/etch
 ```
 
 ### Unicode copy-ready
@@ -714,7 +714,7 @@ Fee rates move all day, so your total will differ from this one. The page shows 
 
 𝘠𝘰𝘶 𝘱𝘢𝘺 𝘰𝘯𝘤𝘦, 𝘢𝘯𝘥 𝘵𝘩𝘦𝘳𝘦'𝘴 𝘯𝘰 𝘮𝘰𝘯𝘵𝘩𝘭𝘺 𝘣𝘪𝘭𝘭 𝘧𝘰𝘳 𝘬𝘦𝘦𝘱𝘪𝘯𝘨 𝘢 𝘮𝘰𝘥𝘦𝘭 𝘰𝘯 𝘵𝘩𝘦 𝘤𝘩𝘢𝘪𝘯.
 
-Get a price for your file: [SITE]/etch
+Get a price for your file: etchamodel.xyz/etch
 ```
 
 ## Post 09
@@ -753,7 +753,7 @@ It's like a sealed jar. The seal can't tell you if the jam is good, but you'll k
 
 *The check runs on your device, every time the page is opened.*
 
-Go and break the bird: [SITE]
+Go and break the bird: etchamodel.xyz
 ```
 
 ### Unicode copy-ready
@@ -783,7 +783,7 @@ It's like a sealed jar. The seal can't tell you if the jam is good, but you'll k
 
 𝘛𝘩𝘦 𝘤𝘩𝘦𝘤𝘬 𝘳𝘶𝘯𝘴 𝘰𝘯 𝘺𝘰𝘶𝘳 𝘥𝘦𝘷𝘪𝘤𝘦, 𝘦𝘷𝘦𝘳𝘺 𝘵𝘪𝘮𝘦 𝘵𝘩𝘦 𝘱𝘢𝘨𝘦 𝘪𝘴 𝘰𝘱𝘦𝘯𝘦𝘥.
 
-Go and break the bird: [SITE]
+Go and break the bird: etchamodel.xyz
 ```
 
 ## Post 10
@@ -816,11 +816,11 @@ It's a small JSON file. It holds the one-time key, your refund address, your ord
 
 Anyone who has the file can take coins that aren't spent yet. Treat it like cash until the job is done. Once every piece is in a block and the leftover is back with you, there's nothing in it worth stealing.
 
-Say your laptop dies halfway through a job. Open [SITE]/recover on another computer, choose the newest file, and carry on from there. That page talks to public Bitcoin APIs and never to our server.
+Say your laptop dies halfway through a job. Open etchamodel.xyz/recover on another computer, choose the newest file, and carry on from there. That page talks to public Bitcoin APIs and never to our server.
 
 *The first file can get your money back, and the newer one can also finish the job.*
 
-[SITE]/recover
+etchamodel.xyz/recover
 ```
 
 ### Unicode copy-ready
@@ -844,11 +844,11 @@ It's a small JSON file. It holds the one-time key, your refund address, your ord
 
 Anyone who has the file can take coins that aren't spent yet. Treat it like cash until the job is done. Once every piece is in a block and the leftover is back with you, there's nothing in it worth stealing.
 
-Say your laptop dies halfway through a job. Open [SITE]/recover on another computer, choose the newest file, and carry on from there. That page talks to public Bitcoin APIs and never to our server.
+Say your laptop dies halfway through a job. Open etchamodel.xyz/recover on another computer, choose the newest file, and carry on from there. That page talks to public Bitcoin APIs and never to our server.
 
 𝘛𝘩𝘦 𝘧𝘪𝘳𝘴𝘵 𝘧𝘪𝘭𝘦 𝘤𝘢𝘯 𝘨𝘦𝘵 𝘺𝘰𝘶𝘳 𝘮𝘰𝘯𝘦𝘺 𝘣𝘢𝘤𝘬, 𝘢𝘯𝘥 𝘵𝘩𝘦 𝘯𝘦𝘸𝘦𝘳 𝘰𝘯𝘦 𝘤𝘢𝘯 𝘢𝘭𝘴𝘰 𝘧𝘪𝘯𝘪𝘴𝘩 𝘵𝘩𝘦 𝘫𝘰𝘣.
 
-[SITE]/recover
+etchamodel.xyz/recover
 ```
 
 ## Post 11
@@ -870,7 +870,7 @@ If your model already lives on the Hub, our server can fetch it from there. You 
 **From a link to a small file**
 
 1. Copy the model's address, or just the owner/name part. For example: [HF_EXAMPLE]
-2. Paste it at [SITE]/etch and press "Fetch it".
+2. Paste it at etchamodel.xyz/etch and press "Fetch it".
 3. We download the weights, config.json and tokenizer.json, and the press starts.
 4. Keep the link to the page if you want to leave. It finds your model again.
 
@@ -889,7 +889,7 @@ A link works for any public model, including ones that aren't yours. An etch is 
 
 *One pasted line is enough to see how small a Hub model gets.*
 
-[SITE]/etch
+etchamodel.xyz/etch
 ```
 
 ### Unicode copy-ready
@@ -902,7 +902,7 @@ If your model already lives on the Hub, our server can fetch it from there. You 
 𝗙𝗿𝗼𝗺 𝗮 𝗹𝗶𝗻𝗸 𝘁𝗼 𝗮 𝘀𝗺𝗮𝗹𝗹 𝗳𝗶𝗹𝗲
 
 1. Copy the model's address, or just the owner/name part. For example: [HF_EXAMPLE]
-2. Paste it at [SITE]/etch and press "Fetch it".
+2. Paste it at etchamodel.xyz/etch and press "Fetch it".
 3. We download the weights, config.json and tokenizer.json, and the press starts.
 4. Keep the link to the page if you want to leave. It finds your model again.
 
@@ -921,7 +921,7 @@ A link works for any public model, including ones that aren't yours. An etch is 
 
 𝘖𝘯𝘦 𝘱𝘢𝘴𝘵𝘦𝘥 𝘭𝘪𝘯𝘦 𝘪𝘴 𝘦𝘯𝘰𝘶𝘨𝘩 𝘵𝘰 𝘴𝘦𝘦 𝘩𝘰𝘸 𝘴𝘮𝘢𝘭𝘭 𝘢 𝘏𝘶𝘣 𝘮𝘰𝘥𝘦𝘭 𝘨𝘦𝘵𝘴.
 
-[SITE]/etch
+etchamodel.xyz/etch
 ```
 
 ## Post 12
@@ -961,7 +961,7 @@ The link at the end is the part to share. Whoever opens it gets a running model,
 
 *The whole job is ten stops, with one payment and one file to keep safe.*
 
-Start at the first one: [SITE]/etch
+Start at the first one: etchamodel.xyz/etch
 ```
 
 ### Unicode copy-ready
@@ -992,7 +992,7 @@ The link at the end is the part to share. Whoever opens it gets a running model,
 
 𝘛𝘩𝘦 𝘸𝘩𝘰𝘭𝘦 𝘫𝘰𝘣 𝘪𝘴 𝘵𝘦𝘯 𝘴𝘵𝘰𝘱𝘴, 𝘸𝘪𝘵𝘩 𝘰𝘯𝘦 𝘱𝘢𝘺𝘮𝘦𝘯𝘵 𝘢𝘯𝘥 𝘰𝘯𝘦 𝘧𝘪𝘭𝘦 𝘵𝘰 𝘬𝘦𝘦𝘱 𝘴𝘢𝘧𝘦.
 
-Start at the first one: [SITE]/etch
+Start at the first one: etchamodel.xyz/etch
 ```
 
 ## Post 13
@@ -1102,7 +1102,7 @@ If you've played Guess Who, you know the feeling. A good question early saves yo
 
 *The predictors start from nothing for every file and learn its habits as they go.*
 
-Drop in a model and see the final size: [SITE]/etch
+Drop in a model and see the final size: etchamodel.xyz/etch
 ```
 
 ### Unicode copy-ready
@@ -1134,7 +1134,7 @@ If you've played Guess Who, you know the feeling. A good question early saves yo
 
 𝘛𝘩𝘦 𝘱𝘳𝘦𝘥𝘪𝘤𝘵𝘰𝘳𝘴 𝘴𝘵𝘢𝘳𝘵 𝘧𝘳𝘰𝘮 𝘯𝘰𝘵𝘩𝘪𝘯𝘨 𝘧𝘰𝘳 𝘦𝘷𝘦𝘳𝘺 𝘧𝘪𝘭𝘦 𝘢𝘯𝘥 𝘭𝘦𝘢𝘳𝘯 𝘪𝘵𝘴 𝘩𝘢𝘣𝘪𝘵𝘴 𝘢𝘴 𝘵𝘩𝘦𝘺 𝘨𝘰.
 
-Drop in a model and see the final size: [SITE]/etch
+Drop in a model and see the final size: etchamodel.xyz/etch
 ```
 
 ## Post 15
@@ -1172,7 +1172,7 @@ stories260K passed at 127,709 bytes, down from 1,056,540. On the page you'll see
 
 *The test sets the limit for the press, and your own reading decides whether you pay.*
 
-[SITE]/etch
+etchamodel.xyz/etch
 ```
 
 ### Unicode copy-ready
@@ -1201,7 +1201,7 @@ stories260K passed at 127,709 bytes, down from 1,056,540. On the page you'll see
 
 𝘛𝘩𝘦 𝘵𝘦𝘴𝘵 𝘴𝘦𝘵𝘴 𝘵𝘩𝘦 𝘭𝘪𝘮𝘪𝘵 𝘧𝘰𝘳 𝘵𝘩𝘦 𝘱𝘳𝘦𝘴𝘴, 𝘢𝘯𝘥 𝘺𝘰𝘶𝘳 𝘰𝘸𝘯 𝘳𝘦𝘢𝘥𝘪𝘯𝘨 𝘥𝘦𝘤𝘪𝘥𝘦𝘴 𝘸𝘩𝘦𝘵𝘩𝘦𝘳 𝘺𝘰𝘶 𝘱𝘢𝘺.
 
-[SITE]/etch
+etchamodel.xyz/etch
 ```
 
 ## Post 16
@@ -1222,7 +1222,7 @@ The coins sit at an address that belongs to the key in your recovery file. We ca
 
 **Getting a refund**
 
-1. Open [SITE]/recover and choose your newest recovery file.
+1. Open etchamodel.xyz/recover and choose your newest recovery file.
 2. Find "Take my coins back" and press "Show me what comes back".
 3. Read the two numbers: what arrives at your refund address, and the miner fee for sending it.
 4. Press "Stop the job and send them".
@@ -1241,7 +1241,7 @@ A piece that has been sent but isn't in a block is harder. Bitcoin only lets you
 
 *Use a refund address from your own wallet, because an exchange deposit address may not credit it.*
 
-[SITE]/recover
+etchamodel.xyz/recover
 ```
 
 ### Unicode copy-ready
@@ -1253,7 +1253,7 @@ The coins sit at an address that belongs to the key in your recovery file. We ca
 
 𝗚𝗲𝘁𝘁𝗶𝗻𝗴 𝗮 𝗿𝗲𝗳𝘂𝗻𝗱
 
-1. Open [SITE]/recover and choose your newest recovery file.
+1. Open etchamodel.xyz/recover and choose your newest recovery file.
 2. Find "Take my coins back" and press "Show me what comes back".
 3. Read the two numbers: what arrives at your refund address, and the miner fee for sending it.
 4. Press "Stop the job and send them".
@@ -1272,7 +1272,7 @@ A piece that has been sent but isn't in a block is harder. Bitcoin only lets you
 
 𝘜𝘴𝘦 𝘢 𝘳𝘦𝘧𝘶𝘯𝘥 𝘢𝘥𝘥𝘳𝘦𝘴𝘴 𝘧𝘳𝘰𝘮 𝘺𝘰𝘶𝘳 𝘰𝘸𝘯 𝘸𝘢𝘭𝘭𝘦𝘵, 𝘣𝘦𝘤𝘢𝘶𝘴𝘦 𝘢𝘯 𝘦𝘹𝘤𝘩𝘢𝘯𝘨𝘦 𝘥𝘦𝘱𝘰𝘴𝘪𝘵 𝘢𝘥𝘥𝘳𝘦𝘴𝘴 𝘮𝘢𝘺 𝘯𝘰𝘵 𝘤𝘳𝘦𝘥𝘪𝘵 𝘪𝘵.
 
-[SITE]/recover
+etchamodel.xyz/recover
 ```
 
 ## Post 17
@@ -1289,7 +1289,7 @@ A piece that has been sent but isn't in a block is harder. Bitcoin only lets you
 ```text
 $ETCH will do two things on our site, and this post lists both, along with who gets paid.
 
-The token isn't live. Any address you see before we publish one on [SITE]/token is a fake.
+The token isn't live. Any address you see before we publish one on etchamodel.xyz/token is a fake.
 
 **What holders get when it's live**
 
@@ -1313,7 +1313,7 @@ You can etch, run and share models without the token. It changes one line of the
 
 *If you never etch a model and don't care about the vote, $ETCH has no use for you here.*
 
-The address will appear on this page when there is one: [SITE]/token
+The address will appear on this page when there is one: etchamodel.xyz/token
 ```
 
 ### Unicode copy-ready
@@ -1321,7 +1321,7 @@ The address will appear on this page when there is one: [SITE]/token
 ```text
 $ETCH will do two things on our site, and this post lists both, along with who gets paid.
 
-The token isn't live. Any address you see before we publish one on [SITE]/token is a fake.
+The token isn't live. Any address you see before we publish one on etchamodel.xyz/token is a fake.
 
 𝗪𝗵𝗮𝘁 𝗵𝗼𝗹𝗱𝗲𝗿𝘀 𝗴𝗲𝘁 𝘄𝗵𝗲𝗻 𝗶𝘁'𝘀 𝗹𝗶𝘃𝗲
 
@@ -1345,7 +1345,7 @@ You can etch, run and share models without the token. It changes one line of the
 
 𝘐𝘧 𝘺𝘰𝘶 𝘯𝘦𝘷𝘦𝘳 𝘦𝘵𝘤𝘩 𝘢 𝘮𝘰𝘥𝘦𝘭 𝘢𝘯𝘥 𝘥𝘰𝘯'𝘵 𝘤𝘢𝘳𝘦 𝘢𝘣𝘰𝘶𝘵 𝘵𝘩𝘦 𝘷𝘰𝘵𝘦, $ETCH 𝘩𝘢𝘴 𝘯𝘰 𝘶𝘴𝘦 𝘧𝘰𝘳 𝘺𝘰𝘶 𝘩𝘦𝘳𝘦.
 
-The address will appear on this page when there is one: [SITE]/token
+The address will appear on this page when there is one: etchamodel.xyz/token
 ```
 
 ## Post 18
@@ -1380,7 +1380,7 @@ TinyStories, by Ronen Eldan and Yuanzhi Li, is a dataset of short tales written 
 **What we added**
 
 1. More training, on the TinyStories tales that are full of birds.
-2. The press, which took the file down to [BIRD_BYTES] bytes.
+2. The press, which took the file down to 94,915 bytes.
 3. The engine and the page that run it from block [MAINNET_BLOCK].
 
 Our upload box reads the original llama2.c format directly, so a model you trained with that project can go in as a .bin file.
@@ -1415,7 +1415,7 @@ TinyStories, by Ronen Eldan and Yuanzhi Li, is a dataset of short tales written 
 𝗪𝗵𝗮𝘁 𝘄𝗲 𝗮𝗱𝗱𝗲𝗱
 
 1. More training, on the TinyStories tales that are full of birds.
-2. The press, which took the file down to [BIRD_BYTES] bytes.
+2. The press, which took the file down to 94,915 bytes.
 3. The engine and the page that run it from block [MAINNET_BLOCK].
 
 Our upload box reads the original llama2.c format directly, so a model you trained with that project can go in as a .bin file.
@@ -1461,7 +1461,7 @@ It's like giving a courier sealed envelopes with the addresses already written. 
 
 *The key is made, used and finished with in one job, and it never needs to leave your browser or your file.*
 
-The video shows the step where you save it. Or just try it: [SITE]/etch
+The video shows the step where you save it. Or just try it: etchamodel.xyz/etch
 ```
 
 ### Unicode copy-ready
@@ -1489,7 +1489,7 @@ It's like giving a courier sealed envelopes with the addresses already written. 
 
 𝘛𝘩𝘦 𝘬𝘦𝘺 𝘪𝘴 𝘮𝘢𝘥𝘦, 𝘶𝘴𝘦𝘥 𝘢𝘯𝘥 𝘧𝘪𝘯𝘪𝘴𝘩𝘦𝘥 𝘸𝘪𝘵𝘩 𝘪𝘯 𝘰𝘯𝘦 𝘫𝘰𝘣, 𝘢𝘯𝘥 𝘪𝘵 𝘯𝘦𝘷𝘦𝘳 𝘯𝘦𝘦𝘥𝘴 𝘵𝘰 𝘭𝘦𝘢𝘷𝘦 𝘺𝘰𝘶𝘳 𝘣𝘳𝘰𝘸𝘴𝘦𝘳 𝘰𝘳 𝘺𝘰𝘶𝘳 𝘧𝘪𝘭𝘦.
 
-The video shows the step where you save it. Or just try it: [SITE]/etch
+The video shows the step where you save it. Or just try it: etchamodel.xyz/etch
 ```
 
 ## Post 20
@@ -1531,7 +1531,7 @@ So pick a model that does one small thing you like. A name generator for your ga
 
 *If it's small, speaks English and is yours to share, it will probably fit.*
 
-What would you want to keep? Reply with it, or try it now: [SITE]/etch
+What would you want to keep? Reply with it, or try it now: etchamodel.xyz/etch
 ```
 
 ### Unicode copy-ready
@@ -1564,5 +1564,5 @@ So pick a model that does one small thing you like. A name generator for your ga
 
 𝘐𝘧 𝘪𝘵'𝘴 𝘴𝘮𝘢𝘭𝘭, 𝘴𝘱𝘦𝘢𝘬𝘴 𝘌𝘯𝘨𝘭𝘪𝘴𝘩 𝘢𝘯𝘥 𝘪𝘴 𝘺𝘰𝘶𝘳𝘴 𝘵𝘰 𝘴𝘩𝘢𝘳𝘦, 𝘪𝘵 𝘸𝘪𝘭𝘭 𝘱𝘳𝘰𝘣𝘢𝘣𝘭𝘺 𝘧𝘪𝘵.
 
-What would you want to keep? Reply with it, or try it now: [SITE]/etch
+What would you want to keep? Reply with it, or try it now: etchamodel.xyz/etch
 ```

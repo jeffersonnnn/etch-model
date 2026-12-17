@@ -1,0 +1,22 @@
+{
+ "method": "retrain",
+ "bytes_before": 1056540,
+ "bytes": 94915,
+ "params": 260032,
+ "params_kept": 249856,
+ "bpp": 2.92,
+ "text": "stories",
+ "held_out_before": 0.5002,
+ "held_out_after": 0.5235,
+ "loss_rise": 0.0464,
+ "repeats_before": 0.093,
+ "repeats_after": 0.069,
+ "passed": true,
+ "sample_before": "Once there was a small bird who was very compassionate. He was very careful when he went to the tree. He looked everywhere, but he couldn't find it. He saw a big bird in the sky. The bird was sad because it was scary and str",
+ "sample_after": "Once there was a small bird who was very eager. The bird was very happy and loved to sing. Every day, the bird would fly around the forest and laugh to fly high in the sky.\nOne day, the bird saw a little girl shivering nearby bir",
+ "arch": "llama",
+ "vocab": 353,
+ "layers": 5,
+ "dim": 64,
+ "context": 256
+}

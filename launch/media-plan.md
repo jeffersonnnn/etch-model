@@ -4,7 +4,7 @@ One file for each post, plus the launch video and the demo video. 6 images, 6 GI
 
 ## Rules for every file
 
-1. Take product pictures from the live site at [SITE]. Do not use the local app, `fake-backend.ts` or a mock.
+1. Take product pictures from the live site at etchamodel.xyz. Do not use the local app, `fake-backend.ts` or a mock.
 2. Use real data. If a number on screen differs from the post, correct the post or record again.
 3. Use the brand: blue #14227f, orange #ff5a1c, paper #f5ccd0, form #fff1f1, Chonburi and Libre Franklin. Take the mark from `apps/web/public/mark.svg` and the engraved bird from the live first page.
 4. Never show a private key, the inside of a recovery file, a wallet balance, a seed phrase or a browser profile name.
@@ -26,25 +26,25 @@ One file for each post, plus the launch video and the demo video. 6 images, 6 GI
 
 | Post | File | Type | Live source | Can be made |
 |---|---|---|---|---|
-| Launch | `launch/video/launch.mp4` | launch video | [SITE], [SITE]/m/ of the bird | after mainnet |
-| Pinned | `launch/video/demo.mp4` | demo video | [SITE]/etch to [SITE]/m/ | after mainnet |
+| Launch | `launch/video/launch.mp4` | launch video | etchamodel.xyz, etchamodel.xyz/m/ of the bird | after mainnet |
+| Pinned | `launch/video/demo.mp4` | demo video | etchamodel.xyz/etch to etchamodel.xyz/m/ | after mainnet |
 | 01 | `launch/media/01-small-bird.gif` | GIF | first screen | after the final bird |
-| 02 | `launch/media/02-eight-times-smaller.png` | image | [SITE]/etch?model= of stories260K | now |
-| 03 | `launch/media/03-upload-a-model.mp4` | motion | [SITE]/etch | now, record again if the notice must go |
+| 02 | `launch/media/02-eight-times-smaller.png` | image | etchamodel.xyz/etch?model= of stories260K | now |
+| 03 | `launch/media/03-upload-a-model.mp4` | motion | etchamodel.xyz/etch | now, record again if the notice must go |
 | 04 | `launch/media/04-why-we-built-it.mp4` | presenter | first page | after the owner's yes on cost |
-| 05 | `launch/media/05-one-box-per-piece.gif` | GIF | [SITE]/etch/ of a 3-piece job | when that job is complete |
+| 05 | `launch/media/05-one-box-per-piece.gif` | GIF | etchamodel.xyz/etch/ of a 3-piece job | when that job is complete |
 | 06 | `launch/media/06-testnet-proof.png` | image | testnet4 explorer, block 166,863 | now |
 | 07 | `launch/media/07-a-step-for-each-weight.mp4` | motion | integers from a real `.etch` file | now |
-| 08 | `launch/media/08-the-full-price.png` | image | price table of [SITE]/etch | now |
+| 08 | `launch/media/08-the-full-price.png` | image | price table of etchamodel.xyz/etch | now |
 | 09 | `launch/media/09-one-wrong-byte.gif` | GIF | first page, section `check` | now |
-| 10 | `launch/media/10-recovery-file.mp4` | motion | [SITE]/etch/ file step | now |
-| 11 | `launch/media/11-hugging-face-link.gif` | GIF | [SITE]/etch | when [HF_EXAMPLE] is chosen |
+| 10 | `launch/media/10-recovery-file.mp4` | motion | etchamodel.xyz/etch/ file step | now |
+| 11 | `launch/media/11-hugging-face-link.gif` | GIF | etchamodel.xyz/etch | when [HF_EXAMPLE] is chosen |
 | 12 | `launch/media/12-full-walkthrough.mp4` | presenter | the full flow | after mainnet |
 | 13 | `launch/media/13-the-engine.png` | image | engine inscription on testnet4 | now |
 | 14 | `launch/media/14-yes-or-no.mp4` | motion | integers from a real `.etch` file | now |
-| 15 | `launch/media/15-the-quality-limit.png` | image | samples of [SITE]/etch?model= | now |
-| 16 | `launch/media/16-take-your-coins-back.gif` | GIF | [SITE]/recover | after a real testnet4 refund |
-| 17 | `launch/media/17-etch-token.png` | image | [SITE]/token | now |
+| 15 | `launch/media/15-the-quality-limit.png` | image | samples of etchamodel.xyz/etch?model= | now |
+| 16 | `launch/media/16-take-your-coins-back.gif` | GIF | etchamodel.xyz/recover | after a real testnet4 refund |
+| 17 | `launch/media/17-etch-token.png` | image | etchamodel.xyz/token | now |
 | 18 | `launch/media/18-where-the-bird-came-from.gif` | GIF | first screen | after the final bird |
 | 19 | `launch/media/19-you-hold-the-key.mp4` | presenter | file step and pay step | after the owner's yes on cost |
 | 20 | `launch/media/20-what-fits.mp4` | motion | upload box and its refusals | now |
@@ -54,8 +54,8 @@ One file for each post, plus the launch video and the demo video. 6 images, 6 GI
 ### Launch: `launch/video/launch.mp4` (1920x1080, 25 to 30 s)
 
 - **Must show:** the engraved bird, the real bird page on mainnet, and the real block height [MAINNET_BLOCK].
-- **Shots:** (1) The bird writes "Once there was a small bird who" and goes on. (2) The engraving separates into numbered tiles. (3) A burin cuts each tile into a block. (4) One tile is wrong and is refused, then the right one lands. (5) The tiles join and the live model page runs. (6) The mark, the name and [SITE].
-- **On-screen text:** "A language model in [BIRD_BYTES] bytes", "Written to Bitcoin", "Checked in your browser", "Etch a Model".
+- **Shots:** (1) The bird writes "Once there was a small bird who" and goes on. (2) The engraving separates into numbered tiles. (3) A burin cuts each tile into a block. (4) One tile is wrong and is refused, then the right one lands. (5) The tiles join and the live model page runs. (6) The mark, the name and etchamodel.xyz.
+- **On-screen text:** "A language model in 94,915 bytes", "Written to Bitcoin", "Checked in your browser", "Etch a Model".
 - **Data:** the bird fits in one piece. Say "A larger model, in 20 pieces" while the tiles are on screen, as the film on the site does.
 - **Principles:** anticipation (the burin lifts before it cuts), staging (one tile moves at a time), overlapping action (tiles settle one after another), arcs (tile paths), slow in and slow out.
 
@@ -84,7 +84,7 @@ One file for each post, plus the launch video and the demo video. 6 images, 6 GI
 
 ### 08: `08-the-full-price.png` (1080x1350)
 
-- **Source:** the price table on [SITE]/etch for the 127,709-byte model at 1 sat/vB on testnet4. Capture the element `.receipt` at 2x.
+- **Source:** the price table on etchamodel.xyz/etch for the 127,709-byte model at 1 sat/vB on testnet4. Capture the element `.receipt` at 2x.
 - **Layout:** the table fills the width, with the mark above it. Hide the US dollar column by a crop, because the rate moves.
 - **Data:** miner fee 33,242, service fee 4,987, stays on your inscriptions 1,638, buffer 3,325, total 43,192.
 - **Text:** "One price, paid once. This quote is from testnet4."
@@ -106,7 +106,7 @@ One file for each post, plus the launch video and the demo video. 6 images, 6 GI
 
 ### 17: `17-etch-token.png` (1600x900)
 
-- **Source:** [SITE]/token before the launch of the token.
+- **Source:** etchamodel.xyz/token before the launch of the token.
 - **Layout:** the two benefits and the line "Contract address: not live yet", with the engraved bird in its ring from the first page, section `token`.
 - **Text:** only the text of the page.
 - **Check:** no address, no price, no chart, and no logo of pump.fun or PINO. Make the image again when the address is live.
@@ -122,7 +122,7 @@ One file for each post, plus the launch video and the demo video. 6 images, 6 GI
 
 ### 05: `05-one-box-per-piece.gif` (720x720)
 
-- **Source:** [SITE]/etch/ of a real job with 3 pieces. Capture the boxes each time a state changes.
+- **Source:** etchamodel.xyz/etch/ of a real job with 3 pieces. Capture the boxes each time a state changes.
 - **Action:** 5 boxes go from "Not sent" to "Sent, waiting for a block" to "In block" with the real height. The list and the page are last.
 - **Text:** only the labels of the page.
 - **Check:** the captured order is the real order. No time is on screen.
@@ -136,13 +136,13 @@ One file for each post, plus the launch video and the demo video. 6 images, 6 GI
 
 ### 11: `11-hugging-face-link.gif` (720x405)
 
-- **Source:** [SITE]/etch with the link of [HF_EXAMPLE].
+- **Source:** etchamodel.xyz/etch with the link of [HF_EXAMPLE].
 - **Action:** paste the link, press "Fetch it", and show "Downloading the model from Hugging Face" and then the line "Opened it".
 - **Check:** the licence of the model lets us show it and republish it. The name in the GIF is the name in the post.
 
 ### 16: `16-take-your-coins-back.gif` (720x720)
 
-- **Source:** [SITE]/recover with a paid testnet4 job that is not in a block yet.
+- **Source:** etchamodel.xyz/recover with a paid testnet4 job that is not in a block yet.
 - **Action:** choose the file, press "Show me what comes back", read the line with the value and the fee, press "Stop the job and send them", and show the transaction link.
 - **Privacy:** show the file name only. Do not open the file. Use a throwaway job.
 - **Check:** the refund is in a block before the post goes out.
@@ -157,7 +157,7 @@ One file for each post, plus the launch video and the demo video. 6 images, 6 GI
 
 ### 03: `03-upload-a-model.mp4` (1080x1080, 20 to 25 s)
 
-- **Source:** a recording of [SITE]/etch with `stories260K.bin`.
+- **Source:** a recording of etchamodel.xyz/etch with `stories260K.bin`.
 - **Shots:** (1) The file drops on the box. (2) "Opened it: 260,032 parameters in 5 layers". (3) The press lines arrive. (4) The large square shrinks to the small one. (5) A prompt runs in "Try the small version yourself".
 - **Captions:** "Drop the file", "The press finds what matters", "1,056,540 bytes to 127,709", "Try it before you pay".
 - **Principles:** squash and stretch on the file as it lands, timing (the large square feels heavy), follow through on the numbers.
@@ -173,7 +173,7 @@ One file for each post, plus the launch video and the demo video. 6 images, 6 GI
 
 ### 10: `10-recovery-file.mp4` (1080x1350, 20 to 25 s)
 
-- **Source:** a recording of a testnet4 job, from "Make my key and recovery file" to the open pay step. Then [SITE]/recover with the same file.
+- **Source:** a recording of a testnet4 job, from "Make my key and recovery file" to the open pay step. Then etchamodel.xyz/recover with the same file.
 - **Shots:** (1) The button. (2) "Download the recovery file". (3) The file is chosen again and the pay step opens. (4) "Download the newer file". (5) The file opens on the recovery page.
 - **Captions:** "Your browser makes the key", "Save the file", "Prove that you have it", "Save the newer one too".
 - **Privacy:** show the file icon and name only. Use a throwaway job.
@@ -189,8 +189,8 @@ One file for each post, plus the launch video and the demo video. 6 images, 6 GI
 
 ### 20: `20-what-fits.mp4` (1080x1080, 15 to 20 s)
 
-- **Source:** the upload box on [SITE]/etch and its real refusal texts.
-- **Shots:** (1) Cards drop: `.safetensors`, `llama2.c .bin`, `.pt`. (2) The `.pt` card bounces off with the live text "We don't open ... Files of that type can hold code that runs when you load them." (3) The others go in. (4) The upload box and [SITE]/etch.
+- **Source:** the upload box on etchamodel.xyz/etch and its real refusal texts.
+- **Shots:** (1) Cards drop: `.safetensors`, `llama2.c .bin`, `.pt`. (2) The `.pt` card bounces off with the live text "We don't open ... Files of that type can hold code that runs when you load them." (3) The others go in. (4) The upload box and etchamodel.xyz/etch.
 - **Captions:** "Llama and GPT-2 types", "Up to 30 million parameters", "Public and permanent".
 - **Principles:** squash and stretch on the bounce, timing that gives the cards different weights, appeal.
 
