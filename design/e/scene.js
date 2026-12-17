@@ -66,7 +66,7 @@ export async function createScene(cv, { small, reduced, fibres }) {
   const fit = (r, k = 1) => Math.min(r.w * 1.0, r.h * AS) * k;
 
   const states = {
-    hero(L, r, p) { tray(L, r, { r: small ? 16 : 26 }); const b = bob(), l = small ? r.w * 1.02 : Math.min(r.w * 1.045, r.h * AS * 1.25); L.strips.push({ x: r.x + r.w / 2 + (small ? 0 : r.w * .012) + b.dx, y: r.y + r.h / 2 + b.dy, L: l, rot: -.012 + b.rot, waves: true, stir: 1 + st.drag * 1.2, lift: st.drag * .35 }); },
+    hero(L, r, p) { tray(L, r, { r: small ? 16 : 26 }); const b = bob(), l = small ? r.w * 1.02 : Math.min(r.w * 1.045, r.h * AS * 1.25); L.strips.push({ x: r.x + r.w / 2 + (small ? 0 : r.w * .012) + b.dx, y: r.y + r.h / 2 + 6 + b.dy * .8, L: l, rot: -.012 + b.rot * .5, waves: true, stir: 1 + st.drag * 1.2, lift: st.drag * .35 }); },
     shrink(L, r, p) {
       tray(L, r); const l = fit(r, .97), k = io(cl((p - .44) / .36)), x = r.x + r.w / 2, y = r.y + r.h / 2, b = bob(2), s = lerp(1, .2664, k); // area goes from 1,056,540 to 75,000
       for (const [z, i] of [[1, 0], [.74, 1], [.48, 2]]) L.lines.push({ x, y, L: l * z, rev: ss(0, .12, 1 - s - (1 - z) * .92 - .015) * 1.0, a: [.85, .34, .24][i] });
@@ -112,7 +112,7 @@ export async function createScene(cv, { small, reduced, fibres }) {
     const back = io((t - 16.9) / 1.3), e = io(t / T.open) * (1 - back), m = small ? 10 : 28, F = { x: m, y: small ? 12 : 22, w: W - m * 2, h: H - (small ? 150 : 118) }, r = { x: lerp(h0.x, F.x, e), y: lerp(h0.y, F.y, e), w: lerp(h0.w, F.w, e), h: lerp(h0.h, F.h, e) }; tray(L, r, { light: 1 - .25 * e, r: lerp(small ? 16 : 26, 24, e) });
     const cols = small ? 4 : 8, rows = N / cols, g = small ? 8 : 14, mx = small ? 14 : 30, pw = (F.w - mx * 2 - g * (cols - 1)) / cols, ph = small ? Math.min(190, F.h * .27) : Math.min(pw * 1.95, F.h * .46), top = F.y + (small ? F.h * .13 : F.h * .255), py0 = F.y + F.h * (small ? .30 : .50) ;
     const hl = small ? h0.w * 1.02 : Math.min(h0.w * 1.045, h0.h * AS * 1.25), fl = small ? F.w * .9 : Math.min(F.w * .80, F.h * .40 * AS), ls = Math.min(pw * .95 * N, ph * .9 * AS); // resting length, strip length under glass
-    const hx = h0.x + h0.w / 2 + (small ? 0 : h0.w * .012), hy = h0.y + h0.h / 2, b = bob(); const zip = cl((t - T.close - .55) / 1.25), shut = t > T.close; st.pane = [];
+    const hx = h0.x + h0.w / 2 + (small ? 0 : h0.w * .012), hy = h0.y + h0.h / 2 + 6, b = bob(); const zip = cl((t - T.close - .55) / 1.25), shut = t > T.close; st.pane = [];
     for (let i = 0; i < N; i++) {
       const c = i % cols, w = Math.floor(i / cols), um = (i + .5) / N - .5, pcx = F.x + mx + c * (pw + g) + pw / 2, pcy = py0 + w * (ph + (small ? 26 : 0)) + ph / 2; st.pane.push([pcx, pcy + ph / 2]);
       const cut = io((t - T.cut - .5 - (N - 1 - i) * .05) / 1.15), t0 = T.down + i * T.step, dn = io((t - t0) / .95), rev = cl((t - t0 - .85) / 1.35), up = io((t - t0 - 2.35) / .85), ck = t - times[i];
