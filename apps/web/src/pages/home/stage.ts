@@ -16,7 +16,7 @@ export async function startStage(o: StageOptions) {
   const gl = h("canvas", { class: "home-canvas", "aria-hidden": "true" }), ov = h("canvas", { class: "home-canvas", "aria-hidden": "true" });
   document.body.prepend(gl, ov);
   const body = document.body.classList;
-  const drop = () => { gl.remove(); ov.remove(); body.remove("home-live", "home-film", "home-apart"); };
+  const drop = () => { gl.remove(); ov.remove(); body.remove("home-live", "home-film", "home-apart", "home-drawn"); };
   o.signal.addEventListener("abort", drop, { once: true });
   let scene: any;
   try { scene = await createScene(gl, ov, { ints: o.ints, pr: Math.min(devicePixelRatio, 1.5), light }); } catch (e) { drop(); throw e; }
@@ -153,7 +153,8 @@ export async function startStage(o: StageOptions) {
     frame(dt);
   };
   frame(0.016);
-  body.add("home-drawn");
+  // Two frames later the picture is really on the screen. Then it takes the place of the still one.
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (!lost && !o.signal.aborted) body.add("home-drawn"); }));
   raf = requestAnimationFrame(loop);
   o.signal.addEventListener("abort", () => { cancelAnimationFrame(raf); watch.disconnect(); rest.forEach((e) => (e.inert = false)); body.remove("home-drawn"); scene.close(); }, { once: true });
   return {
