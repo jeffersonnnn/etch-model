@@ -35,6 +35,37 @@ services:
       timeout: 10s
     logging: { driver: json-file, options: { max-size: 5m, max-file: "3" } }
 
+  # Bitcoin mainnet. It has its own data, and it starts only with: --profile mainnet
+  main:
+    profiles: [mainnet]
+    container_name: etch-main
+    image: etch-server
+    restart: unless-stopped
+    env_file: /opt/etch-model/.env.main
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8787"
+      DATA_DIR: /data
+      SHARED_DIR: /shared
+      TRUSTED_PROXIES: 172.31.77.2 # the front Caddy container on this network
+    networks: { etch-front: { ipv4_address: 172.31.77.11 } }
+    volumes:
+      - /opt/etch-model/main-data:/data
+      - /opt/etch-model/main-shared:/shared
+    mem_limit: 300m
+    cpu_shares: 512
+    pids_limit: 128
+    read_only: true
+    tmpfs: ["/tmp:size=32m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 10s
+    healthcheck:
+      test: ["CMD", "bun", "-e", "const r = await fetch('http://127.0.0.1:8787/api/health'); process.exit(r.ok ? 0 : 1)"]
+      interval: 60s
+      timeout: 10s
+    logging: { driver: json-file, options: { max-size: 5m, max-file: "3" } }
+
   worker:
     container_name: etch-worker
     image: etch-press # it exists on the host, built from packages/press
@@ -52,7 +83,7 @@ services:
       PRESS_LIMIT_MINUTES: ${PRESS_LIMIT_MINUTES:-30}
       PRESS_MEMORY_MB: ${PRESS_MEMORY_MB:-2800}
     volumes:
-      - /opt/etch-model/shared:/shared
+      - ${PRESS_SHARED:-/opt/etch-model/shared}:/shared
       - /opt/etch-model/press:/press:ro
       - /opt/etch-model/data:/data:ro
       - ../apps/worker:/worker:ro

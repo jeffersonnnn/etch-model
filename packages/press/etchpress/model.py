@@ -100,8 +100,10 @@ def forward(w, c, idx, tap=None, ckpt=False):
 def generate(w, c, ids, n, temp=0.8, top_p=0.9, seed=0, stop=()):
     gen = torch.Generator().manual_seed(seed)
     ids = list(ids); dev = w["emb"].device
+    win = min(c.seq, 1024); at = 0   # the same window as the engine: when it is full, it goes on from the last half
     for _ in range(n):
-        lg = forward(w, c, torch.tensor([ids[-c.seq:]], device=dev))[0, -1].float().cpu()
+        if len(ids) - at > win: at = len(ids) - win // 2
+        lg = forward(w, c, torch.tensor([ids[at:]], device=dev))[0, -1].float().cpu()
         if temp == 0: t = int(lg.argmax())
         else:
             p = torch.softmax(lg / temp, -1); s, o = p.sort(descending=True)

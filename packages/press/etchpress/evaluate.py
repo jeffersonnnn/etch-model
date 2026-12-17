@@ -10,6 +10,7 @@ def loss(w, c, tok, texts, T=256, B=32):
         i = tok.encode(t)[: L + 1]
         if len(i) < 8: continue
         seqs.append(i); nb += sum(len(tok.toks[k] or b"") for k in i[1:])
+    B = max(1, min(B, int(24e6 / (L * c.vocab))))   # keeps the score table small for large vocabularies
     tot = n = 0
     seqs.sort(key=len)
     for k in range(0, len(seqs), B):
@@ -25,7 +26,7 @@ def loss(w, c, tok, texts, T=256, B=32):
 def repeats(w, c, tok, prompts=("Once upon a time",) * 4 + ("The",) * 4, n=200):
     r = []
     for s, p in enumerate(prompts):
-        i = generate(w, c, tok.encode(p), n, seed=s, stop=(tok.bos, tok.eos))
+        i = generate(w, c, tok.encode(p), n, seed=s, stop=(tok.bos, tok.eos))[: c.seq]
         g = [tuple(i[j:j + 4]) for j in range(len(i) - 3)]
         r.append(1 - len(set(g)) / max(1, len(g)))
     return sum(r) / len(r)

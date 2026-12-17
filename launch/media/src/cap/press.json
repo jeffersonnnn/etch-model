@@ -1,0 +1,32 @@
+[
+ {
+  "f": "press-00.png",
+  "t": 116,
+  "url": "https://etch.2-24-46-80.sslip.io/etch",
+  "text": "Etch\nUpload a model\nDrop a .safetensors or llama2.c .bin file here, or paste a Hugging Face link\nChoose files\n\nLlama and GPT-2 types, up to 30 million parameters\n\nA .safetensors model also needs its config.json and tokenizer.json. Drop all the files together.\n\nHugging Face link\nFetch it\nStop the upload"
+ },
+ {
+  "f": "press-01.png",
+  "t": 384,
+  "url": "https://etch.2-24-46-80.sslip.io/etch",
+  "text": "Etch\nUpload a model\nDrop a .safetensors or llama2.c .bin file here, or paste a Hugging Face link\nChoose files\n\nLlama and GPT-2 types, up to 30 million parameters\n\nA .safetensors model also needs its config.json and tokenizer.json. Drop all the files together.\n\nHugging Face link\nFetch it\n\nUploading, 17%\n\nStop the upload"
+ },
+ {
+  "f": "press-02.png",
+  "t": 655,
+  "url": "https://etch.2-24-46-80.sslip.io/etch",
+  "text": "Etch\nUpload a model\nDrop a .safetensors or llama2.c .bin file here, or paste a Hugging Face link\nChoose files\n\nLlama and GPT-2 types, up to 30 million parameters\n\nA .safetensors model also needs its config.json and tokenizer.json. Drop all the files together.\n\nHugging Face link\nFetch it\n\nUploading, 42%\n\nStop the upload"
+ },
+ {
+  "f": "press-03.png",
+  "t": 917,
+  "url": "https://etch.2-24-46-80.sslip.io/etch",
+  "text": "Etch\nUpload a model\nDrop a .safetensors or llama2.c .bin file here, or paste a Hugging Face link\nChoose files\n\nLlama and GPT-2 types, up to 30 million parameters\n\nA .safetensors model also needs its config.json and tokenizer.json. Drop all the files together.\n\nHugging Face link\nFetch it\n\nUpload complete. Checking the file\n\nStop the upload"
+ },
+ {
+  "f": "press-04.png",
+  "t": 1334,
+  "url": "https://etch.2-24-46-80.sslip.io/etch?model=d97a05981f9335ccadea70d40f4495dc",
+  "text": "Shrinking your model\nModels in front of yours: 1\n\nYou can close this tab. Keep the link to this page and come back to it."
+ }
+]

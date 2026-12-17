@@ -10,7 +10,8 @@ from .model import forward, names
 
 import os
 Q = 4  # steps of 2^(1/4)
-EMB = int(os.environ.get('EMB', '0'))
+# The Fisher estimate is too low for the word table (measured on two models), so it gets finer steps.
+EMB = int(os.environ.get('EMB', '5'))
 
 
 def curvature(w, c, batches, freq=None):

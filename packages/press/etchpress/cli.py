@@ -7,7 +7,7 @@
 
 Progress goes to stdout as one JSON object per line.
 """
-import argparse, glob, json, os, sys, time
+import argparse, dataclasses, glob, json, os, sys, time
 import numpy as np, torch
 from . import load, data, evaluate, quant, gptq, qat, fmt, prune
 from .model import names, generate
@@ -77,7 +77,7 @@ def press(a):
         return dl, ok
     S = quant.curvature(w, c, cb[:8], np.bincount(A, minlength=c.vocab)); say("curvature")
     # error-aware search: the loss rises smoothly with D, so a few tries find the largest D that passes
-    lo, hi = None, None; D = 3e-6; left = a.tries
+    lo, hi, prev = None, None, None; D = 1e-6; left = a.tries
     while left and (time.time() < end - 60 or best is None):
         ints, ex = gptq.quantize(w, c, cb, D, S); raw, _ = fmt.pack(c, tok, ints, ex); dl, ok = consider("gptq", raw, D); left -= 1
         if ok: lo = (D, dl)
@@ -85,14 +85,21 @@ def press(a):
         if lo and hi:
             if hi[0] / lo[0] < 1.12: break
             f = (np.log(LIMIT * 0.92) - np.log(max(lo[1], 1e-3))) / (np.log(hi[1]) - np.log(max(lo[1], 1e-3))); D = float(np.exp(np.log(lo[0]) + np.clip(f, 0.15, 0.85) * np.log(hi[0] / lo[0])))
-        else: D = D * float(np.clip((LIMIT / max(abs(dl), 2e-3)) ** 0.9, 0.05, 12))
+        else:
+            slope = 0.9   # loss ~ D^slope; after two tries the slope is measured
+            if prev and prev[0] != D and dl > 0 and prev[1] > 0: slope = float(np.clip(np.log(dl / prev[1]) / np.log(D / prev[0]), 0.15, 1.5))
+            prev = (D, dl); D = D * float(np.clip((LIMIT * 0.85 / max(abs(dl), 2e-3)) ** (1 / slope), 0.02, 12))
     if n1 <= RETRAIN_MAX and a.retrain and time.time() < end - 120:
         lam, D = a.lam, a.D; mixd = [(A, 1.0)]; k = 0; start = w
         rounds = max(1, a.rounds)
+        # A retrained model is only good for the length that it was trained on. The file says so, and the engine moves its window in time.
+        T = min(256, c.seq); cq = dataclasses.replace(c, seq=T); wq = dict(w)
+        if c.arch == "gpt2": wq["pos"] = w["pos"][:T]; S = dict(S); S["pos"] = (S["pos"][0][:T], S["pos"][1])
+        start = wq
         for k in range(rounds):
             stop = time.time() + (end - time.time() - 30) / (rounds - k)
-            ints, ex, _ = qat.train(c, tok, start, w, mixd, D, lam, a.iters, "cpu", B=24, T=min(192, c.seq), S=S, deadline=stop)
-            raw, _ = fmt.pack(c, tok, ints, ex); dl, ok = consider("retrain", raw)
+            ints, ex, _ = qat.train(cq, tok, start, wq, mixd, D, lam, a.iters, "cpu", B=20, T=T, ce=1, lr=0.06, S=S, deadline=stop)
+            raw, _ = fmt.pack(cq, tok, ints, ex); dl, ok = consider("retrain", raw)
             start = tensorize(fmt.unpack(raw)[2])   # the next round goes on from here, so no training is lost
             f = float(np.clip((LIMIT * 0.9 / max(dl, 5e-3)) ** 0.7, 0.4, 2.2)); lam *= f; D *= f
     if best is None: raise load.Refused("no file passed the quality limit in the time allowed")
@@ -115,8 +122,8 @@ def main():
     for n in ("press", "check"):
         q = s.add_parser(n); q.add_argument("--model", required=True); q.add_argument("--tokenizer", default=os.path.join(data.W, "tok512.bin"))
     q = s.choices["press"]; q.add_argument("--out", required=True); q.add_argument("--report"); q.add_argument("--minutes", type=float, default=30)
-    q.add_argument("--tries", type=int, default=7); q.add_argument("--no-retrain", dest="retrain", action="store_false"); q.add_argument("--rounds", type=int, default=3)
-    q.add_argument("--iters", type=int, default=100000); q.add_argument("--lam", type=float, default=0.05); q.add_argument("--D", type=float, default=3e-5)
+    q.add_argument("--tries", type=int, default=9); q.add_argument("--no-retrain", dest="retrain", action="store_false"); q.add_argument("--rounds", type=int, default=3)
+    q.add_argument("--iters", type=int, default=100000); q.add_argument("--lam", type=float, default=0.35); q.add_argument("--D", type=float, default=6e-5)
     q = s.add_parser("run"); q.add_argument("file"); q.add_argument("--prompt", default=""); q.add_argument("--n", type=int, default=200); q.add_argument("--temp", type=float, default=0.8)
     a = p.parse_args()
     try:

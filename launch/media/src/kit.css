@@ -1,0 +1,6 @@
+@font-face{font-family:Chonburi;src:url("assets/chonburi-400.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"Libre Franklin";src:url("assets/libre-franklin-500.woff2") format("woff2");font-weight:500}
+@font-face{font-family:"Libre Franklin";src:url("assets/libre-franklin-700.woff2") format("woff2");font-weight:700}
+*{box-sizing:border-box;margin:0}:root{--b:#14227f;--o:#ff5a1c;--p:#f5ccd0;--f:#fff1f1;--od:#b23207}
+body{font:500 26px/1.35 "Libre Franklin",sans-serif;color:var(--b);background:var(--p);font-variant-ligatures:none}
+.disp,h1,h2{font-family:Chonburi,serif;font-weight:400;line-height:1.12;font-kerning:normal}

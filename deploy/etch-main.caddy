@@ -1,0 +1,14 @@
+# Mainnet site. Copy to /opt/caddy-sites/etch-main.caddy on the VPS. Add "etchamodel.com, www.etchamodel.com" when the DNS is ready.
+etch-live.2-24-46-80.sslip.io {
+	encode zstd gzip
+	header {
+		-Server
+		-X-Powered-By
+	}
+	request_body {
+		max_size 135MB
+	}
+	reverse_proxy 172.31.77.11:8787 {
+		flush_interval -1
+	}
+}

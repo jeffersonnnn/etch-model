@@ -1,0 +1,166 @@
+{
+ "ready": {
+  "h": 3718,
+  "steps": [
+   23,
+   341,
+   608,
+   265
+  ],
+  "sizes": [
+   23,
+   740,
+   714,
+   423
+  ],
+  "samples": [
+   23,
+   1451,
+   714,
+   363
+  ],
+  "tryit": [
+   23,
+   1853,
+   714,
+   637
+  ],
+  "run": [
+   44,
+   2066,
+   206,
+   46
+  ],
+  "form": [
+   23,
+   2583,
+   714,
+   936
+  ],
+  "get": [
+   44,
+   2423,
+   219,
+   46
+  ]
+ },
+ "steps": [
+  [
+   "Opened it: 260,032 parameters in 5 layers",
+   341,
+   50
+  ],
+  [
+   "It writes children's stories, so we test it on stories",
+   391,
+   50
+  ],
+  [
+   "Kept 294 of its 512 word pieces. The rest never came up",
+   441,
+   50
+  ],
+  [
+   "Measured how much each weight matters",
+   491,
+   50
+  ],
+  [
+   "Tried 7 ways to pack it. The smallest that still reads well is 127,709 bytes.",
+   541,
+   65
+  ]
+ ],
+ "facts": "1.1 MB went down to 128 KB. That's 8.3 times smaller.\n\n260,032 parameters, 3.93 bits for each one\n\nOn text it had never seen, the small version's prediction error is 3.7% higher than the original's.",
+ "price": {
+  "h": 4681,
+  "receipt": [
+   23,
+   3714,
+   704,
+   479
+  ],
+  "make": [
+   23,
+   4361,
+   714,
+   46
+  ]
+ },
+ "file": {
+  "h": 932,
+  "step": [
+   23,
+   377,
+   714,
+   356
+  ],
+  "btn": [
+   44,
+   603,
+   673,
+   58
+  ]
+ },
+ "fileName": "etch-dqwh8aq7.recovery.json",
+ "file2": {
+  "h": 1110,
+  "step": [
+   23,
+   377,
+   714,
+   534
+  ],
+  "btn": [
+   44,
+   603,
+   673,
+   58
+  ],
+  "choose": [
+   44,
+   686,
+   673,
+   153
+  ]
+ },
+ "pay": {
+  "h": 1393,
+  "step": [
+   23,
+   377,
+   714,
+   817
+  ]
+ },
+ "recover": {
+  "h": 930,
+  "choose": [
+   23,
+   421,
+   714,
+   142
+  ],
+  "stored": [
+   23,
+   657,
+   714,
+   74
+  ]
+ },
+ "recover2": {
+  "h": 1698,
+  "job": [
+   23,
+   855,
+   714,
+   243
+  ],
+  "choose": [
+   23,
+   421,
+   714,
+   142
+  ]
+ }
+}
