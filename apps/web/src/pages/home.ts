@@ -1,5 +1,5 @@
 import css from "../home.css" with { type: "text" };
-import { bird } from "../content/bird";
+import { bird, ETCHED } from "../content/bird";
 import { copy } from "../content/copy";
 import { bytes, fill, int, kb, percent, sats, size, usd } from "../lib/format";
 import { priceOf } from "../lib/price";
@@ -29,6 +29,7 @@ export function home(ctx: Ctx): View {
   // ---- the parts of the page
   const up = uploadBox(ctx, (id) => ctx.go(`/etch?model=${id}`));
   const price = region("price", { role: "status" });
+  const proof = region("proof", { role: "status" });
   const token = region("contract");
   const input = h("input", { type: "text", id: "prompt-home", class: "prompt__input", value: c.prompt, maxlength: 200, autocomplete: "off" });
   const run = h("button", { class: "btn prompt__run", type: "submit", disabled: true, "data-action": "run" }, c.run);
@@ -65,7 +66,7 @@ export function home(ctx: Ctx): View {
   const el = h("div", { class: "home" },
     h("section", { class: "hero", "data-bg": "paper", "data-section": "hero" },
       h("div", { class: "stage" }, h("img", { class: "poster", src: "/robin.webp", alt: "", width: 960, height: 1200, decoding: "async" }), p("hint", touch ? text.hintTouch : text.hint)),
-      h("div", { class: "col" }, h("h1", { tabindex: "-1" }, c.h1), p("sub", c.sub), h("div", { class: "rule", "aria-hidden": "true" }), about, form,
+      h("div", { class: "col" }, h("h1", { tabindex: "-1" }, c.h1), p("sub", c.sub), h("div", { class: "rule", "aria-hidden": "true" }), about, proof.el, form,
         h("div", { class: "pay" }, up.el, h("div", { class: "cost" }, price.el, show)))),
     sec("paper", "shrink", "", st(), tx(h2("shrink", c.shrinkTitle), p("", c.shrink1), p("", c.shrink2), h("div", { class: "size" }, sizeNow, after))),
     sec("blue", "boxes", "wide", tx(h2("boxes", c.boxesTitle), p("", c.boxes), count), st()),
@@ -200,6 +201,20 @@ export function home(ctx: Ctx): View {
   });
   const state2 = new MutationObserver(open); state2.observe(up.el, { attributes: true, attributeFilter: ["data-state"] });
 
+  // ---- the proof: the bytes that run here, read again from Bitcoin by this browser. Without an answer, the page claims nothing.
+  async function prove(mine: Uint8Array) {
+    try {
+      const { network, etchId } = ETCHED;
+      const item = await ctx.api.galleryItem(etchId);
+      if (item.network !== network || !item.manifestId || !item.heights.first) return;
+      const { readFromChain, sources } = await import("../lib/chain");
+      proof.set("busy", () => p("proof", c.chainChecking));
+      const r = await readFromChain(item.manifestId, sources(network, ctx.api.base), { signal: end.signal });
+      if (r.bytes.length !== mine.length || r.bytes.some((x, i) => x !== mine[i])) return proof.clear();
+      proof.set("same", () => p("proof", fill(c.chainSame, { BLOCK: int(item.heights.first ?? 0) }), " ", link(`/m/${etchId}`, c.chainLink)));
+    } catch { proof.clear(); }
+  }
+
   // ---- the model, then the drawing. The text is on the screen before this starts.
   let sizeText = "", boxText = "";
   void (async () => {
@@ -224,6 +239,7 @@ export function home(ctx: Ctx): View {
       b.kept = l.params; b.bytes = l.bytes; counted();
       note.textContent = ""; state("ready");
       void write();
+      void prove(file);
     } catch (e) {
       if (end.signal.aborted) return;
       note.textContent = fill(c.failed, { REASON: reason(e) }); state("failed"); about.hidden = true;

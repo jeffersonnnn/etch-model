@@ -10,6 +10,9 @@ export const copy = {
   home: {
     h1: "Put your AI model on Bitcoin",
     sub: "Upload a small language model. We shrink it, cut it into pieces and write each piece into a Bitcoin block. After that, anyone can open a page that reads the pieces back from the chain and runs the model in their browser.",
+    chainChecking: "Reading the same file back from Bitcoin to compare it.",
+    chainSame: "Your browser just read this file back from Bitcoin block {BLOCK}, and every byte matches.",
+    chainLink: "See the pieces",
     birdNote: "This story model about a small bird is running in your browser right now. It has {PARAMS}, and the whole file is {KB} KB.",
     promptLabel: "Start a story",
     prompt: "Once there was a small bird who",
