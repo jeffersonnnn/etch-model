@@ -1,0 +1,10 @@
+**
+!packages/btc/package.json
+!packages/btc/bun.lock
+!packages/btc/src
+!apps/server/package.json
+!apps/server/bun.lock
+!apps/server/tsconfig.json
+!apps/server/src
+!apps/server/fonts
+!apps/web/dist

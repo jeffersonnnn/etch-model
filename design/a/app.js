@@ -100,7 +100,7 @@ function tamper(i) {
 }
 let rate = facts.feeRate; const cr = $("#cr");
 [1, 2, 5].forEach(r => { const b = el("button", { type: "button", textContent: r + " sat/vB" }); b.setAttribute("aria-pressed", r === rate); b.onclick = () => { rate = r; $$("#cf button").forEach(x => x.setAttribute("aria-pressed", x === b)); cost(); }; $("#cf").append(b); });
-let shown = 0, aim = 0; function cost() { const v = cr.value / 100, n = Math.round(260032 * (30e6 / 260032) ** v / 1e3) * 1e3, p = price(n * perParam, rate); cr.style.setProperty("--v", v * 100 + "%"); cr.setAttribute("aria-valuetext", int(n) + " parameters"); $("#cp").textContent = int(n); $("#cm").textContent = usd(p.minerUsd); $("#cs").textContent = usd(p.serviceUsd); $("#cn").textContent = p.pieces; aim = p.usd; if (reduced || !shown) $("#cb").textContent = usd(shown = aim); if (scene) scene.alive.cost = Math.max(1, Math.min(N, p.pieces)); costN = Math.max(1, Math.min(N, p.pieces)); dirty = true; }
+let shown = 0, aim = 0; function cost() { const v = cr.value / 100, n = Math.round(260032 * (30e6 / 260032) ** v / 1e3) * 1e3, p = price(n * perParam, rate); cr.style.setProperty("--v", v * 100 + "%"); cr.setAttribute("aria-valuetext", int(n) + " parameters"); $("#cp").textContent = int(n); $("#cm").textContent = usd(p.minerUsd); $("#cs").textContent = usd(p.serviceUsd); $("#cn").textContent = p.pieces; aim = p.usd; if (reduced || !shown || !scene) $("#cb").textContent = usd(shown = aim); if (scene) scene.alive.cost = Math.max(1, Math.min(N, p.pieces)); costN = Math.max(1, Math.min(N, p.pieces)); dirty = true; }
 let costN = 8; cr.oninput = cost; cost();
 const gal = [[facts.birdName, facts.birdParams, "Etched with this engine"], ["Harbour weather", 1.2e6], ["Chess openings", 4.8e6], ["Night bus poems", 2.6e6], ["Soup recipes", 7.5e6], ["Moth names", 6e5]];
 gal.forEach(([n, p], i) => { const b = el("button", { type: "button" }, el("span", { className: "tag", textContent: i ? "Sample" : "Running above" }), el("b", { textContent: n }), el("small", { textContent: int(p) + " parameters" }), el("small", { textContent: (i ? "about " : "") + size(p * perParam) })); b.setAttribute("aria-pressed", !i);
@@ -123,6 +123,7 @@ function heroRect() { const r = geo[0].r; if (r.length < 2) return { ...r[0], y:
 let bar1 = -1;
 function dom() {
   const P = scene.P, k = scr.k;
+  if (shown !== aim) { shown += (aim - shown) * .22; if (Math.abs(aim - shown) < .02) shown = aim; $("#cb").textContent = usd(shown); }
   if (k <= 2) { const q = k === 1 ? ss(.16, .85, scr.p) : k === 2 ? 1 : 0, v = facts.birdBytesBefore * (facts.birdBytes / facts.birdBytesBefore) ** q; $("#szo").textContent = int(v) + " bytes"; $("#szb").style.setProperty("--r", (v / facts.birdBytesBefore * 100).toFixed(1)); }
   if (film) { const t = scene.filmTime; fill(filmBoxes, P.etch); const n = P.etch.filter(x => x > .995).length; say(t < 2.4 ? "Cutting the model into pieces" : n < 8 ? `Writing piece ${n + 1} of 8 into its block` : t < 13 ? "Every piece is in a block" : t < 15.3 ? "Reading the pieces back" : t < 17.4 ? "Checking each hash" : "Running again"); if (t > 19.1 || (t > 0 && !scene.filmTime)) end(); }
   if (k === 2) { fill(boxes, P.etch); const n = P.etch.filter(x => x > .995).length; if (n !== bar1) { bar1 = n; $("#bn").textContent = n ? `Example with eight pieces: ${n} in a block` : "Example with eight pieces. Scroll to fill the boxes."; } }
@@ -130,7 +131,14 @@ function dom() {
 }
 function start() {
   scene.alive.cost = costN; document.body.classList.remove("flat"); measure(); document.body.classList.add("live"); let last = performance.now();
-  const loop = now => { requestAnimationFrame(loop); if (document.hidden || window.__hold) { last = now; return; } if (reduced && !dirty) return; const dt = Math.min(.1, (now - last) / 1000); last = now; ys += (scrollY - ys) * (reduced ? 1 : 1 - Math.exp(-9 * dt)); if (Math.abs(scrollY - ys) < .2) ys = scrollY; scene.scroll = frameState(); dirty = false; scene.frame(dt || .016); dom(); };
+  // 60 frames a second at most, 30 when nothing but the idle drift moves, none when the tab or the window is hidden
+  let seen = 0, lost = false; const wake = () => seen = performance.now(); ["scroll", "pointermove", "pointerdown", "keydown"].forEach(e => addEventListener(e, wake, { passive: true })); wake();
+  const gl = $("#gl"); gl.addEventListener("webglcontextlost", e => { e.preventDefault(); lost = true; if (film) end(); document.body.classList.remove("live"); document.body.classList.add("flat"); measure(); });
+  const loop = now => {
+    if (lost) return; requestAnimationFrame(loop); if (document.hidden || window.__hold) { last = now; return; } if (reduced && !dirty) return;
+    const busy = film || scr.t > 0 || scr.k === 0 || scr.k === 8 || now - seen < 2500 || dirty; if (now - last < (busy ? 14.5 : 31)) return;
+    const dt = Math.min(.1, (now - last) / 1000); last = now; ys += (scrollY - ys) * (reduced ? 1 : 1 - Math.exp(-9 * dt)); if (Math.abs(scrollY - ys) < .2) ys = scrollY; dirty = false; scene.scroll = frameState(); scene.frame(dt || .016, busy); dom();
+  };
   requestAnimationFrame(loop); if (reduced) addEventListener("scroll", () => dirty = true, { passive: true });
   if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
 }

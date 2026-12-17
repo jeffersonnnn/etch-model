@@ -65,7 +65,10 @@ export function world(env: Record<string, string> = {}, o: { root?: string; chai
   const upload = async (files: [string, string, Uint8Array | string][]) => {
     const f = new FormData();
     for (const [field, name, data] of files) f.append(field, new Blob([data as any]), name);
-    const r = await req("/api/models", { method: "POST", body: f });
+    const made = new Response(f); // a test request gets no length by itself
+    const type = made.headers.get("content-type")!;
+    const raw = await made.arrayBuffer();
+    const r = await req("/api/models", { method: "POST", body: raw, headers: { "content-type": type, "content-length": String(raw.byteLength) } });
     return { status: r.status, j: (await r.json()) as any };
   };
   return { ...s, cfg, root, env, chain, t, net, balances, req, get, post, upload, again: () => world(env, { root, chain }) };

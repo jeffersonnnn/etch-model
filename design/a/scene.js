@@ -32,10 +32,11 @@ function film(t) {
 const themed = (p, n, o = {}) => ({ ...p, A: STAGE[n][0], B: STAGE[n][1], ...o });
 
 export function createScene(canvas, { pins, etch, mobile, reduced }) {
-  const R = new THREE.WebGLRenderer({ canvas, antialias: mobile, powerPreference: "high-performance" });
-  let dpr = Math.min(devicePixelRatio || 1, mobile ? 1.75 : 1.5);
+  const R = new THREE.WebGLRenderer({ canvas, antialias: mobile });
+  let dpr = Math.min(devicePixelRatio || 1, 1.5);
   R.toneMapping = THREE.NeutralToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
-  const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .5, 120), U = { uT: { value: 0 }, uQ: { value: 0 } };
+  const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .5, 120), U = { uT: { value: 0 }, uQ: { value: 0 }, uN: { value: null } };
+  { const n = 32, d = new Uint16Array(n ** 3); let k = 7; for (let i = 0; i < d.length; i++) { k = (Math.imul(k, 1664525) + 1013904223) >>> 0; d[i] = THREE.DataUtils.toHalfFloat(k / 4294967296); } const t = new THREE.Data3DTexture(d, n, n, n); t.format = THREE.RedFormat; t.type = THREE.HalfFloatType; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.needsUpdate = true; U.uN.value = t; }
 
   // ---- studio: soft boxes and strip lights, baked to an environment map
   {
@@ -46,7 +47,7 @@ export function createScene(canvas, { pins, etch, mobile, reduced }) {
     const g = new THREE.PMREMGenerator(R); S.environment = g.fromScene(st, .025).texture; g.dispose();
   }
   S.environmentIntensity = .78;
-  const sun = new THREE.DirectionalLight("#fff1d8", 2.05); sun.castShadow = true; sun.shadow.mapSize.setScalar(mobile ? 1024 : 2048); sun.shadow.radius = 5; sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; S.add(sun, sun.target);
+  const sun = new THREE.DirectionalLight("#fff1d8", 2.05); sun.castShadow = true; sun.shadow.mapSize.setScalar(mobile ? 1024 : 1536); sun.shadow.radius = 5; sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; S.add(sun, sun.target);
   const rim = new THREE.DirectionalLight("#ffd9e2", .8); S.add(rim, rim.target);
 
   // ---- backdrop and floor
@@ -60,7 +61,7 @@ export function createScene(canvas, { pins, etch, mobile, reduced }) {
 
   // ---- materials
   const NOISE = `float h1(float n){return fract(sin(n*127.1)*43758.5453);}float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
-  float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
+  uniform highp sampler3D uN;float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return texture(uN,(i+f+.5)/32.).r;}`;
   const hook = (m, { vdecl = "", vert = "", fdecl = "", color = "", normal = "", rough = "", emis = "", uni = {}, key }) => {
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, U, uni);
@@ -201,7 +202,7 @@ export function createScene(canvas, { pins, etch, mobile, reduced }) {
       vertexShader: "varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}",
       fragmentShader: `varying vec2 v;uniform sampler2D t,z;uniform vec2 px;uniform float f,ap,n,r,uT;
       float D(vec2 u){float d=texture2D(z,u).r;return n*r/(r-d*(r-n));}float C(float d){return clamp(abs(1./f-1./d)*ap*210.-1.1,0.,9.);}
-      void main(){float d0=D(v),c0=C(d0);vec3 a=texture2D(t,v).rgb;float w=1.;float mr=clamp(c0*1.25,2.2,9.);if(ap>.02){float g=6.2831*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));for(int i=1;i<24;i++){float R=sqrt(float(i)/24.)*mr;float q=float(i)*2.39996+g;vec2 u=v+vec2(cos(q),sin(q))*R*px;float d=D(u),c=C(d);if(d>d0)c=min(c,c0*1.6);float m=smoothstep(R-.8,R+.8,c);a+=min(texture2D(t,u).rgb,vec3(6.))*m;w+=m;}}
+      void main(){float d0=D(v),c0=C(d0);vec3 a=texture2D(t,v).rgb;float w=1.;float mr=clamp(c0*1.25,2.2,9.);if(ap>.02){float g=6.2831*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));for(int i=1;i<18;i++){float R=sqrt(float(i)/18.)*mr;float q=float(i)*2.39996+g;vec2 u=v+vec2(cos(q),sin(q))*R*px;float d=D(u),c=C(d);if(d>d0)c=min(c,c0*1.6);float m=smoothstep(R-.8,R+.8,c);a+=min(texture2D(t,u).rgb,vec3(6.))*m;w+=m;}}
       a/=w;gl_FragColor=vec4(a,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\ngl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23))+uT)*43758.5)-.5)*.012;}` }) };
     const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post.m); q.frustumCulled = false; post.s.add(q);
   }
@@ -235,9 +236,9 @@ export function createScene(canvas, { pins, etch, mobile, reduced }) {
   const damp = (a, b, l, dt) => mix(a, b, 1 - Math.exp(-l * dt));
   function burst(p, n, sp0) { for (let i = 0; i < n; i++) { const s = sp[sn++ % NS]; s.l = 1; s.m = .7 + Math.random() * .9; s.p.copy(p); s.v.set(Math.random() - .35, Math.random() * .9 - .1, .35 + Math.random() * .8).normalize().multiplyScalar(sp0 * (.35 + Math.random())); } }
   let slow = 0, fc = 0;
-  function frame(dt) {
+  function frame(dt, busy = true) {
     const rdt = dt; dt = Math.min(dt, .05); time += dt; U.uT.value = time;
-    if (!reduced && fc++ > 60) { slow = mix(slow, rdt, .04); if (slow > .024 && dpr > 1) { dpr = Math.max(1, dpr - .25); slow = .016; size(); } }
+    if (!reduced && busy && fc++ > 60) { slow = mix(slow, rdt, .04); if (slow > .026 && dpr > .75) { dpr = Math.max(.75, dpr - .25); slow = .016; fc = 0; size(); } }
     // target pose
     const a = sec[scr.k](scr.p), bb = scr.t > 0 && scr.k < 8 ? sec[scr.k + 1](scr.p2) : null; P = bb ? lerpP(a, bb, scr.t) : a; let rect = scr.rectB && bb ? lerpR(scr.rectA, scr.rectB, scr.t) : scr.rectA;
     if (filmOn) { if (!reduced) filmT += dt; if (filmT > FILM) filmOn = false; }

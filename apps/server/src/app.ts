@@ -109,7 +109,7 @@ export function createApp(cfg: Config, deps: Deps = {}) {
   app.post("/api/models", async (c) => {
     const multi = /^multipart\/form-data\b/i.test(c.req.header("content-type") ?? "");
     take(c, "models", cfg.uploadsPerHour);
-    const made = multi ? await models.upload(c.req.raw) : models.fromHub((await body(c)).hf);
+    const made = multi ? await models.upload(c.req.raw, c.var.ip) : models.fromHub((await body(c)).hf);
     return c.json(models.view(made), 201);
   });
   app.get("/api/models/:id", (c) => polled(c, models.view(id(c))));

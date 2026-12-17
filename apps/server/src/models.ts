@@ -23,6 +23,7 @@ export function tidy(v: unknown, depth = 0): unknown {
 
 export class Models {
   private reserved = new Map<string, number>();
+  private uploading = new Set<string>(); // one upload for one client at a time
   private sizeCache = { at: -Infinity, n: 0 };
   private fetching: Promise<unknown>[] = [];
   private dir: Record<"queue" | "run" | "src" | "progress" | "out" | "done", string>;
@@ -47,7 +48,7 @@ export class Models {
   busy = () => this.d.db.query<{ n: number }, []>("SELECT count(*) n FROM models WHERE state IN ('receiving','fetching','queued','pressing')").get()!.n;
   private admit(id: string, bytes: number) {
     if (this.busy() >= this.d.cfg.queueMax) throw new UserError(503, "The queue is full. Try again in some minutes.", "queue_full");
-    if (this.reserved.size >= 4) throw new UserError(503, "Too many uploads run now. Try again in a minute.", "busy");
+    if (this.reserved.size >= 3) throw new UserError(503, "Too many uploads run now. Try again in a minute.", "busy");
     if (!this.hasRoom(bytes)) throw new UserError(507, "The server has no free space now. Try again later.", "disk_full");
     this.reserved.set(id, bytes);
   }
@@ -61,10 +62,13 @@ export class Models {
   }
   private src = (id: string) => path.join(this.dir.src, id);
 
-  async upload(req: Request): Promise<string> {
+  async upload(req: Request, ip: string): Promise<string> {
+    if (this.uploading.has(ip)) throw new UserError(429, "Your other upload still runs. Wait until it ends.", "busy");
     const id = newId();
     const length = Number(req.headers.get("content-length") ?? 0);
-    this.admit(id, length > 0 ? Math.min(length, this.d.cfg.maxUpload) : this.d.cfg.maxUpload);
+    if (!(length > 0)) throw new UserError(411, "The request must give its length.", "no_length");
+    this.admit(id, Math.min(length, this.d.cfg.maxUpload));
+    this.uploading.add(ip);
     try {
       this.insert(id, "receiving", "upload", null);
       fs.mkdirSync(this.src(id), { mode: 0o750 });
@@ -76,6 +80,7 @@ export class Models {
       this.d.db.query("DELETE FROM models WHERE id = ?").run(id);
       throw e;
     } finally {
+      this.uploading.delete(ip);
       this.release(id);
     }
   }

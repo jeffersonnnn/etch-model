@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "bun src/main.ts",
+    "start": "bun --smol src/main.ts",
     "admin": "bun src/admin.ts",
     "test": "bun test --timeout 60000 test",
     "typecheck": "../../packages/btc/node_modules/.bin/tsc --noEmit -p ."
