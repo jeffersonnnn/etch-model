@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1920, height=1080"><title>Etch a Model demo</title>
+<style>
+@font-face{font-family:Chonburi;src:url("assets/fonts/chonburi-400.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"Libre Franklin";src:url("assets/fonts/libre-franklin-500.woff2") format("woff2");font-weight:500}
+@font-face{font-family:"Libre Franklin";src:url("assets/fonts/libre-franklin-700.woff2") format("woff2");font-weight:700}
+*{box-sizing:border-box;margin:0}:root{--b:#14227f;--o:#ff5a1c;--p:#f5ccd0;--f:#fff1f1}html,body{width:1920px;height:1080px;overflow:hidden;background:var(--p)}
+#main{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--p);font:500 30px/1.35 "Libre Franklin",sans-serif;color:var(--b)}
+#bg,#reg{position:absolute;left:0;top:0}
+#win{position:absolute;left:220px;top:34px;width:1480px;height:880px;border:3px solid var(--b);background:var(--p);overflow:hidden;transform-origin:50% 100%}
+#bar{position:absolute;left:0;top:0;width:100%;height:44px;background:var(--b);display:flex;align-items:center;gap:11px;padding:0 18px;z-index:5;color:var(--f);font-weight:700;font-size:28px}#bar i{width:14px;height:14px;border-radius:50%;border:2.500px solid var(--p)}#bar b{margin-left:14px;position:relative;flex:1;height:34px;overflow:hidden}#bar b span{position:absolute;left:0;top:0;line-height:34px;white-space:nowrap}
+#view{position:absolute;left:0;top:44px;width:1474px;height:830px;overflow:hidden}
+.sheet{position:absolute;inset:0;overflow:hidden;background:var(--p)}.cam{position:absolute;left:0;top:0;width:1474px;height:829.125px;transform-origin:0 0}.cam video{position:absolute;left:0;top:0;width:1474px;height:830px}
+.edge{position:absolute;left:0;top:0;width:100%;height:4px;background:var(--b);z-index:4}
+#cur{position:absolute;left:0;top:0;width:50px;height:62px;z-index:6;transform-origin:10% 5%;opacity:0}
+#cut{position:absolute;right:34px;top:74px;z-index:7;background:var(--o);color:#1a1030;font:400 36px/1 Chonburi;padding:15px 22px 17px;opacity:0;transform-origin:50% 50%}
+.c{position:absolute;left:220px;top:922px;width:1480px;height:126px}.c h2{font:400 56px/1.15 Chonburi;white-space:nowrap;margin-left:104px}.c p{margin:2px 0 0 106px;font-size:29px;white-space:nowrap}.m{display:inline-block;overflow:hidden;padding:.1em .04em .22em;margin:-.1em -.04em -.22em;vertical-align:top}.w{display:inline-block}
+#plate{position:absolute;left:220px;top:932px;width:84px;height:84px;background:var(--b);color:var(--f);font:400 46px/80px Chonburi;text-align:center;z-index:3}
+#rail i{position:absolute;width:24px;height:24px;top:0;border:2px solid var(--b)}#rail{position:absolute;left:220px;top:1046px;height:24px;width:1480px}#hop{position:absolute;left:0;top:0;width:24px;height:24px;background:var(--o);transform-origin:50% 50%}
+#end{position:absolute;inset:0;z-index:20;background:var(--b)}#end canvas{position:absolute;left:0;top:0;width:1920px;height:1080px}#end .t{position:absolute;left:1010px;color:var(--p)}#end h1{top:200px;font:400 128px/1.12 Chonburi;white-space:nowrap}#end .row{top:692px;display:flex;align-items:center;gap:26px;font:400 70px/1.2 Chonburi;color:#ff7a45}#end img{width:100px;height:100px;outline:3px solid var(--p)}
+</style>
+<script src="assets/gsap.min.js"></script><script src="words.js"></script><script src="data.js"></script><script src="engrave.js"></script></head>
+<body><div id="main" data-composition-id="main" data-start="0" data-duration="59.5" data-width="1920" data-height="1080" data-fps="30">
+<canvas id="bg" class="waves"></canvas><canvas id="reg"></canvas>
+<div id="win"><div id="bar"><i></i><i></i><i></i><b><span id="u1">etchamodel.xyz</span><span id="u2"></span></b></div>
+<div id="view">
+<div class="sheet" id="s-home"><div class="cam"><video class="clip" id="v-home" muted playsinline src="assets/cap/home.mp4" data-start="0" data-duration="6.7" data-media-start="0.1" data-track-index="1"></video></div></div>
+<div class="sheet" id="s-report"><div class="cam"><video class="clip" id="v-report" muted playsinline src="assets/cap/report.mp4" data-start="6.2" data-duration="14.7" data-media-start="1.7" data-track-index="2"></video></div></div>
+<div class="sheet" id="s-form"><div class="cam"><video class="clip" id="v-form" muted playsinline src="assets/cap/form.mp4" data-start="20.4" data-duration="9.9" data-media-start="0.3" data-track-index="1"></video></div></div>
+<div class="sheet" id="s-file"><div class="cam"><video class="clip" id="v-file" muted playsinline src="assets/cap/file.mp4" data-start="29.9" data-duration="1.8" data-media-start="0.4" data-track-index="2"></video><video class="clip" id="v-file2" muted playsinline src="assets/cap/file2.mp4" data-start="31.7" data-duration="5.5" data-media-start="0" data-track-index="2"></video></div></div>
+<div class="sheet" id="s-pay"><div class="cam"><video class="clip" id="v-pay" muted playsinline src="assets/cap/pay.mp4" data-start="36.7" data-duration="4.8" data-media-start="0.5" data-track-index="1"></video></div></div>
+<div class="sheet" id="s-boxes"><div class="cam"><video class="clip" id="v-boxes" muted playsinline src="assets/cap/tboxes.mp4" data-start="41" data-duration="5.1" data-media-start="1.9" data-track-index="2"></video></div></div>
+<div class="sheet" id="s-model"><div class="cam"><video class="clip" id="v-model" muted playsinline src="assets/cap/tmodel.mp4" data-start="45.6" data-duration="1.6" data-media-start="3.6" data-track-index="1"></video><video class="clip" id="v-model2" muted playsinline src="assets/cap/tmodel.mp4" data-start="47.2" data-duration="8.6" data-media-start="15" data-track-index="1"></video></div></div>
+</div>
+<svg id="cur" viewBox="0 0 32 40"><path d="M3 2v29l7.500-6.500 5 12 6-2.600-5-11.700h10z" fill="#ff5a1c" stroke="#fff1f1" stroke-width="2.600" stroke-linejoin="round"/></svg><div id="cut">Time cut</div></div>
+<div id="plate">1</div><div id="caps"></div><div id="rail"></div>
+<div id="end" class="clip" data-start="55.1" data-duration="4.4" data-track-index="5"><canvas id="gl"></canvas><canvas id="ov"></canvas><h1 class="t">Put your AI<br>model on<br>Bitcoin</h1><div class="t row"><img id="mark" src="assets/mark.svg" alt=""><span id="url">etchamodel.xyz</span></div></div>
+<audio id="mix" src="assets/audio/mix.wav" data-start="0" data-duration="59.5" data-track-index="9" data-volume="1"></audio>
+</div><script src="kit.js"></script><script>window.__timelines = window.__timelines || {};</script><script src="demo.js"></script></body></html>

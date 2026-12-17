@@ -115,7 +115,7 @@ def press(a):
     rep = dict(method=method, bytes_before=src, bytes=len(raw), params=n0, params_kept=n1, bpp=round(len(raw) * 8 / n0, 3), text=kind,
                held_out_before=round(b, 4), held_out_after=round(h, 4), loss_rise=round(h / b - 1, 4), repeats_before=round(r0, 3), repeats_after=round(r1, 3),
                passed=bool(h / b - 1 <= LIMIT and r1 <= 1.5 * r0 + 0.05), sample_before=sample(w0, c0, tok0, prompt), sample_after=sample(w3, c3, t3, prompt),
-               tried=tried, arch=c0.arch, vocab=c.vocab, layers=c.layers, dim=c.dim, seconds=round(time.time() - T0))
+               prompt=prompt, tried=tried, arch=c0.arch, vocab=c.vocab, layers=c.layers, dim=c.dim, seconds=round(time.time() - T0))
     open(a.out, "wb").write(raw)
     if a.report: json.dump(rep, open(a.report, "w"), indent=1)
     say("done", **rep)

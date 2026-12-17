@@ -7,9 +7,9 @@ export async function lock() { for (;;) { try { mkdirSync(LOCK); held = true; re
 export function unlock() { if (held) { held = false; try { rmdirSync(LOCK); } catch {} } }
 process.on("exit", unlock); for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => process.exit(1));
 // run fn(ctx) with a browser under the lock. It stops by itself after `max` seconds, so other agents get the lock.
-export async function browse(fn, { w = 1280, h = 800, dpr = 2, profile, max = 225, gpu = true } = {}) {
+export async function browse(fn, { w = 1280, h = 800, dpr = 2, profile, max = 225, gpu = true, cast = false } = {}) {
   await lock(); let ctx, b; const timer = setTimeout(() => { console.log("time is up"); ctx?.close().finally(() => process.exit(2)); }, max * 1000);
-  const o = { viewport: { width: w, height: h }, deviceScaleFactor: dpr, acceptDownloads: true }, l = { headless: true, executablePath: process.env.BROWSER || "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser", args: ["--disable-extensions", "--renderer-process-limit=2", "--hide-scrollbars", ...(gpu ? ["--use-angle=metal"] : [])] };
+  const o = cast ? { viewport: null, acceptDownloads: true } : { viewport: { width: w, height: h }, deviceScaleFactor: dpr, acceptDownloads: true }, l = { headless: true, executablePath: process.env.BROWSER || "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser", args: ["--disable-extensions", "--renderer-process-limit=2", "--hide-scrollbars", ...(gpu ? ["--use-angle=metal"] : []), ...(cast ? [`--force-device-scale-factor=${dpr}`, `--window-size=${w},${h + 81}`] : [])] };
   try { if (profile) ctx = await chromium.launchPersistentContext(profile, { ...l, ...o }); else { b = await chromium.launch(l); ctx = await b.newContext(o); } const p = ctx.pages()[0] || await ctx.newPage(); p.on("pageerror", e => console.log("ERR", e.message)); p.on("console", m => m.type() === "error" && console.log("LOG", m.text().slice(0, 200))); return await fn(p, ctx); }
   finally { clearTimeout(timer); await ctx?.close().catch(() => {}); await b?.close().catch(() => {}); unlock(); }
 }

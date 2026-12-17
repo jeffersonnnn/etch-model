@@ -18,5 +18,6 @@
  "vocab": 353,
  "layers": 5,
  "dim": 64,
- "context": 256
+ "context": 256,
+ "prompt": "Once there was a small bird who"
 }

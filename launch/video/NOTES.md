@@ -4,7 +4,11 @@
 
 **The one claim:** you can put an AI model on Bitcoin and run it in a browser.
 
-## Change the words after the mainnet write
+## After the mainnet write: one command
+Run `node launch/video/tools/finish.mjs`. It stops if a part of the bird has no height. Then it fills in the words, renders both sizes (master and a file under 10 MB) and makes the GIFs 01 and 18.
+`film/data.js` already has the final bird (94,915 bytes, seeds 23 and 20).
+
+## Change the words by hand
 1. Open `film/words.js`. Fill in `block`, `bytes` and `cost`. Set `live` to `"mainnet"`.
 2. If `bird.etch` changed, copy it to `design/shared/` and run `node tools/build-data.mjs 15 4`. This makes new numbers, hashes and stories.
    Read the two stories in the output. Other seeds: `node tools/build-data.mjs list`.
@@ -85,3 +89,26 @@ Compare it with the live page before you post.
 
 Checked: frames of both upload files at 18 times, -14.0 LUFS, -1.9 dBTP, HyperFrames check with no errors. I measured the sound, but I did not hear it.
 The files are larger than the 10 MB of the launch kit, because thin lines need many bits.
+
+## Demo video (`demo/`, 59.5 s, 1920x1080, 30 frames a second)
+Source: `demo/` (HyperFrames), the recordings in `demo/assets/cap/` (not in git), `tools/build-demo-audio.mjs`, `tools/render-demo.sh`. The recorder is `../media/src/cap-demo.mjs`.
+
+Three directions: **the live page as a sheet in a press window (kept)**, a hand and a phone on a desk (cut, it needs a set that is not the product), only type and numbers (cut, a demo must show the product).
+Signature move: one orange piece hops from box to box on the rail, one hop for each step.
+
+| Lasseter principle | Place in the demo |
+|---|---|
+| Squash and stretch | The orange piece gets long in the hop and flat on the box. The "Time cut" stamp gets flat when it lands |
+| Timing | Light piece: a quick hop. Heavy end plate: a slow rise |
+| Anticipation | The piece goes down before it jumps. The pointer stops before it presses |
+| Staging | One control fills the window. One caption for each step |
+| Follow through and overlapping action | The window rings after each new sheet. The caption words come one after another, then the small line |
+| Straight ahead and pose to pose | The page recordings are straight ahead. The camera goes from pose to pose |
+| Slow in and slow out | All camera moves, sheet moves and scrolls |
+| Arcs | The pointer and the hop |
+| Exaggeration | The stamp starts at almost two times its size |
+| Secondary action | The window gives a little under each click. The bird blinks and opens its beak on the last card |
+| Appeal | The same paper, two inks and bird as the launch film |
+
+Figures: all from the recordings (1,056,540, 94,915, 2.92 bits, 4.6%, 15,632 sats, block 166,882 on testnet4, 127,709).
+Sound: Goldberg Variation 1, second half with its repeat (57.35 s to the end), and the same Kenney effects. Both CC0. Measured: -14.1 LUFS, -1.4 dBTP. I did not hear it.

@@ -1,6 +1,6 @@
 # Demo video: shot list and script
 
-State: written, not recorded. Record from the live URL when the new design is live. Never record the local app.
+State: recorded and cut on 2026-12-17. The table is the first plan. "What we made" below is the film. Never record the local app.
 Length 70 to 80 seconds, 1920x1080, captions on the screen, no voice. The words in **bold** are labels from `apps/web/src/content/copy.ts`.
 Check them on the live page on the day.
 
@@ -38,3 +38,23 @@ Check them on the live page on the day.
 Use the look of the launch film: pink paper, registration marks at the corners of the window, Chonburi captions.
 Push in on one control at a time (0.5 s, slow in and slow out) and hold while it changes. Make each caption change on the click, not before it.
 Music: Goldberg Variation 1, first half (0.28 s to 57 s, with its repeat), same CC0 recording, 12 dB lower than the effects of the clicks.
+
+## What we made (2026-12-17): `renders/demo-v3-10mb.mp4`, 59.5 s
+| Step | Recording | Video time |
+|---|---|---|
+| 1 Run the bird | etchamodel.xyz | 0 |
+| 2 to 4 Sizes, both samples, run the small version | etchamodel.xyz, report ca15a134... | 6.2 |
+| 5, 6 Name, full price | etchamodel.xyz, a live quote of 15,632 sats | 20.4 |
+| 7 Key and recovery file | etchamodel.xyz. The button was pressed one time. Time cut | 29.9 |
+| 8 Pay step | etchamodel.xyz, same job, same 15,632 sats. Not paid. The QR code and the address are covered in the page | 36.7 |
+| 9, 10 Boxes, model page | Finished testnet4 job 6cf8c126..., with the test notice and a label in the window bar. Time cut | 41.0 |
+| End card | The engraved bird, negative | 55.2 |
+
+The upload and the press lines (shots 2 and 3) are not in the film: the report page opens on a finished model.
+The page line 'Both were asked to continue "Once upon a time"' is wrong for this report, so the camera keeps it out of the picture (it passes in one scroll).
+
+**Mainnet version of steps 9 and 10, when the bird is in a block:**
+1. Run `PROF=<empty folder> node launch/media/src/cap-demo.mjs boxes model`. Copy `boxes.mp4` and `model.mp4` to `demo/assets/cap/`.
+2. In `demo/words.js`, set `live` to `"mainnet"`. In `demo/index.html`, change `tboxes.mp4` to `boxes.mp4` and `tmodel.mp4` to `model.mp4`.
+3. Set `data-media-start` of the two model clips from the marks in `model.json`. Check the camera frames in `demo/demo.js` with `npx hyperframes snapshot`.
+4. Run `tools/render-demo.sh <new name>`.

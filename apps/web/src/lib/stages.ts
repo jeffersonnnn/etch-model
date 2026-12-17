@@ -35,4 +35,4 @@ export function steps(m: ModelView): Step[] {
   return out;
 }
 /** The press asks both versions the same thing. The prompt is fixed for each kind of text. */
-export const samplePrompt = (m: ModelView) => (m.report?.text === "general" ? "The history of" : "Once upon a time");
+export const samplePrompt = (m: ModelView) => (m.report?.prompt ?? (m.report?.text === "general" ? "The history of" : "Once upon a time"));

@@ -20,7 +20,6 @@ Voice: `launch/STYLE-X.md` (a default until the owner names a reference X accoun
 | `15,633 sats, about $7` | What the mainnet etch of the bird cost, in sats | The mainnet transactions |
 | `[MAINNET_BLOCK]` | Block height of the bird on mainnet | The bird's model page |
 | `[MAINNET_PAGE_LINK]` | Link to the bird's on-chain page on an ordinals explorer | The bird's model page |
-| `[HF_EXAMPLE]` | A Hub model that went through the live site, as owner/name (post 11) | A live run |
 
 ## Posting order
 
@@ -51,7 +50,7 @@ Put a small AI model on Bitcoin. We shrink it, write it in pieces, and a page re
 | Media | `launch/video/demo.mp4` (demo video) |
 | Kind | how-to |
 | Post when | after mainnet opens |
-| Alt text | Screen recording of the live site: a model file is uploaded, shrunk, paid for and written to Bitcoin, and then it runs on its own page. |
+| Alt text | Screen recording of the site: the sizes before and after, the price, the recovery file, the boxes of a test network job, and a model that runs on its own page. |
 
 ### X native
 
@@ -253,7 +252,7 @@ Give it a first line and post what it wrote: etchamodel.xyz
 ```text
 1,056,540 bytes went in and 127,709 came out, and it still tells stories.
 
-That's a real run of stories260K through our live site. Miners charge for every byte, so a file that's 8.3 times smaller is a much smaller bill.
+That's a real run of stories260K through our test site. Miners charge for every byte, so a file that's 8.3 times smaller is a much smaller bill.
 
 **Where the bytes went**
 
@@ -282,7 +281,7 @@ See what your model shrinks to before you pay anything: etchamodel.xyz/etch
 ```text
 1,056,540 bytes went in and 127,709 came out, and it still tells stories.
 
-That's a real run of stories260K through our live site. Miners charge for every byte, so a file that's 8.3 times smaller is a much smaller bill.
+That's a real run of stories260K through our test site. Miners charge for every byte, so a file that's 8.3 times smaller is a much smaller bill.
 
 𝗪𝗵𝗲𝗿𝗲 𝘁𝗵𝗲 𝗯𝘆𝘁𝗲𝘀 𝘄𝗲𝗻𝘁
 
@@ -868,7 +867,7 @@ If your model already lives on the Hub, our server can fetch it from there. You 
 
 **From a link to a small file**
 
-1. Copy the model's address, or just the owner/name part. For example: [HF_EXAMPLE]
+1. Copy the model's address, or just the owner/name part. For example: nickypro/tinyllama-15M
 2. Paste it at etchamodel.xyz/etch and press "Fetch it".
 3. We download the weights, config.json and tokenizer.json, and the press starts.
 4. Keep the link to the page if you want to leave. It finds your model again.
@@ -900,7 +899,7 @@ If your model already lives on the Hub, our server can fetch it from there. You 
 
 𝗙𝗿𝗼𝗺 𝗮 𝗹𝗶𝗻𝗸 𝘁𝗼 𝗮 𝘀𝗺𝗮𝗹𝗹 𝗳𝗶𝗹𝗲
 
-1. Copy the model's address, or just the owner/name part. For example: [HF_EXAMPLE]
+1. Copy the model's address, or just the owner/name part. For example: nickypro/tinyllama-15M
 2. Paste it at etchamodel.xyz/etch and press "Fetch it".
 3. We download the weights, config.json and tokenizer.json, and the press starts.
 4. Keep the link to the page if you want to leave. It finds your model again.
@@ -1496,7 +1495,7 @@ The video shows the step where you save it. Or just try it: etchamodel.xyz/etch
 | Media | `launch/media/20-what-fits.mp4` (motion video) |
 | Kind | story |
 | Post when | after mainnet opens |
-| Alt text | Captioned animation that sorts model cards into two trays, accepted and turned away, and ends on the upload box of the live site. |
+| Alt text | Captioned animation that sorts model cards into accepted and turned away, and ends on the upload box of the live site. |
 
 ### X native
 

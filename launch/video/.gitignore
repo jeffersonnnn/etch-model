@@ -2,3 +2,7 @@ renders/
 film-tall/
 audio-src/premix.wav
 .hyperframes/
+demo/assets/cap/
+demo/data.js
+demo/engrave.js
+demo/assets/audio/

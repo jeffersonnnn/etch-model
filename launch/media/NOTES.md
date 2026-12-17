@@ -12,12 +12,13 @@ Without `birdBytes` and `mainnetBlock`, files 01 and 18 go to `drafts/`.
 
 | File | State | Needs |
 |---|---|---|
-| 02, 06, 08, 13, 15, 17 (PNG) | Done | 13 and 17 again after the final bird |
-| 03, 07, 10, 14, 20 (MP4, no sound) | Done | 20 again when `site` is known |
-| 09 (GIF) | Done | Optional: record again after the final bird |
-| 01, 18 (GIF) | Draft made, command tested | `birdBytes`, `mainnetBlock`, `birdCost` |
+| 02, 06, 08, 15, 17 (PNG) | Done | Nothing |
+| 13 (PNG) | Done again for mainnet | Nothing |
+| 03, 07, 10, 14 (MP4, no sound) | Done | Nothing |
+| 09 (GIF), 20 (MP4) | Done again from etchamodel.xyz | Nothing |
+| 01, 18 (GIF) | Draft made, command tested | `mainnetBlock`. `node launch/video/tools/finish.mjs` fills it in and makes them |
 | 05 (GIF) | Script tested on a job with one piece | `etchId` of a complete job with 3 pieces. Run it at each change of state |
-| 11 (GIF) | Script written, not tested | `hfExample` |
+| 11 (GIF) | Done | Nothing |
 | 16 (GIF) | Script written, not tested | `refundFile`, and `--send` for the last picture |
 | 04, 12, 19 | Not made | The owner decides about the paid service |
 
@@ -32,9 +33,11 @@ Without `birdBytes` and `mainnetBlock`, files 01 and 18 go to `drafts/`.
 | 07 | Eight word pieces of stories260K. Start: weights in `stories260K.bin`. End: integers and steps in the 127,709-byte file |
 | 08 | Live quote. The name and the text are as long as necessary to give the 43,192 sats of the posts |
 | 10 | A throwaway testnet4 job, not paid. Its quote is 43,195 sats, because the name is different |
-| 13 | The 12,053 bytes read from the witness of 1dd6294b...9i0 |
+| 09 | Live capture of etchamodel.xyz with the final bird |
+| 11 | A real run of nickypro/tinyllama-15M (MIT) on etchamodel.xyz, model 54096878945767f1fa042c3f08aed6f4: 30,389,560 to 3,812,400 bytes, 2.01 bits, +3.9% on held-out text. The wait before the last card is cut |
+| 13 | The 12,499 bytes read from the witness of ce1b55f4...b03 (mainnet block 980,555), the same as `packages/btc/work/engine-mainnet.js` |
 | 14 | A real 3 in the tensor 0.gate. The five costs come from the coder (`src/data.py`) |
-| 20 | The live upload box and its real answer to a file with the name model.pt |
+| 20 | The upload box of etchamodel.xyz and its real answer to a file with the name model.pt (`cap-box.mjs`) |
 
 ## Motion
 Three directions were possible: the engraving as the stage, the live page as the stage, only type. I kept the live page with paper objects that have weight, and engraved marks for 07 and 14. Signature move: a thing falls on the paper and gets flat.
@@ -59,7 +62,10 @@ Three directions were possible: the engraving as the stage, the live page as the
 Licences: Chonburi and Libre Franklin (SIL OFL), GSAP (standard licence, no cost). No music.
 
 ## Open points (2026-12-17)
-- The live press refused a new upload of stories260K.bin (model d97a05981f9335ccadea70d40f4495dc, held-out quality limit). The 127,709-byte result in 02, 03, 07, 08, 14 and 15 is from the run before it.
-- The live page says that the bird has 249,856 parameters. The launch film and `posts.md` use 260,032.
-- `design/shared/bird.etch` is not the file in testnet4 block 166,863. The size is the same, the SHA-256 is different.
+- 01 and 18 wait for the block of the bird.
+- 11: an earlier press run gave 3,781,061 bytes, 1.99 bits and +4.7% on the tuning text. The live run gave other numbers, and the GIF shows the live run.
+- 02 has the label "testnet4 site", but post 02 says "our live site". The run was on the testnet4 site. 03 and 10 have the same kind of label.
+- The mainnet press refused a new upload of stories260K.bin (held-out quality limit). The 127,709-byte result in 02, 03, 07, 08, 14 and 15 is from the run before it.
+- The alt text of post 20 speaks of two trays. The video has one upload box.
 - 10 does not show the newer recovery file, because that needs a paid job.
+- 17 is from the first run. The new token page was in a transition when the script took the picture.

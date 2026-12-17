@@ -23,11 +23,12 @@ begin();
 </script></body></html>''')
 file = lambda id, t, left, top, w=300, h=190, f=36: f'<div class="file" id="{id}" style="left:{left}px;top:{top}px;width:{w}px;height:{h}px;font-size:{f}px;transform-origin:50% 100%">{t}</div>'
 BOX = crop("box", "etch-empty", 22, 351, 716, 316, 63, 548, 1.333, "border-bottom:3px solid var(--b)")
-# ---- 20
+# ---- 20: the box and the refusal come from the mainnet site (cap-box.mjs)
+BOX20 = crop("box", "main-empty", 22, 289, 716, 316, 63, 548, 1.333, "border-bottom:3px solid var(--b)")
 page("20", "What fits", 1080, 1080, 16.2, "\n".join([
   cap("c1", 0, 4.9, "Llama and GPT-2<br>types"), cap("c2", 4.9, 5.2, "A .pt file can hold<br>code, so it stays out"), cap("c3", 10.1, 3, "Up to 30 million<br>parameters"), cap("c4", 13.1, 3.1, "Public and<br>permanent"),
-  file("f1", "llama2.c .bin", 390, 358), file("f2", ".safetensors", 350, 328, 380, 220, 44), BOX,
-  file("f3", "model.pt", 390, 358), '<div id="no"><div id="noin">' + crop("nop", "pt", 43, 898, 645, 72, 24, 22, 1.4) + '</div></div>',
+  file("f1", "llama2.c .bin", 390, 358), file("f2", ".safetensors", 350, 328, 380, 220, 44), BOX20,
+  file("f3", "model.pt", 390, 358), '<div id="no"><div id="noin">' + crop("nop", "main-pt", 43, 835.6, 645, 72, 24, 22, 1.4) + '</div></div>',
   '<div id="line"></div>', '<p id="perm">What you write stays on the chain. Nobody can edit it later, and anyone can read it.</p>', '<p id="site" class="disp"></p>']), '''
 say("#c1", 0, 4.9); say("#c2", 5.0, 10.1); say("#c3", 10.2, 13.1); say("#c4", 13.2);
 gsap.set("#f1", { y: -60, rotation: -4 }); gsap.set("#f2", { y: -760 }); gsap.set("#f3", { y: -760 }); gsap.set("#no", { opacity: 0 });
@@ -40,7 +41,7 @@ tl.fromTo("#no", { opacity: 0, scaleY: .2, scaleX: .9 }, { opacity: 1, scaleY: 1
 tl.to("#box", { y: -110, scale: 1.04, duration: .7, ease: "power3.inOut" }, 10.15); tl.fromTo("#line", { scaleX: 0 }, { scaleX: 1, duration: .6, ease: "power3.inOut" }, 10.9); tl.to("#line", { opacity: 0, duration: .15 }, 12.95);
 tl.to("#box", { y: 0, scale: 1, duration: .6, ease: "power3.inOut" }, 12.95); pop("#perm", 13.75, 40);
 if (window.VARS?.site) { $("#site").textContent = VARS.site + "/etch"; pop("#site", 14.2, 30); }
-gsap.set("#perm", { opacity: 0 });''', "From the testnet4 site", '''#no{position:absolute;left:64px;top:330px;width:952px;height:146px;background:var(--f);border:3px solid var(--o);transform-origin:50% 0}#line{position:absolute;left:76px;top:852px;width:582px;height:7px;background:var(--o);transform-origin:0 50%;transform:scaleX(0)}#perm{position:absolute;left:66px;top:262px;width:900px;font-size:38px;line-height:1.4}#site{position:absolute;left:66px;top:430px;font-size:54px;color:var(--od);opacity:0}''')
+gsap.set("#perm", { opacity: 0 });''', "From etchamodel.xyz", '''#no{position:absolute;left:64px;top:330px;width:952px;height:146px;background:var(--f);border:3px solid var(--o);transform-origin:50% 0}#line{position:absolute;left:76px;top:852px;width:582px;height:7px;background:var(--o);transform-origin:0 50%;transform:scaleX(0)}#perm{position:absolute;left:66px;top:262px;width:900px;font-size:38px;line-height:1.4}#site{position:absolute;left:66px;top:430px;font-size:54px;color:var(--od);opacity:0}''')
 # ---- 03
 ST = [(336, 50), (387, 50), (437, 50), (487, 50), (541, 68)]
 steps = "".join(crop(f"st{i}", "ready", 20, y, 620, h, 64, 290 + i * 118, 1.53, "mix-blend-mode:darken") for i, (y, h) in enumerate(ST))

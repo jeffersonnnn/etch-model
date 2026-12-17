@@ -1,1 +1,1 @@
-window.VARS={"site":null};
+window.VARS={"site":"etchamodel.xyz"};
