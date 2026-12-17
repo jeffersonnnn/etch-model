@@ -46,6 +46,7 @@ export class CoreSource implements ChainSource {
     const spent = await this.rpc<{ spendingtxid?: string }[]>("gettxspendingprevout", found.map(({ txid, vout }) => ({ txid, vout })));
     return found.filter((_, i) => !spent[i]!.spendingtxid);
   }
+  incrementalRate = async () => Math.round((await this.rpc<{ incrementalfee: number }>("getnetworkinfo")).incrementalfee * 1e8) / 1000;
   txHex = (txid: string) => this.rpc<string>("getrawtransaction", txid).catch(() => null);
   async broadcast(hex: string): Promise<string> {
     await this.rpc("sendrawtransaction", hex, 0);

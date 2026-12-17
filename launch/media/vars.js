@@ -3,7 +3,7 @@
 export default {
   live: "https://etch.2-24-46-80.sslip.io", // the site that the capture opens
   network: "testnet4",   // "mainnet" after the write. The pictures then lose the testnet4 label
-  site: null,            // the address people see, for example "etchamodel.com"
+  site: null,            // the address people see, for example "etchamodel.xyz"
   birdBytes: null,       // size of the final bird file in bytes, a number
   birdBpp: null,         // bits per parameter. null = birdBytes x 8 / 260,032
   birdCost: null,        // what the mainnet write cost, in sats, a number

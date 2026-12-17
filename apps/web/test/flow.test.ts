@@ -110,9 +110,9 @@ describe("money", () => {
   test("refund before the job is signed, also with the file from before the payment", async () => {
     const k = await setup();
     const { etch, f } = await begin(k);
-    expect(await etch.planRefund(1)).toBeNull();
+    expect((await etch.planRefund(1)).sweep).toBeNull();
     pay(k.w, f.payAddress, 2500);
-    const plan = (await etch.planRefund(1))!;
+    const plan = (await etch.planRefund(1)).sweep!;
     expect(plan.value).toBe(2500 - plan.fee);
     await etch.applyRefund(plan);
     expect(await refundOuts(k)).toBe(plan.value);
@@ -123,7 +123,7 @@ describe("money", () => {
     const { etch, f } = await begin(k);
     pay(k.w, f.payAddress, f.quote.total);
     await etch.refresh();
-    const plan = (await etch.planRefund(5))!;
+    const plan = (await etch.planRefund(5)).sweep!;
     expect(plan.value).toBeGreaterThan(0);
     await etch.applyRefund(plan);
     // The fake chain has no fee rule for replacements. On a real node the refund wins, because it pays more than all it removes.

@@ -14,6 +14,10 @@ export interface ChainSource {
   utxos(address: string): Promise<Utxo[]>;
   txHex(txid: string): Promise<string | null>;
   broadcast(hex: string): Promise<string>;
+  /** sat/vB that a replacement must add for its own size. Core 30+ asks for 0.1, older nodes for 1. */
+  incrementalRate?(): Promise<number>;
+  /** True when payments came to this address and every one of them is spent, as one API sees it. */
+  emptied?(address: string): Promise<boolean>;
 }
 
 export type Line = { vsize: number; fee: Sats };

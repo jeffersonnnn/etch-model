@@ -5,7 +5,7 @@ Start: 2026-12-17 10:52 WAT. Owner answers: 11:20 WAT. Deadline: 5 hours of work
 **Pitch:** Upload a small AI model. We write it to Bitcoin in pieces, and a page runs it from the chain.
 
 ## Owner decisions (2026-12-17)
-- Name: Etch a Model. Ticker: $ETCH. Domain: etchamodel.com and X @etchamodel (both free on 2026-12-17; owner buys and registers).
+- Name: Etch a Model. Ticker: $ETCH. Domain: etchamodel.xyz and X @etchamodel (both free on 2026-12-17; owner buys and registers).
 - Service fee: 15% of the miner fee, minimum 3,000 sats. Holders of 1,000,000 $ETCH pay no service fee and vote.
 - pump.fun creator fee: 0.5%. Custom pair PINO 6d9fD5SxvN4DAG4SHQD8pebm8TM6XeSbYezPDjdapump. The owner launches.
 - VPS: a 4 GB swap file is approved. Nothing else on the server changes.

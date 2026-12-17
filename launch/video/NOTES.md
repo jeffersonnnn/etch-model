@@ -32,7 +32,7 @@ Signature move: the loupe on the breast of the bird grows until the whole frame 
 | 12.1 to 18.8 | Down to a blue sheet. The eye is cut first, then one box for each sixteenth note | Write each piece into a Bitcoin block. |
 | 18.8 to 22.9 | Pieces land on their orange proofs. Piece 13 is refused and replaced | Read them back. Check every hash. One wrong byte and it will not run. |
 | 22.9 to 26.5 | The page was in a browser. The bird writes again | It runs in your browser. |
-| 26.5 to 30.9 | Negative plate | Put your AI model on Bitcoin. etchamodel.com |
+| 26.5 to 30.9 | Negative plate | Put your AI model on Bitcoin. etchamodel.xyz |
 
 ## Lasseter's principles: where each one is
 | Principle | Place in the film |

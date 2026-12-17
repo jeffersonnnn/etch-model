@@ -1,7 +1,6 @@
 // /etch/:id: recovery file, payment and progress. Everything on it comes from Etch.refresh(), so a reload is safe.
-import { EsploraSource, ESPLORA, type RecoveryFile } from "@etch/btc";
+import { EsploraSource, ESPLORA, type ChainSource, type RecoveryFile } from "@etch/btc";
 import { copy } from "../content/copy";
-import { publicRate } from "../lib/actions";
 import { Etch, type State } from "../lib/etch";
 import { clock, fill, int, rate, sats } from "../lib/format";
 import { explorer } from "../lib/network";
@@ -13,7 +12,7 @@ import { feePanel, payTo, refundPanel } from "./job-actions";
 import { boxes, pageHead, problemBox, type BoxView, type Ctx, type View } from "./parts";
 import { btn, download, emit, h, link, p, reason, region, status, inscriptionLink } from "./ui";
 
-export const chainFor = (n: Network) => new EsploraSource(n === "regtest" ? ["http://127.0.0.1:1"] : ESPLORA[n]);
+export const chainFor = (n: Network): ChainSource => n === "regtest" ? Object.assign(new EsploraSource(["http://127.0.0.1:1"]), { emptied: undefined }) : new EsploraSource(ESPLORA[n]); // regtest has no public API
 export const fileName = (f: RecoveryFile) => `etch-${f.payAddress.slice(-8)}${f.job ? `-v${f.job.rev + 1}` : ""}.recovery.json`;
 export const saveFile = (f: RecoveryFile, text: string) => download(fileName(f), text, "application/json");
 /** A file button. The text goes to `use`, and an error becomes a sentence under it. */
@@ -43,7 +42,6 @@ export function etchJob(ctx: Ctx, id: string): View {
   let volatile = false;
   const ready = openStore().then(({ store, kind }) => { volatile = kind === "memory"; etch = new Etch({ api: ctx.api, store, chain: chainFor }, id); });
   const loop = poll(async () => { await ready; draw(await etch.refresh(), await etch.file()); if (["final", "missing"].includes(etch.state.phase)) loop.stop(); }, 10_000);
-  const rateNow = async (n: Network) => (await ctx.api.fees().catch(() => null))?.rate ?? (await publicRate(n)) ?? 1;
 
   function words(s: State, f: RecoveryFile | null): (string | false | null)[] {
     const why = s.problem && !["missing", "offline"].includes(s.phase) ? fill(c.reason, { REASON: s.problem }) : null;
@@ -157,14 +155,15 @@ export function etchJob(ctx: Ctx, id: string): View {
     if (!s.view || (s.view.status === "waiting_for_payment" && s.phase !== "sending")) return progress.clear();
     const v = s.view;
     const all = [...v.pieces, v.manifest, v.page];
-    progress.set([f?.modelSha256, all.map((b) => [b.state, b.height, b.txid])], () => {
+    const stopped = s.phase === "refunded" || s.phase === "cancelled";
+    progress.set([stopped, f?.modelSha256, all.map((b) => [b.state, b.height, b.txid])], () => {
       // A piece has its own hash. The list and the page get their hash late, so their squares come from the hash of the model.
       const seed = (b: Box) => (b.kind === "piece" ? v.manifest.json?.pieces[b.index]?.sha256 ?? f?.pieces[b.index]?.sha256 : null) ?? `${id} ${b.kind === "piece" ? b.index : b.kind}`;
       const one = (b: Box): BoxView => ({
         seed: seed(b),
-        key: b.kind === "piece" ? `piece-${b.index}` : b.kind, label: b.kind === "piece" ? fill(c.piece, { N: b.index + 1 }) : b.kind === "manifest" ? c.list : c.page, state: b.state,
-        text: b.state === "in_block" ? (b.height === null ? c.inBlockPlain : fill(c.in_block, { HEIGHT: int(b.height) })) : c[b.state],
-        links: b.txid && b.state !== "not_sent" ? [link(`${explorer(n)}/tx/${b.txid}`, c.tx), " ", n === "mainnet" && b.state === "in_block" && b.inscriptionId ? inscriptionLink(n, b.inscriptionId) : null] : null,
+        key: b.kind === "piece" ? `piece-${b.index}` : b.kind, label: b.kind === "piece" ? fill(c.piece, { N: b.index + 1 }) : b.kind === "manifest" ? c.list : c.page, state: stopped && b.state !== "in_block" ? "not_sent" : b.state,
+        text: b.state === "in_block" ? (b.height === null ? c.inBlockPlain : fill(c.in_block, { HEIGHT: int(b.height) })) : stopped ? c.stopped : c[b.state],
+        links: b.txid && b.state !== "not_sent" && !(stopped && b.state !== "in_block") ? [link(`${explorer(n)}/tx/${b.txid}`, c.tx), " ", n === "mainnet" && b.state === "in_block" && b.inscriptionId ? inscriptionLink(n, b.inscriptionId) : null] : null,
       });
       return [h("h2", {}, c.boxes), p("count", fill(c.count, { DONE: all.filter((b) => b.state === "in_block").length, ALL: all.length })), boxes(all.map(one), c.boxes)];
     });
@@ -176,8 +175,8 @@ export function etchJob(ctx: Ctx, id: string): View {
     const leftover = s.leftover > 0 && ["done", "final"].includes(s.phase);
     const refund = !!f && (running || leftover || ["needs_file", "under", "price_rose", "refunded", "cancelled", "offline", "missing", "mismatch", "expired"].includes(s.phase));
     actions.set([raise, refund, s.leftover > 0, leftover, s.phase === "stuck", s.rec?.rev], () => [
-      raise && feePanel({ rate: () => rateNow(n), look: etch.planRaise, apply: async (x) => { await etch.applyRaise(x); loop.now(); } }),
-      refund && refundPanel({ leftover, network: n, address: f!.refundAddress, rate: () => rateNow(n), look: etch.planRefund, send: async (x) => { const t = await etch.applyRefund(x); loop.now(); return t; } }),
+      raise && feePanel({ rate: etch.raiseRate, look: etch.planRaise, apply: async (x) => { await etch.applyRaise(x); loop.now(); } }),
+      refund && refundPanel({ leftover, network: n, address: f!.refundAddress, look: etch.planRefund, send: async (x) => { const t = await etch.applyRefund(x); loop.now(); return t; } }),
     ]);
   }
   return { el, title: copy.nav.etch, close: () => loop.stop() };

@@ -5,6 +5,7 @@ import { fill, rate as rateText, sats } from "../lib/format";
 import { explorer } from "../lib/network";
 import type { Network } from "../lib/types";
 import type { Sweep } from "@etch/btc";
+import { RefundRefused, type RefundLook } from "../lib/refund";
 import { problemBox } from "./parts";
 import { btn, copyButton, field, h, link, p, qr, reason } from "./ui";
 import { bip21 } from "../lib/format";
@@ -34,16 +35,35 @@ export function feePanel(o: { rate: () => Promise<number>; look: (r: number) => 
   }), { "data-action": "raise-look" });
   return h("details", { class: "panel panel--fee", "data-panel": "fee" }, h("summary", {}, o.title ?? c.title), p("", c.body), r.el, look, out);
 }
-export function refundPanel(o: { network: Network; address: string; rate: () => Promise<number>; look: (r: number) => Promise<Sweep | null>; send: (s: Sweep) => Promise<string>; open?: boolean; /** The job is complete, and only late sats go back. */ leftover?: boolean }) {
+export function refundPanel(o: { network: Network; address: string; look: (r: number | null) => Promise<RefundLook>; send: (s: Sweep) => Promise<string>; open?: boolean; /** The job is complete, and only late sats go back. */ leftover?: boolean }) {
   const c = copy.refund;
   const r = field({ name: "refund-rate", label: copy.recover.rate, type: "number" });
   const out = h("div", { class: "panel__result", "aria-live": "polite" });
-  void o.rate().then((x) => { if (!r.value) r.value = String(x); }, () => undefined);
-  const look = btn(c.look, () => void busy(look, out, async () => {
-    const s = await o.look(Number(r.value));
-    if (!s) return [p("", c.none)];
-    const go = btn(o.leftover ? c.leftoverGo : c.go, () => void busy(go, out, async () => { const t = await o.send(s); return [p("", c.sent), link(`${explorer(o.network)}/tx/${t}`, t)]; }), { class: "btn btn--danger", "data-action": "refund-go" });
-    return [p("", fill(c.back, { VALUE: sats(s.value), ADDRESS: o.address, FEE: sats(s.fee) })), go];
-  }), { "data-action": "refund-look" });
-  return h("details", { class: "panel panel--refund", "data-panel": "refund", open: o.open }, h("summary", {}, c.title), p("", o.leftover ? c.leftover : c.body), r.el, look, out);
+  // An empty field means the lowest rate that the network takes. The answer fills it in.
+  const show = async (): Promise<Node[]> => {
+    const x = await o.look(r.value ? Number(r.value) : null);
+    const s = x.sweep;
+    if (!r.value || (s?.replaces && Number(r.value) < x.rate)) r.value = String(x.rate);
+    if (!s) return [p("", x.tooDear ? c.tooDear : c.none)];
+    const both = { FINISH: sats(x.finishBack), VALUE: sats(s.value) };
+    const go = btn(o.leftover ? c.leftoverGo : c.go, () => void busy(go, out, async () => {
+      try {
+        const t = await o.send(s);
+        return [p("", c.sent), link(`${explorer(o.network)}/tx/${t}`, t)];
+      } catch (e) {
+        if (!(e instanceof RefundRefused) || !e.rate) throw e;
+        r.value = String(e.rate);
+        return [problemBox(e.message), ...(await show())];
+      }
+    }), { class: "btn btn--danger", "data-action": "refund-go" });
+    return [p("", fill(c.back, { VALUE: sats(s.value), ADDRESS: o.address, FEE: sats(s.fee) })),
+      ...(s.replaces ? [p("hint", fill(c.replaces, { OLD: sats(s.replacedFees), N: s.replaces }))] : []),
+      ...(x.advice ? [p("notice", x.finishIsCheaper ? fill(c.cheaper, both) : `${c.advice} ${fill(c.finishBack, both)}`)] : []), go];
+  };
+  const look = btn(c.look, () => void busy(look, out, show), { "data-action": "refund-look" });
+  const el = h("details", { class: "panel panel--refund", "data-panel": "refund", open: o.open }, h("summary", {}, c.title), p("", o.leftover ? c.leftover : c.body), r.el, look, out);
+  // What comes back is there as soon as the panel opens.
+  const first = () => { if (el.open && !r.value && !out.childNodes.length) void busy(look, out, show); };
+  el.addEventListener("toggle", first);
+  return el;
 }

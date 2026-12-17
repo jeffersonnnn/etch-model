@@ -1,5 +1,5 @@
 // What a holder of the recovery file can do. No server is necessary for any of this.
-import { build, continueJob, contentSplit, ESPLORA, NeedFunds, sweep, type ChainSource, type Network, type RecoveryFile, type Sweep, type Utxo } from "@etch/btc";
+import { build, continueJob, contentSplit, ESPLORA, NeedFunds, type ChainSource, type Network, type RecoveryFile, type Utxo } from "@etch/btc";
 import type { Fetch } from "./api";
 
 export type Funds = { kind: "funds"; missing: number; address: string; /** A payment is on its way but not in a block. */ waiting: boolean };
@@ -31,19 +31,23 @@ export const planContinue = (f: RecoveryFile, chain: ChainSource, rate: number):
     const file = await continueJob(f, chain, { feeRate: rate });
     return file === f || file.job!.rev === f.job!.rev ? { kind: "same" } : { kind: "signed", file, extra: Math.max(0, fees(file) - fees(f)), rate };
   }, () => chain.utxos(f.payAddress));
-/** All sats that no block has spent go to the refund address. Null: there is nothing to send. */
-export const planRefund = (f: RecoveryFile, chain: ChainSource, rate: number): Promise<Sweep | null> => sweep(f, chain, { feeRate: rate, cancel: !!f.job });
+/** A rate for "raise the fee" that is really higher: the market, or a quarter more than the lowest open tx pays. */
+export function raiseRate(f: RecoveryFile | null, market: number): number {
+  const now = Math.min(...(f?.job?.steps ?? []).map((x) => x.fee / x.vsize));
+  const next = Number.isFinite(now) ? now + Math.max(0.1, now / 4) : 0;
+  return Math.ceil(Math.max(market, next) * 100 - 1e-6) / 100;
+}
 
 /** Fee rate from public APIs only. Null when none of them answers. */
 export async function publicRate(network: Network, f: Fetch = (i, o) => fetch(i, o)): Promise<number | null> {
   if (network === "regtest") return 1;
   for (const base of ESPLORA[network])
-    for (const [path, read] of [["/v1/fees/recommended", "halfHourFee"], ["/fee-estimates", "3"]] as const) {
+    for (const [path, read] of [["/v1/fees/precise", "halfHourFee"], ["/v1/fees/recommended", "halfHourFee"], ["/fee-estimates", "3"]] as const) {
       if (path.startsWith("/v1") === base.includes("blockstream")) continue;
       try {
         const r = await f(base + path, { signal: AbortSignal.timeout(8000) });
         const v = Number(((await r.json()) as Record<string, unknown>)[read]);
-        if (r.ok && v > 0 && v < 2000) return Math.max(1, v);
+        if (r.ok && v > 0 && v < 2000) return Math.max(0.1, v);
       } catch { /* next */ }
     }
   return null;

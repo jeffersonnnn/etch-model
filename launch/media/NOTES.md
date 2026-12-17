@@ -57,3 +57,9 @@ Three directions were possible: the engraving as the stage, the live page as the
 `src/render.sh 07 07-a-step-for-each-weight` takes the browser lock, uses one worker and gives the lock back. `python3 src/pages.py` writes the pages of 03, 10 and 20. `node src/snap.mjs 07.html 0,5,10 out.png` gives a quick look.
 
 Licences: Chonburi and Libre Franklin (SIL OFL), GSAP (standard licence, no cost). No music.
+
+## Open points (2026-12-17)
+- The live press refused a new upload of stories260K.bin (model d97a05981f9335ccadea70d40f4495dc, held-out quality limit). The 127,709-byte result in 02, 03, 07, 08, 14 and 15 is from the run before it.
+- The live page says that the bird has 249,856 parameters. The launch film and `posts.md` use 260,032.
+- `design/shared/bird.etch` is not the file in testnet4 block 166,863. The size is the same, the SHA-256 is different.
+- 10 does not show the newer recovery file, because that needs a paid job.

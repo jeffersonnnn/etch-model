@@ -118,6 +118,13 @@ export class Broadcaster {
         }
         // The user took the coins back. Our steps can pay more than the refund and replace it, so stop now.
         if (spend.spent && (await this.isRefund(job, spend.txid))) {
+          // Nothing that is not in a block will come: do not show it as sent.
+          for (const x of job.steps) {
+            const t = st.steps[x.id]!;
+            const own = await this.chain.outspend(x.inputs[0]!.txid, x.inputs[0]!.vout);
+            if (own.spent && own.confirmed && own.txid === x.txid) Object.assign(t, { state: "confirmed", height: own.height, blockHash: own.blockHash });
+            else (t.state = "waiting"), delete t.height, delete t.blockHash, delete t.error;
+          }
           Object.assign(st, { status: "cancelled", reason: `transaction ${spend.txid} sent the coins back to the refund address`, stuck: [], updatedAt: this.now() });
           await this.store.putState(st);
           return this.report(job, st);

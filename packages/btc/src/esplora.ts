@@ -60,6 +60,26 @@ export class EsploraSource implements ChainSource {
     const t = await this.get(`/address/${address}/utxo`);
     return (t ? (JSON.parse(t) as { txid: string; vout: number; value: number; status: Status }[]) : []).map((u) => ({ txid: u.txid, vout: u.vout, value: u.value, confirmed: u.status.confirmed }));
   }
+  private incr: { at: number; rate: number } | null = null;
+  /** No API tells the rule of its node. A node that holds txs below 1 sat/vB has the new rule (0.1). Not sure: 1. */
+  async incrementalRate(): Promise<number> {
+    if (this.incr && Date.now() - this.incr.at < 600_000) return this.incr.rate;
+    let rate = 1;
+    try {
+      const m = JSON.parse((await this.get("/mempool")) ?? "{}") as { fee_histogram?: [number, number][] };
+      if (m.fee_histogram?.some(([r, size]) => r > 0 && r < 0.95 && size > 0)) rate = 0.1;
+    } catch {
+      return 1; // ask again next time
+    }
+    this.incr = { at: Date.now(), rate };
+    return rate;
+  }
+  async emptied(address: string): Promise<boolean> {
+    type Stats = { funded_txo_count?: number; spent_txo_count?: number };
+    const a = JSON.parse((await this.get(`/address/${address}`)) ?? "{}") as { chain_stats?: Stats; mempool_stats?: Stats };
+    const n = (k: keyof Stats) => (a.chain_stats?.[k] ?? 0) + (a.mempool_stats?.[k] ?? 0);
+    return n("funded_txo_count") > 0 && n("funded_txo_count") === n("spent_txo_count");
+  }
   txHex(txid: string) {
     return this.get(`/tx/${txid}/hex`);
   }

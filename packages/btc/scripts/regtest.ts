@@ -35,7 +35,8 @@ const until = async (what: string, fn: () => Promise<boolean>, ms = 60_000) => {
 };
 
 try {
-  run("bitcoind", ["-regtest", `-datadir=${dir}`, "-txindex", "-txospenderindex", "-listen=0", "-dbcache=16", "-maxmempool=50", `-rpcport=${RPC}`, "-fallbackfee=0.00001", "-printtoconsole=0"]);
+  const node = (more: string[] = []) => run("bitcoind", [...more, "-regtest", `-datadir=${dir}`, "-txindex", "-txospenderindex", "-listen=0", "-dbcache=16", "-maxmempool=50", `-rpcport=${RPC}`, "-fallbackfee=0.00001", "-printtoconsole=0"]);
+  const first = node();
   const cookie = join(dir, "regtest/.cookie");
   let core!: CoreSource;
   await until("bitcoind", async () => ((core = new CoreSource(`http://127.0.0.1:${RPC}`, readFileSync(cookie, "utf8").trim(), "regtest")), (await core.tipHeight()) >= 0));
@@ -307,6 +308,53 @@ try {
     const r = build(f, i.pieces, await core.utxos(f.payAddress));
     const a = await core.accept(r.job!.steps.map((s) => s.hex));
     check("testmempoolaccept: accepted", a.every((x) => x.allowed === true), a.find((x) => !x.allowed)?.["reject-reason"] ?? `miner fee ${f.quote.minerFee} sats`);
+  }
+  console.log("8. 0.3 sat/vB: everything is sent, a raise to 0.5, and a refund");
+  {
+    const { i, f } = await job([100_000, 30_000], { rate: 0.3 });
+    const r = build(f, i.pieces, await core.utxos(f.payAddress));
+    const b = server();
+    await b.submit(publicJob(r));
+    const sent = await b.tick(f.payAddress);
+    check("the node takes every tx", sent.steps.every((s) => s.state === "sent"), `miner fee ${f.quote.minerFee}, service fee ${f.quote.serviceFee}, total ${f.quote.total}`);
+    let up: RecoveryFile;
+    let paid = 0;
+    try {
+      up = await continueJob(r, core, { feeRate: 0.5 });
+    } catch (e) {
+      if (!(e instanceof NeedFunds)) throw e;
+      paid = e.missing;
+      await mineOnly([await pay(f.payAddress, paid)]);
+      up = await continueJob(r, core, { feeRate: 0.5 });
+    }
+    await b.submit(publicJob(up));
+    const now = await b.tick(f.payAddress);
+    check("the raise to 0.5 replaces the pieces", now.steps.every((s) => s.state === "sent"), now.steps.find((s) => s.error)?.error ?? `top-up ${paid}`);
+    const s = (await sweep(up, core, { feeRate: 0.3, cancel: true }))!;
+    const less = (await sweep(up, core, { feeRate: 0.3, cancel: true, incrementalRate: 0.09 }))!;
+    check("the refund adds 0.1 sat/vB: accepted", (await core.accept([s.hex]))[0]!.allowed === true, `fee ${s.fee}, of it ${s.replacedFees} for ${s.replaces} replaced txs`);
+    const no = (await core.accept([less.hex]))[0]!;
+    check("a smaller fee is refused, so this is the smallest", no.allowed === false, no["reject-reason"]);
+    const fin = await finish(b, up);
+    check("or the job finishes", fin.r.status === "done", `${fin.blocks} blocks`);
+  }
+
+  console.log("9. a node with the old rule: 1 sat/vB for a replacement (like the public testnet4 API)");
+  {
+    await stop(kids[1]!); // ord
+    await stop(first);
+    node(["-incrementalrelayfee=0.00001", "-minrelaytxfee=0.00001"]);
+    await until("bitcoind again", async () => ((core = new CoreSource(`http://127.0.0.1:${RPC}`, readFileSync(cookie, "utf8").trim(), "regtest")), (await core.tipHeight()) >= 0));
+    await core.rpc("loadwallet", "w").catch(() => undefined);
+    const { i, f } = await job([30_000]);
+    const r = build(f, i.pieces, await core.utxos(f.payAddress));
+    for (const x of r.job!.steps) await core.broadcast(x.hex);
+    const old = (await sweep(r, core, { feeRate: 1, cancel: true, incrementalRate: 0.1 }))!; // what the site did before
+    const no = (await core.accept([old.hex]))[0]!;
+    check("the refund of before is refused", no.allowed === false && /insufficient fee/.test(no["reject-reason"] ?? ""), no["reject-reason"]);
+    const s = (await sweep(r, core, { feeRate: 1, cancel: true }))!;
+    const yes = (await core.accept([s.hex]))[0]!;
+    check("the new one is accepted at rate 1", yes.allowed === true, yes["reject-reason"] ?? `fee ${old.fee} -> ${s.fee}, ${s.value} sats back`);
   }
   void parseTx;
   shim.stop(true);

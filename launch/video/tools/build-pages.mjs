@@ -29,7 +29,7 @@ return `<!doctype html>
 <script src="assets/gsap.min.js"></script><script src="words.js"></script><script src="data.js"></script><script src="engrave.js"></script></head>
 <body><div id="main" data-composition-id="main" data-start="0" data-duration="${DUR}" data-width="${W}" data-height="${H}" data-fps="30">
 <div id="page"><canvas id="gl"></canvas><canvas id="ov"></canvas>
-<div id="win"><div class="bar"><i></i><i></i><i></i><b>etchamodel.com</b></div></div>
+<div id="win"><div class="bar"><i></i><i></i><i></i><b>etchamodel.xyz</b></div></div>
 ${clip("site", 23.9, END, `<div class="hd"><img src="assets/mark.svg" alt="">Etch a Model</div><div class="lb">Start a story</div><div class="bx">Once there was a small bird who</div><div class="bt"><div id="btn">Write the rest</div></div><div class="story" id="s2">Once there was a small bird who</div><div id="curw"><svg id="cur" viewBox="0 0 32 40"><path d="M3 2v29l7.500-6.500 5 12 6-2.600-5-11.700h10z" fill="#ff5a1c" stroke="#fff1f1" stroke-width="2.600" stroke-linejoin="round"/></svg></div>`, "3")}
 </div>
 ${clip("c1", .7, 5.6, `<h2 class="side">This bird is<br>an AI model.</h2><p class="side tag">Small Bird, 260,032 parameters. It writes stories:</p><p class="side story" id="s1">Once there was a small bird who</p>`)}
@@ -39,7 +39,7 @@ ${clip("c4", 13.3, 20, `<div id="slot"></div><h2>${tall ? "Write each piece into
 ${clip("c5", 19.95, 22.05, `<h2 class="side">${tall ? "Read them back.<br>Check every hash." : "Read them back.<br>Check every<br>hash."}</h2>`)}
 ${clip("c5b", 21.9, 24.05, `<h2 class="side">${tall ? "One wrong byte and<br>it will not run." : "One wrong<br>byte and it<br>will not run."}</h2>`, "3")}
 ${clip("c6", 24.3, 27.5, `<h2>It runs in your browser.</h2>`)}
-${clip("c7", 27.55, 99, `<h1 class="side">${tall ? "Put your AI<br>model on Bitcoin" : "Put your AI<br>model on<br>Bitcoin"}</h1><div class="side row"><img id="mark" src="assets/mark.svg" alt="Etch a Model"><div class="url">etchamodel.com</div></div><p class="side" id="status"></p>`)}
+${clip("c7", 27.55, 99, `<h1 class="side">${tall ? "Put your AI<br>model on Bitcoin" : "Put your AI<br>model on<br>Bitcoin"}</h1><div class="side row"><img id="mark" src="assets/mark.svg" alt="Etch a Model"><div class="url">etchamodel.xyz</div></div><p class="side" id="status"></p>`)}
 <audio id="mix" src="assets/audio/mix.wav" data-start="0" data-duration="${DUR}" data-track-index="9" data-volume="1"></audio>
 </div><script>window.__timelines = window.__timelines || {};</script><script src="film.js"></script><script>window.__timelines["main"] = window.FILM;</script></body></html>
 `; };

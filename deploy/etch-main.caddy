@@ -1,5 +1,5 @@
-# Mainnet site. Copy to /opt/caddy-sites/etch-main.caddy on the VPS. Add "etchamodel.com, www.etchamodel.com" when the DNS is ready.
-etch-live.2-24-46-80.sslip.io {
+# Mainnet site. Copy to /opt/caddy-sites/etch-main.caddy on the VPS when the DNS points here.
+etchamodel.xyz, www.etchamodel.xyz, etch-live.2-24-46-80.sslip.io {
 	encode zstd gzip
 	header {
 		-Server

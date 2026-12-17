@@ -108,14 +108,14 @@ const SHAPE = spline([[778, 404], [768, 350], [730, 284], [665, 230], [580, 204]
 export function bannerArt(c) {
   const g = c.getContext("2d"), w = c.width, h = c.height, k = w / 4500; paper(g, w, h, PINK, BLUE, k * 2.2);
   scene(g, w, h, { s: 2.12 * k, cx: 3560 * k, cy: 790 * k, px: 600, py: 490, k: k * 2, lens: { x: 468, y: 560, r: 128 } });
-  const x = 570 * k; markAt(g, x, 170 * k, 120 * k); let t = text(g, "etchamodel.com", x + 158 * k, 250 * k, 62 * k, BLUE, "Libre Franklin", 700); text(g, "$ETCH", x + 158 * k + t + 46 * k, 250 * k, 62 * k, "#b93200", "Libre Franklin", 700);
+  const x = 570 * k; markAt(g, x, 170 * k, 120 * k); let t = text(g, "etchamodel.xyz", x + 158 * k, 250 * k, 62 * k, BLUE, "Libre Franklin", 700); text(g, "$ETCH", x + 158 * k + t + 46 * k, 250 * k, 62 * k, "#b93200", "Libre Franklin", 700);
   text(g, "Put your AI", x - 6 * k, 500 * k, 192 * k, BLUE); text(g, "model on Bitcoin", x - 6 * k, 705 * k, 192 * k, BLUE); text(g, "Then anyone can run it from the chain.", x, 860 * k, 84 * k, BLUE, "Libre Franklin", 500); return c;
 }
 export function ogArt(c) {
   const g = c.getContext("2d"), w = c.width, h = c.height, k = w / 2400; paper(g, w, h, PINK, BLUE, k * 1.6);
   scene(g, w, h, { s: 1.42 * k, cx: 1850 * k, cy: 590 * k, px: 600, py: 480, k: k * 1.4, lens: { x: 468, y: 585, r: 128 } });
   const x = 120 * k; markAt(g, x, 112 * k, 104 * k); text(g, "Etch a Model", x + 134 * k, 186 * k, 60 * k, BLUE);
-  text(g, "Put your AI", x - 4 * k, 500 * k, 156 * k, BLUE); text(g, "model on", x - 4 * k, 680 * k, 156 * k, BLUE); text(g, "Bitcoin", x - 4 * k, 860 * k, 156 * k, BLUE); braid(g, x, 944 * k, 880 * k, 11 * k, BLUE, 2 * k); text(g, "etchamodel.com", x, 1062 * k, 54 * k, BLUE, "Libre Franklin", 700); return c;
+  text(g, "Put your AI", x - 4 * k, 500 * k, 156 * k, BLUE); text(g, "model on", x - 4 * k, 680 * k, 156 * k, BLUE); text(g, "Bitcoin", x - 4 * k, 860 * k, 156 * k, BLUE); braid(g, x, 944 * k, 880 * k, 11 * k, BLUE, 2 * k); text(g, "etchamodel.xyz", x, 1062 * k, 54 * k, BLUE, "Libre Franklin", 700); return c;
 }
 // the flat mark at a large size: the same points as mark.svg, with clean gaps round the eye and the beak
 export function logoArt(c) { const g = c.getContext("2d"), z = c.width / 48, bk = new Path2D("m34 18 12 5-12 4z"); g.scale(z, z); g.fillStyle = BLUE; g.fillRect(0, 0, 48, 48); g.strokeStyle = PINK; for (const [d, l, q] of [["M6 46C6 22 12 8 24 8c8 0 12 5 13 11", 3.6, 1], ["M13 46c0-18 4-31 12-31", 3.2, .9], ["M19.5 46c0-10 2-17 6-21", 2.6, 1]]) { const p = new Path2D(d); g.lineWidth = l; g.setLineDash([markPath(d).getTotalLength() * q + (q === 1), 99]); g.stroke(p); } g.setLineDash([]);

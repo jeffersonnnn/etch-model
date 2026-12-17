@@ -36,7 +36,7 @@ export function world(env: Record<string, string> = {}, o: { root?: string; chai
   const chain = o.chain ?? new FakeChain();
   const t = { offset: 0 };
   const balances = new Map<string, number>();
-  const net: { hf: (u: URL) => Response; calls: string[]; feesDown: boolean; /** Only blockstream answers, with these rates. */ only?: Record<string, number> } = { hf: () => new Response("no", { status: 404 }), calls: [], feesDown: false };
+  const net: { hf: (u: URL) => Response; calls: string[]; feesDown: boolean; /** Only blockstream answers, with these rates. */ only?: Record<string, number>; /** Both sources give these rates. */ rates?: Record<string, number> } = { hf: () => new Response("no", { status: 404 }), calls: [], feesDown: false };
   const fetcher = (async (input: string | URL, init?: RequestInit) => {
     const u = new URL(String(input));
     net.calls.push(u.href);
@@ -47,6 +47,7 @@ export function world(env: Record<string, string> = {}, o: { root?: string; chai
     }
     if (u.pathname.endsWith("/prices")) return Response.json({ USD: 50_000 });
     if (net.feesDown && u.protocol === "http:") return new Response("", { status: 500 });
+    if (net.rates && u.protocol === "http:") return Response.json(u.pathname.endsWith("/fee-estimates") ? net.rates : { fastestFee: net.rates["1"], halfHourFee: net.rates["3"], hourFee: net.rates["6"], economyFee: net.rates["144"] });
     if (net.only && u.protocol === "http:") return u.pathname.endsWith("/fee-estimates") ? Response.json(net.only) : new Response("", { status: 500 });
     if (u.pathname.endsWith("/fee-estimates")) return Response.json({ "1": 2, "3": 1.5, "6": 1.2, "144": 1 });
     if (u.pathname.includes("/v1/fees/")) return Response.json({ fastestFee: 3, halfHourFee: 2, hourFee: 1, economyFee: 1 });

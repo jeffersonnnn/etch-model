@@ -56,9 +56,9 @@ export function checkQuote(ask: QuoteAsk, q: QuoteView, file: Uint8Array, networ
   if (q.expiresAt !== local.expiresAt) no("the end time of the price");
   return { pieces, quote: local };
 }
-/** One broken fee source must not set the price. `open` is the rate that this browser read by itself. */
+/** One broken fee source must not set the price. Up to 2 sat/vB is always fine: public sources go down to 0.1. `open` is the rate that this browser read by itself. */
 export function checkRate(rate: number, open: number | null, disagree: boolean): void {
-  if (open === null ? disagree : rate > RULES.maxRate * Math.max(1, open))
+  if (open === null ? disagree : rate > RULES.maxRate * Math.max(0.4, open))
     throw new Error(open === null ? "The fee sources do not agree now, and your browser can not check the rate. Nothing was paid. Try again in a few minutes."
       : `The price uses ${rate} sat/vB, but a public source says ${open}. Nothing was paid. Ask for a new price in a few minutes.`);
 }

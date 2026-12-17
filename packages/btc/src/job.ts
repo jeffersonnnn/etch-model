@@ -277,7 +277,7 @@ const feesOf = (k: Known[]) => k.reduce((n, x) => n + x.fee, 0);
 
 export type ContinueOptions = {
   feeRate: number;
-  /** sat/vB that a replacement adds for its own size. Core 30+ asks for 0.1. Older nodes ask for 1. */
+  /** sat/vB that a replacement adds for its own size. Without it the chain source tells it. */
   incrementalRate?: number;
 };
 /**
@@ -294,7 +294,7 @@ export async function continueJob(f: RecoveryFile, chain: ChainSource, o: Contin
   if (!f.job) throw new Error("the job is not signed yet: use build()");
   const rate = o.feeRate;
   checkRate(rate);
-  const incr = o.incrementalRate ?? 0.1;
+  const incr = o.incrementalRate ?? (await chain.incrementalRate?.()) ?? 0.1;
   const postage = f.quote.postagePerInscription;
   const job = f.job;
   const xonly = xonlyOf(f.key);
@@ -513,19 +513,23 @@ async function adopt(chain: ChainSource, txid: string, commit: Spendable | StepI
 
 // ---------------------------------------------------------------- refund
 
-export type Sweep = { hex: string; txid: string; vsize: number; fee: Sats; value: Sats; inputs: Spendable[]; skipped: Spendable[] };
+export type Sweep = {
+  hex: string; txid: string; vsize: number; fee: Sats; value: Sats; inputs: Spendable[]; skipped: Spendable[];
+  /** Unconfirmed txs of the job that this one removes, and their fees. The refund must pay those fees again. */
+  replaces: number;
+  replacedFees: Sats;
+};
 export type SweepOptions = {
   feeRate: number;
   /** Also take outputs that an unconfirmed tx of the job spends now (cancels what is not in a block yet). */
   cancel?: boolean;
   incrementalRate?: number;
+  /** Pay at least this much, for example because a node asked for it. */
+  minFee?: Sats;
 };
-/**
- * Sends every unspent output of the one-time key to the refund address, commit outputs that are not
- * revealed included (key path, 58 vB each). Works with the file from before the payment. Null: nothing to send.
- */
-export async function sweep(f: RecoveryFile, chain: ChainSource, o: SweepOptions): Promise<Sweep | null> {
-  checkRate(o.feeRate);
+/** The coins that a refund can take now, and the txs that it removes. */
+export type RefundCoins = { found: Spendable[]; replaces: number; replacedFees: Sats; incremental: number; /** Txs of the job that the network has now: true when in a block. */ live: Map<string, boolean> };
+export async function refundCoins(f: RecoveryFile, chain: ChainSource, o: { cancel?: boolean; incrementalRate?: number } = {}): Promise<RefundCoins> {
   const xonly = xonlyOf(f.key);
   const found = new Map<string, Spendable>();
   const put = (x: Spendable) => found.set(`${x.txid}:${x.vout}`, x);
@@ -535,8 +539,10 @@ export async function sweep(f: RecoveryFile, chain: ChainSource, o: SweepOptions
     for (const u of await chain.utxos(scriptToAddress(p2trScript(xonly, lh).script, f.network))) put({ txid: u.txid, vout: u.vout, value: u.value, leafHash: lh });
   });
   let evicted: Known[] = [];
+  const live = new Map<string, boolean>();
   if (o.cancel && f.job) {
     const s = await survey(f, chain);
+    for (const l of s.live.values()) live.set(l.known.txid, l.confirmed);
     // Start from what blocks hold: payments and confirmed own txs. Remove everything that is built on top.
     const roots: Spendable[] = [];
     for (const { known, confirmed } of s.live.values()) {
@@ -551,15 +557,30 @@ export async function sweep(f: RecoveryFile, chain: ChainSource, o: SweepOptions
     const gone = new Set(evicted.map((e) => e.txid));
     for (const [k, x] of found) if (gone.has(x.txid)) found.delete(k);
   }
-  const cost = 57.5 * o.feeRate;
-  const all = [...found.values()];
+  // A node that took a tx below 1 sat/vB has the new rule, whatever the API says.
+  const incremental = !evicted.length ? 0 : o.incrementalRate ?? (evicted.some((x) => rateOf(x) < 0.95) ? 0.1 : (await chain.incrementalRate?.()) ?? 0.1);
+  return { found: [...found.values()], replaces: evicted.length, replacedFees: feesOf(evicted), incremental, live };
+}
+/** Signs the refund of these coins. Null: nothing to send, or the fee is more than the coins. */
+export function signRefund(f: RecoveryFile, c: RefundCoins, o: { feeRate: number; minFee?: Sats }): Sweep | null {
+  checkRate(o.feeRate);
+  const cost = 57.5 * Math.max(o.feeRate, c.incremental);
+  const all = c.found;
   const inputs = all.filter((x) => x.value > cost);
   if (!inputs.length) return null;
   const script = addressToScript(f.refundAddress, f.network);
   const vs = vsizeOf(inputs.map(() => KEY_SPEND), [script.length]);
-  const fee = Math.max(feeFor(vs, o.feeRate), evicted.length ? feesOf(evicted) + feeFor(vs, o.incrementalRate ?? 0.1) : 0);
+  const fee = Math.max(feeFor(vs, o.feeRate), c.replaces ? c.replacedFees + feeFor(vs, c.incremental) : 0, Math.ceil(o.minFee ?? 0));
   const value = sum(inputs) - fee;
   if (value < dustLimit(script)) return null;
   const t = signTx(f.key, inputs, [{ script, value }]);
-  return { hex: toHex(t.tx), txid: txidOf(t.tx), vsize: vs, fee, value, inputs, skipped: all.filter((x) => !inputs.includes(x)) };
+  return { hex: toHex(t.tx), txid: txidOf(t.tx), vsize: vs, fee, value, inputs, skipped: all.filter((x) => !inputs.includes(x)), replaces: c.replaces, replacedFees: c.replacedFees };
+}
+/**
+ * Sends every unspent output of the one-time key to the refund address, commit outputs that are not
+ * revealed included (key path, 58 vB each). Works with the file from before the payment. Null: nothing to send.
+ */
+export async function sweep(f: RecoveryFile, chain: ChainSource, o: SweepOptions): Promise<Sweep | null> {
+  checkRate(o.feeRate);
+  return signRefund(f, await refundCoins(f, chain, o), o);
 }

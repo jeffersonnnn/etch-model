@@ -18,7 +18,7 @@ Check them on the live page on the day.
 | 10 | **Pieces**. The boxes change from **Sent, waiting for a block** to **In block {HEIGHT}** | Each box fills when a miner puts its piece in a block. | 8 |
 | 11 | **Open the model page**. The hash rows change to **Hash matches** | The page reads each piece from the chain and checks its hash. | 6 |
 | 12 | Same page. Type a prompt, click **Run the model**, let it write one full sentence | The model runs on your device. | 8 |
-| 13 | End card from the launch film (negative plate) | Put your AI model on Bitcoin. etchamodel.com | 3 |
+| 13 | End card from the launch film (negative plate) | Put your AI model on Bitcoin. etchamodel.xyz | 3 |
 
 ## Before the recording
 - [ ] The new design is live, and the flow passes one time from start to finish.

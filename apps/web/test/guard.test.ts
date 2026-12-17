@@ -76,7 +76,7 @@ test("a second payment: shown when the job is done, and it goes back without cha
   const s = await etch.refresh();
   expect(s.leftover).toBe(70_000);
   expect(s.problem).toContain("70,000");
-  const r = (await etch.planRefund(1))!;
+  const r = (await etch.planRefund(1)).sweep!;
   expect(r.value).toBe(70_000 - r.fee);
   await etch.applyRefund(r);
   k.w.t.offset += 6000; // the server keeps the coins of an address for 5 seconds
