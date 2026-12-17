@@ -93,4 +93,4 @@ body:not(.home-drawn) .home .sec { background: var(--under) }
 }
 @media (prefers-reduced-motion: reduce) { .home *, .home *::before, .home *::after { animation: none !important; transition: none !important } }
 
-.home .proof { margin: 4px 0 0; font-size: 14px; line-height: 1.4 } .home [data-region="proof"] { min-height: 22px }
+.home .proof { margin: 4px 0 0; font-size: 14px; line-height: 1.4 } .home [data-region="proof"] { display: block !important; min-height: 44px }
