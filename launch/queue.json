@@ -1,0 +1,104 @@
+[
+ {
+  "n": "17",
+  "textFile": "launch/queue/17.txt",
+  "media": "launch/media/17-etch-token.png",
+  "altText": "The live token page: the two uses of $ETCH, the contract address jYLKSZvgMKXaYhBjdEwmierdcCd76eAg2UExt6jpump, and the wallet check that asks for a signed message."
+ },
+ {
+  "n": "11",
+  "textFile": "launch/queue/11.txt",
+  "media": "launch/media/11-hugging-face-link.gif",
+  "altText": "A Hugging Face model name is pasted into the live site and the press starts with the line \"Downloading the model from Hugging Face\"."
+ },
+ {
+  "n": "13",
+  "textFile": "launch/queue/13.txt",
+  "media": "launch/media/13-the-engine.png",
+  "altText": "The first lines of the engine source beside its size, 12,499 bytes, and its Bitcoin block, 980,555."
+ },
+ {
+  "n": "09",
+  "textFile": "launch/queue/09.txt",
+  "media": "launch/media/09-one-wrong-byte.gif",
+  "altText": "The check section of the live site. One byte is changed, the hash no longer matches, and the tile with the wrong piece is refused."
+ },
+ {
+  "n": "20",
+  "textFile": "launch/queue/20.txt",
+  "media": "launch/media/20-what-fits.mp4",
+  "altText": "Captioned animation: model files land on the upload box of the live site, a .pt file is turned away, and the limit of 30 million parameters is underlined."
+ },
+ {
+  "n": "01",
+  "textFile": "launch/queue/01.txt",
+  "media": "launch/media/01-small-bird.gif",
+  "altText": "The first screen of the live site. The prompt \"Once there was a small bird who\" is continued word by word by the model next to an engraved robin."
+ },
+ {
+  "n": "18",
+  "textFile": "launch/queue/18.txt",
+  "media": "launch/media/18-where-the-bird-came-from.gif",
+  "altText": "The bird on the live site writes a line, then the credits appear: stories260K by Andrej Karpathy, MIT licence, and the TinyStories dataset."
+ },
+ {
+  "n": "02",
+  "textFile": "launch/queue/02.txt",
+  "media": "launch/media/02-eleven-times-smaller.png",
+  "altText": "Two squares drawn to scale: the original of Small Bird with 1,056,540 bytes, and the file in Bitcoin block 980,563 with 94,915 bytes, 11.1 times smaller."
+ },
+ {
+  "n": "04",
+  "textFile": "launch/queue/04.txt",
+  "media": "launch/media/04-a-model-you-can-keep.png",
+  "altText": "An engraved robin beside the words \"A model you can keep\", with three facts: 94,915 bytes, Bitcoin block 980,563, runs in your browser."
+ },
+ {
+  "n": "08",
+  "textFile": "launch/queue/08.txt",
+  "media": "launch/media/08-the-full-price.png",
+  "altText": "The receipt of Small Bird: miner fee 9,995 sats, service fee 3,000, 1,638 that stay on the inscriptions, buffer 1,000, total 15,633 sats. Paid on 17 December at 0.4 sat/vB."
+ },
+ {
+  "n": "15",
+  "textFile": "launch/queue/15.txt",
+  "media": "launch/media/15-the-quality-limit.png",
+  "altText": "Two samples that continue \"Once there was a small bird who\": the original of 1,056,540 bytes on the left, and the small version of 94,915 bytes on the right. Prediction error is 4.6% higher, and the limit is 5%."
+ },
+ {
+  "n": "19",
+  "textFile": "launch/queue/19.txt",
+  "media": "launch/media/19-the-key-stays-with-you.png",
+  "altText": "Drawing: a key stays in a box named \"Your browser\". Five sealed envelopes, the signed transactions, go across a dotted line to a box named \"Our server\"."
+ },
+ {
+  "n": "05",
+  "textFile": "launch/queue/05.txt",
+  "media": "launch/media/05-one-box-per-piece.gif",
+  "altText": "Animation with the three real boxes of Small Bird: the piece of 94,915 bytes, the list and the page. Each box fills, and then all three show block 980,563."
+ },
+ {
+  "n": "07",
+  "textFile": "launch/queue/07.txt",
+  "media": "launch/media/07-a-step-for-each-weight.mp4",
+  "altText": "Animation of real weights of tinyllama-15M. Rows that matter get a fine ruler, other rows get a coarse one, and many weights snap to zero. It ends on 3,812,400 bytes and 2.01 bits for each weight."
+ },
+ {
+  "n": "14",
+  "textFile": "launch/queue/14.txt",
+  "media": "launch/media/14-yes-or-no.mp4",
+  "altText": "Animation: the number 3 from the file of Small Bird is asked five yes or no questions. Each answer costs a fraction of a bit or a little more, and the total is 4.35 bits where the original used 32."
+ },
+ {
+  "n": "10",
+  "textFile": "launch/queue/10.txt",
+  "media": "launch/media/10-recovery-file.mp4",
+  "altText": "Captioned recording: the browser makes the key, the recovery file is downloaded and chosen again for the check, and then the payment step opens."
+ },
+ {
+  "n": "03",
+  "textFile": "launch/queue/03.txt",
+  "media": "launch/media/03-upload-a-model.mp4",
+  "altText": "Three model files fall on the upload box of the live site. The press lists its steps, the size goes from 30,389,560 to 3,812,400 bytes, and the small version writes a story."
+ }
+]

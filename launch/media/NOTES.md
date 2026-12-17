@@ -1,6 +1,6 @@
 # Launch media
 
-Made on 2026-12-17 from the live testnet4 site, the testnet4 chain and files in this repo. Design: `design/f`, "The Note".
+Made on 2026-12-17 from etchamodel.xyz, the Bitcoin chain and files in this repo. Design: `design/f`, "The Note".
 
 ## Final values: one command
 1. Fill in `vars.js`. Put the final bird live on the site first, because the GIFs record the live page.
@@ -8,36 +8,25 @@ Made on 2026-12-17 from the live testnet4 site, the testnet4 chain and files in 
 3. Run `node launch/media/make.mjs`. It makes each file that has its values. `node launch/media/make.mjs 01 18` makes only these.
 4. Look at each new file. Compare the numbers with `posts.md`.
 
-Without `birdBytes` and `mainnetBlock`, files 01 and 18 go to `drafts/`. All values are in now.
-
-| File | State | Needs |
-|---|---|---|
-| 02, 06, 08, 15, 17 (PNG) | Done | Nothing |
-| 13 (PNG) | Done again for mainnet | Nothing |
-| 03, 07, 10, 14 (MP4, no sound) | Done | Nothing |
-| 09 (GIF), 20 (MP4) | Done again from etchamodel.xyz | Nothing |
-| 01, 18 (GIF) | Done from etchamodel.xyz | Nothing. The button between the prompt and the story is cut out, so the story fits |
-| 05 (GIF) | Script tested on a job with one piece | `etchId` of a complete job with 3 pieces. Run it at each change of state |
-| 11 (GIF) | Done | Nothing |
-| 16 (GIF) | Script written, not tested | `refundFile`, and `--send` for the last picture |
-| 04, 12, 19 | Not made | The owner decides about the paid service |
-
-`pageLink` is in `vars.js`, but no picture uses it. It goes into the posts.
+All pictures use mainnet facts only. Files 06, 12 and 16 are dropped.
 
 ## Sources
 | File | Source |
 |---|---|
-| 02, 15 | Live model a8b39c4b03ba1c04568824745c1440ca: its squares and its two samples, not changed |
-| 03 | Real captures of the upload, the press lines, the squares and the test run. Waits are cut. The upload and the finished run are two uploads of the same file |
-| 06 | Sizes and blocks from `packages/btc/work/bird1.log` and the chain. Explorer: mempool.emzy.de, two crops of one page |
-| 07 | Eight word pieces of stories260K. Start: weights in `stories260K.bin`. End: integers and steps in the 127,709-byte file |
-| 08 | Live quote. The name and the text are as long as necessary to give the 43,192 sats of the posts |
-| 10 | A throwaway testnet4 job, not paid. Its quote is 43,195 sats, because the name is different |
-| 09 | Live capture of etchamodel.xyz with the final bird |
-| 11 | A real run of nickypro/tinyllama-15M (MIT) on etchamodel.xyz, model 54096878945767f1fa042c3f08aed6f4: 30,389,560 to 3,812,400 bytes, 2.01 bits, +3.9% on held-out text. The wait before the last card is cut |
-| 13 | The 12,499 bytes read from the witness of ce1b55f4...b03 (mainnet block 980,555), the same as `packages/btc/work/engine-mainnet.js` |
-| 14 | A real 3 in the tensor 0.gate. The five costs come from the coder (`src/data.py`) |
-| 20 | The upload box of etchamodel.xyz and its real answer to a file with the name model.pt (`cap-box.mjs`) |
+| 01, 09, 18 (GIF) | Live captures of etchamodel.xyz |
+| 02 (PNG) | The real squares of Small Bird on the mainnet report page, to scale by area |
+| 03 (MP4) | The upload box and the run of nickypro/tinyllama-15M on etchamodel.xyz (`cap-main.mjs`). The three file cards are drawn. The model came from a Hugging Face link. Waits are cut |
+| 04, 19 (PNG) | Drawings in `stills.html`. 04 uses the robin of the site |
+| 05 (GIF) | The real boxes of Small Bird (`cap-main.mjs`, `gif05.mjs`). The order of the fills is an animation, and the picture says so |
+| 07 (MP4) | Real weights of tinyllama-15M, and the integers and steps in its mainnet press file (`data-15m.py`) |
+| 08 (PNG) | The receipt of Small Bird, 17 December, drawn in `stills.html` |
+| 10 (MP4) | The price and the amount come from a mainnet job that was not paid (`cap/demo`). Its total is 15,632 sats, 1 less than Small Bird, because the name is different. The file step and the recovery page are captures of the same screens from the first run, and they show no network or number |
+| 11 (GIF) | A real run of nickypro/tinyllama-15M on etchamodel.xyz |
+| 13 (PNG) | The 12,499 bytes of the engine, the same as `packages/btc/work/engine-mainnet.js` |
+| 14 (MP4) | A real 3 in the tensor 0.gate of Small Bird. The five costs come from the coder |
+| 15 (PNG) | The two samples in `packages/press/work/bird_g1.json`, not changed |
+| 17 (PNG) | The live token page with the contract address (`cap-token.mjs`) |
+| 20 (MP4) | The upload box of etchamodel.xyz and its real answer to model.pt |
 
 ## Motion
 Three directions were possible: the engraving as the stage, the live page as the stage, only type. I kept the live page with paper objects that have weight, and engraved marks for 07 and 14. Signature move: a thing falls on the paper and gets flat.
@@ -60,11 +49,3 @@ Three directions were possible: the engraving as the stage, the live page as the
 `src/render.sh 07 07-a-step-for-each-weight` takes the browser lock, uses one worker and gives the lock back. `python3 src/pages.py` writes the pages of 03, 10 and 20. `node src/snap.mjs 07.html 0,5,10 out.png` gives a quick look.
 
 Licences: Chonburi and Libre Franklin (SIL OFL), GSAP (standard licence, no cost). No music.
-
-## Open points (2026-12-17)
-- 11: an earlier press run gave 3,781,061 bytes, 1.99 bits and +4.7% on the tuning text. The live run gave other numbers, and the GIF shows the live run.
-- 02 has the label "testnet4 site", but post 02 says "our live site". The run was on the testnet4 site. 03 and 10 have the same kind of label.
-- The mainnet press refused a new upload of stories260K.bin (held-out quality limit). The 127,709-byte result in 02, 03, 07, 08, 14 and 15 is from the run before it.
-- The alt text of post 20 speaks of two trays. The video has one upload box.
-- 10 does not show the newer recovery file, because that needs a paid job.
-- 17 is from the first run. The new token page was in a transition when the script took the picture.

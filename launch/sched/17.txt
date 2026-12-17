@@ -1,0 +1,22 @@
+$ETCH is live, and this is the only address:
+
+jYLKSZvgMKXaYhBjdEwmierdcCd76eAg2UExt6jpump
+
+Check it against etchamodel.xyz/token before you do anything. If an address isn't on that page, it isn't ours.
+
+𝗪𝗵𝗮𝘁 𝗵𝗼𝗹𝗱𝗲𝗿𝘀 𝗴𝗲𝘁
+
+1. With 1,000,000 $ETCH in your wallet you pay no service fee when you etch a model. You still pay the miners.
+2. The same holders vote on which community model gets etched next. No vote is open today.
+
+𝗛𝗼𝘄 𝘁𝗵𝗲 𝗰𝗵𝗲𝗰𝗸 𝘄𝗼𝗿𝗸𝘀
+
+You sign a message with your Solana wallet, and our server reads its $ETCH balance. It isn't a transaction, it costs nothing and it can't move your tokens.
+
+𝗧𝗵𝗲 𝗽𝗹𝗮𝗶𝗻 𝗳𝗮𝗰𝘁𝘀
+
+Launched on pump.fun, paired with PINO
+The creator fee goes to the owner of Etch a Model
+You can etch, run and share models without the token
+
+etchamodel.xyz/token

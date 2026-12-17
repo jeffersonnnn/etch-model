@@ -1,0 +1,28 @@
+$ETCH is live on Solana, and it does two things on our site.
+
+Contract address: jYLKSZvgMKXaYhBjdEwmierdcCd76eAg2UExt6jpump
+
+The same address is on etchamodel.xyz/token, so compare the two before you do anything with it.
+
+𝗪𝗵𝗮𝘁 𝗵𝗼𝗹𝗱𝗲𝗿𝘀 𝗴𝗲𝘁
+
+1. With 1,000,000 $ETCH in your wallet you pay no service fee when you etch a model. You still pay the miners.
+2. Holders also vote on which community model gets etched next. No vote is open now.
+
+Take the bird on our first page. The service fee on it was 3,000 sats, and a holder would pay 0 for that line.
+
+𝗛𝗼𝘄 𝘁𝗵𝗲 𝘄𝗮𝗹𝗹𝗲𝘁 𝗰𝗵𝗲𝗰𝗸 𝘄𝗼𝗿𝗸𝘀
+
+You sign a message with your Solana wallet, and our server reads its $ETCH balance. The message is plain text that says what it's for. Signing it costs nothing, and since it isn't a transaction it can't move your tokens.
+
+𝗧𝗵𝗲 𝗳𝗮𝗰𝘁𝘀
+
+Network: Solana
+Trading pair: PINO, the custom pair setting on pump.fun
+Page: https://pump.fun/coin/jYLKSZvgMKXaYhBjdEwmierdcCd76eAg2UExt6jpump
+
+You can etch, run and share models without the token. It changes one line of the price and gives you a say in the vote.
+
+𝘐𝘧 𝘺𝘰𝘶 𝘯𝘦𝘷𝘦𝘳 𝘦𝘵𝘤𝘩 𝘢 𝘮𝘰𝘥𝘦𝘭 𝘢𝘯𝘥 𝘥𝘰𝘯'𝘵 𝘤𝘢𝘳𝘦 𝘢𝘣𝘰𝘶𝘵 𝘵𝘩𝘦 𝘷𝘰𝘵𝘦, $ETCH 𝘩𝘢𝘴 𝘯𝘰 𝘶𝘴𝘦 𝘧𝘰𝘳 𝘺𝘰𝘶 𝘩𝘦𝘳𝘦.
+
+etchamodel.xyz/token

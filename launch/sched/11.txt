@@ -1,0 +1,27 @@
+Paste a Hugging Face link and skip the download.
+
+If your model already lives on the Hub, our server can fetch it from there. You don't have to move files around on your laptop first.
+
+𝗙𝗿𝗼𝗺 𝗮 𝗹𝗶𝗻𝗸 𝘁𝗼 𝗮 𝘀𝗺𝗮𝗹𝗹 𝗳𝗶𝗹𝗲
+
+1. Copy the model's address, or just the owner/name part. For example: nickypro/tinyllama-15M
+2. Paste it at etchamodel.xyz/etch and press "Fetch it".
+3. We download the weights, config.json and tokenizer.json, and the press starts.
+4. Keep the link to the page if you want to leave. It finds your model again.
+
+𝗪𝗶𝗹𝗹 𝗺𝘆 𝗺𝗼𝗱𝗲𝗹 𝘄𝗼𝗿𝗸?
+
+Type: Llama or GPT-2 in config.json
+Size: up to 30 million parameters
+Weights: .safetensors only
+Language: English, since we measure quality on English text
+
+A few Llama variants are refused, such as ones with bias terms, a custom head size or scaled rotary positions. Our engine is 12,499 bytes and doesn't have code for them. The page tells you which rule your model hit.
+
+𝗣𝗹𝗲𝗮𝘀𝗲 𝗰𝗵𝗲𝗰𝗸 𝘁𝗵𝗲 𝗹𝗶𝗰𝗲𝗻𝗰𝗲
+
+A link works for any public model, including ones that aren't yours. An etch is permanent, so make sure the licence lets you republish the weights. If it asks for credit, put the credit in the "About" text. It's written on the chain with the model and holds up to 280 characters.
+
+𝘖𝘯𝘦 𝘱𝘢𝘴𝘵𝘦𝘥 𝘭𝘪𝘯𝘦 𝘪𝘴 𝘦𝘯𝘰𝘶𝘨𝘩 𝘵𝘰 𝘴𝘦𝘦 𝘩𝘰𝘸 𝘴𝘮𝘢𝘭𝘭 𝘢 𝘏𝘶𝘣 𝘮𝘰𝘥𝘦𝘭 𝘨𝘦𝘵𝘴.
+
+etchamodel.xyz/etch

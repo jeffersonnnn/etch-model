@@ -1,0 +1,25 @@
+One script runs every model we etch, and we wrote it to the chain as well.
+
+It's 12,499 bytes of plain JavaScript, written by us from top to bottom. An etched model is a pile of numbers until something like this opens it.
+
+𝗪𝗵𝗮𝘁 𝗳𝗶𝘁𝘀 𝗶𝗻 12,499 𝗯𝘆𝘁𝗲𝘀
+
+1. A decoder that turns the packed bytes back into weights.
+2. A tokenizer that splits your prompt into the model's word pieces.
+3. The maths for two families of model, Llama and GPT-2.
+4. A sampler that picks each next word piece, with temperature 0.8 and top-p 0.9.
+5. A small web page with a prompt box, a stop button and a box for each piece.
+
+𝗛𝗼𝘄 𝗮 𝗺𝗼𝗱𝗲𝗹 𝗳𝗶𝗻𝗱𝘀 𝗶𝘁
+
+Every model page on the chain is a few lines of HTML. It holds the list of pieces and the inscription ID of the engine, and it loads the engine by that ID. So the engine is written once on a network and every model there can use it. You don't pay for it again.
+
+It runs on your processor and keeps up to 1,024 word pieces of text in mind. A tiny model is quick. One near the 30 million limit will be noticeably slower, since this is ordinary JavaScript with no graphics card involved.
+
+Those 12,499 bytes are in Bitcoin block 980,555.
+
+Think of an old game cartridge that came with the console inside it.
+
+𝘛𝘩𝘦 𝘱𝘢𝘨𝘦 𝘯𝘦𝘦𝘥𝘴 𝘢 𝘣𝘳𝘰𝘸𝘴𝘦𝘳 𝘢𝘯𝘥 𝘢𝘯 𝘦𝘹𝘱𝘭𝘰𝘳𝘦𝘳 𝘵𝘩𝘢𝘵 𝘴𝘦𝘳𝘷𝘦𝘴 𝘪𝘯𝘴𝘤𝘳𝘪𝘱𝘵𝘪𝘰𝘯𝘴, 𝘢𝘯𝘥 𝘪𝘵 𝘭𝘰𝘢𝘥𝘴 𝘯𝘰 𝘤𝘰𝘥𝘦 𝘧𝘳𝘰𝘮 𝘰𝘶𝘳 𝘴𝘪𝘵𝘦.
+
+See the engine at work on the bird's own page: https://ordinals.com/content/f179b9eae0ff7bec6dc1bf55aa664d502f1ed382492de766ea85a20c76f273cai0

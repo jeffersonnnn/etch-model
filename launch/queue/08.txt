@@ -1,0 +1,27 @@
+15,633 sats paid for Small Bird, and this is where each of them went.
+
+You see the full price before you pay, split into four lines. Here's how to read it, using the receipt of our own 94,915-byte bird. We etched it on 17 December at 0.4 sat/vB, a low rate.
+
+𝗧𝗵𝗲 𝗳𝗼𝘂𝗿 𝗹𝗶𝗻𝗲𝘀
+
+Miner fee: 9,995 sats for 5 transactions
+Service fee: 3,000 sats, the minimum
+Stays on the inscriptions: 1,638 sats, 546 on each of the 3
+Buffer: 1,000 sats, in case the fee has to go up
+
+𝗪𝗵𝗮𝘁 𝗵𝗮𝗽𝗽𝗲𝗻𝘀 𝘁𝗼 𝗲𝗮𝗰𝗵 𝗼𝗻𝗲
+
+1. The miner fee goes to whoever mines the blocks.
+2. The service fee goes to us. It's 15% of the miner fee, and never under 3,000 sats. On a miner fee as small as this one, the minimum applies.
+3. The 546s are yours. They sit at your ordinals address and carry the inscriptions.
+4. Whatever is left of the buffer goes back to your refund address, unless the amount is too tiny for Bitcoin to send.
+
+𝗪𝗵𝘆 𝘆𝗼𝘂 𝗰𝗮𝗻 𝗰𝗵𝗲𝗰𝗸 𝗶𝘁
+
+Your browser works out the same price from the file itself, using fixed rules: 15%, 3,000 sats and 546 sats. If our server's answer is different, the page stops before it asks for money.
+
+Don't expect our total, though. You pay the normal fee rate of the moment, so a file of the same size will cost you more. At 1 sat/vB the miner fee alone would be about 25,000 sats. The page shows the rate it used.
+
+𝘠𝘰𝘶 𝘱𝘢𝘺 𝘰𝘯𝘤𝘦, 𝘢𝘯𝘥 𝘵𝘩𝘦𝘳𝘦'𝘴 𝘯𝘰 𝘮𝘰𝘯𝘵𝘩𝘭𝘺 𝘣𝘪𝘭𝘭 𝘧𝘰𝘳 𝘬𝘦𝘦𝘱𝘪𝘯𝘨 𝘢 𝘮𝘰𝘥𝘦𝘭 𝘰𝘯 𝘵𝘩𝘦 𝘤𝘩𝘢𝘪𝘯.
+
+Get a price for your file: etchamodel.xyz/etch

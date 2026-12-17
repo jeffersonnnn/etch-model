@@ -1,0 +1,30 @@
+1,056,540 bytes went in and 94,915 came out, and it still tells stories about birds.
+
+That's Small Bird, the model on our first page, and the small file is in Bitcoin block 980,563. Miners charge for every byte, so a file that's 11.1 times smaller is a much smaller bill.
+
+𝗪𝗵𝗲𝗿𝗲 𝘁𝗵𝗲 𝗯𝘆𝘁𝗲𝘀 𝘄𝗲𝗻𝘁
+
+1. The original stores 260,032 weights at 4 bytes each. That's 1,040,128 bytes before anything else.
+2. It also carries a table of rotary position values, 16,384 bytes. Any computer can work those out again, so we drop the table.
+3. Word pieces that never come up in our sample text are removed, together with their weights. That leaves 249,856 weights, and you can still type any plain English word.
+4. We retrained the model while its weights were being rounded, so it learned to live with coarse numbers.
+5. A coder built for weights packs the rounded numbers.
+
+𝗪𝗵𝗮𝘁 𝗼𝘁𝗵𝗲𝗿 𝗺𝗲𝘁𝗵𝗼𝗱𝘀 𝗴𝗮𝘃𝗲 𝘂𝘀
+
+4-bit rounding and brotli: 111,687 bytes, with 32.1% more prediction error
+GPTQ and our coder: 132,245 bytes, with 4.93% more
+Retraining and our coder: 94,915 bytes, with 4.6% more
+
+Our limit is 5%, so the first one fails.
+
+𝗪𝗵𝗮𝘁 𝘁𝗵𝗮𝘁 𝗱𝗼𝗲𝘀 𝘁𝗼 𝘁𝗵𝗲 𝗽𝗿𝗶𝗰𝗲
+
+At a fee rate of 1 sat/vB, our price code gives these miner fees:
+
+Original file: 3 pieces, about 267,000 sats
+Small file: 1 piece, about 25,000 sats
+
+𝘛𝘩𝘦 𝘴𝘮𝘢𝘭𝘭 𝘧𝘪𝘭𝘦 𝘢𝘷𝘦𝘳𝘢𝘨𝘦𝘴 2.92 𝘣𝘪𝘵𝘴 𝘧𝘰𝘳 𝘦𝘢𝘤𝘩 𝘸𝘦𝘪𝘨𝘩𝘵 𝘰𝘧 𝘵𝘩𝘦 𝘰𝘳𝘪𝘨𝘪𝘯𝘢𝘭, 𝘢𝘯𝘥 𝘵𝘩𝘢𝘵 𝘤𝘰𝘶𝘯𝘵 𝘪𝘯𝘤𝘭𝘶𝘥𝘦𝘴 𝘵𝘩𝘦 𝘷𝘰𝘤𝘢𝘣𝘶𝘭𝘢𝘳𝘺.
+
+See what your model shrinks to before you pay anything: etchamodel.xyz/etch

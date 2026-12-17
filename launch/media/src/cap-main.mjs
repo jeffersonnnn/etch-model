@@ -1,0 +1,11 @@
+// Read-only captures of the mainnet site for 03 (the run of nickypro/tinyllama-15M) and 05 (the boxes of Small Bird). node cap-main.mjs
+import { browse, CAP, sleep } from "./lib.mjs"; import vars from "../vars.js"; import { writeFileSync, mkdirSync } from "node:fs"; import { join } from "node:path";
+const d = join(CAP, "../motion/assets/cap/main"), meta = {}; mkdirSync(d, { recursive: true });
+await browse(async p => {
+  const at = s => p.evaluate(s => [...document.querySelectorAll(s)].map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y + scrollY, r.width, r.height].map(v => +v.toFixed(1)); }), s), el = (s, n) => p.locator(s).first().screenshot({ path: join(d, n + ".png") });
+  await p.goto(`${vars.live}/etch/7c4656986cacc74a935b1504c6a5d9c9`); await p.waitForSelector("[data-region=boxes] .box"); await sleep(3500); await p.screenshot({ path: join(d, "boxes.png"), fullPage: true }); meta.region = await at("[data-region=boxes]"); meta.box = await at("[data-region=boxes] .box"); meta.boxHtml = (await p.locator("[data-region=boxes] .box").first().evaluate(e => e.outerHTML)).slice(0, 900);
+  await p.goto(`${vars.live}/etch?model=54096878945767f1fa042c3f08aed6f4`); await p.waitForSelector("[data-prompt=small][data-state=ready]", { timeout: 90000 }); await p.addStyleTag({ content: "*{caret-color:transparent!important}" }); await sleep(2500);
+  await p.screenshot({ path: join(d, "ready.png"), fullPage: true }); meta.steps = await at(".steps__item"); meta.stepText = await p.locator(".steps__item").allInnerTexts(); meta.sizes = await at(".sizes"); meta.sizesKids = await at(".sizes *"); meta.facts = await p.locator(".compare__facts").innerText(); meta.tryit = await at(".try"); await el(".sizes", "el-sizes");
+  await el(".try", "try-ready"); await p.click("[data-prompt=small] [data-action=run]"); for (let i = 0; i < 14; i++) { await sleep(450); await el(".try", "try-" + String(i).padStart(2, "0")); }
+  await p.waitForSelector("[data-prompt=small][data-state=ready]", { timeout: 45000 }).catch(() => console.log("still writes")); await el(".try", "try-99"); meta.said = await p.locator(".try").innerText();
+}, { w: 760, h: 900 }).finally(() => writeFileSync(join(d, "meta.json"), JSON.stringify(meta, null, 1))); console.log(JSON.stringify(meta)); process.exit(0);

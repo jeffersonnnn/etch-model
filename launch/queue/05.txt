@@ -1,0 +1,25 @@
+A Bitcoin transaction has a size limit, so we had to cut the models up.
+
+When you etch a model you see a row of boxes. Each one is a real transaction, and it fills when a miner puts it in a block. Here's what's going on behind the row.
+
+𝗛𝗼𝘄 𝗮 𝗳𝗶𝗹𝗲 𝗯𝗲𝗰𝗼𝗺𝗲𝘀 𝗽𝗶𝗲𝗰𝗲𝘀
+
+1. Nodes relay transactions of up to 400,000 weight units. We cut at 395,000 bytes, which leaves room for the signature and the output.
+2. Your payment goes into one funding transaction. It has one output for each piece.
+3. Every piece spends its own output. The bytes sit in the witness, inside an ordinals envelope, in chunks of 520 bytes.
+4. When a model has more than one piece, the list waits until all of them are in a block. It can't point at something that never arrived.
+5. The list and the page share one commit transaction, and the page carries its own copy of the list.
+
+𝗔 𝘄𝗼𝗿𝗸𝗲𝗱 𝗲𝘅𝗮𝗺𝗽𝗹𝗲
+
+Take a compressed file of 1,000,000 bytes.
+
+Pieces: 395,000 + 395,000 + 210,000 bytes
+Boxes on your screen: 5, which is 3 pieces, the list and the page
+Transactions in total: 7, with the funding and commit transactions added
+
+Witness bytes count a quarter of what other bytes do, so 4 bytes of model cost about 1 vB. That discount is the reason this is affordable at all.
+
+𝘖𝘯𝘦 𝘮𝘪𝘭𝘭𝘪𝘰𝘯 𝘣𝘺𝘵𝘦𝘴 𝘮𝘢𝘬𝘦𝘴 5 𝘣𝘰𝘹𝘦𝘴, 𝘢𝘯𝘥 𝘵𝘩𝘦 94,915 𝘣𝘺𝘵𝘦𝘴 𝘰𝘧 𝘚𝘮𝘢𝘭𝘭 𝘉𝘪𝘳𝘥 𝘮𝘢𝘥𝘦 3, 𝘢𝘭𝘭 𝘪𝘯 𝘣𝘭𝘰𝘤𝘬 980,563.
+
+Boxes from finished jobs are in the gallery: etchamodel.xyz/gallery

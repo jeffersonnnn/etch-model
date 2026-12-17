@@ -1,0 +1,26 @@
+Five percent is the most damage we let the press do.
+
+You can make any model tiny if you don't care what it says afterwards. So we wrote the limit down before we tuned anything, and the press isn't allowed to move it.
+
+𝗧𝗵𝗲 𝘁𝘄𝗼 𝘁𝗲𝘀𝘁𝘀
+
+1. Prediction. We give both versions text that the press never trained or tuned on. The small one's error, measured for each byte of text, may be up to 5% higher than the original's.
+2. Repetition. We let both write, and count how often the same four word pieces come round again. The small one can't get stuck in loops much more than the original does.
+
+The press keeps the smallest file it finds that passes, and the finished file has to clear both tests.
+
+𝗛𝗼𝘄 𝘄𝗲 𝗸𝗲𝗲𝗽 𝗶𝘁 𝗵𝗼𝗻𝗲𝘀𝘁
+
+The score comes from the finished file. We unpack it and run it, the same way your browser will, instead of scoring the weights we had in memory. For story models the test text is the TinyStories validation set, split by a hash: one half for tuning and the other for the final score. Other models are tested on general English.
+
+If nothing passes, you get a refusal and a reason. We'd rather lose the job.
+
+𝗪𝗵𝗮𝘁 5% 𝗹𝗼𝗼𝗸𝘀 𝗹𝗶𝗸𝗲
+
+Small Bird passed at 94,915 bytes, down from 1,056,540, with 4.6% more error on text it hadn't seen. Plain 4-bit rounding with brotli made a file of 111,687 bytes and 32.1% more error, so that one fails.
+
+The picture shows Small Bird's two samples. You get the same pair for your own model. If the small one reads worse to you, keep your money.
+
+𝘛𝘩𝘦 𝘵𝘦𝘴𝘵 𝘴𝘦𝘵𝘴 𝘵𝘩𝘦 𝘭𝘪𝘮𝘪𝘵 𝘧𝘰𝘳 𝘵𝘩𝘦 𝘱𝘳𝘦𝘴𝘴, 𝘢𝘯𝘥 𝘺𝘰𝘶𝘳 𝘰𝘸𝘯 𝘳𝘦𝘢𝘥𝘪𝘯𝘨 𝘥𝘦𝘤𝘪𝘥𝘦𝘴 𝘸𝘩𝘦𝘵𝘩𝘦𝘳 𝘺𝘰𝘶 𝘱𝘢𝘺.
+
+etchamodel.xyz/etch

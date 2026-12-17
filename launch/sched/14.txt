@@ -1,0 +1,27 @@
+Rounding makes the weights small, and a game of twenty questions makes them smaller.
+
+After rounding, a model is a long run of little whole numbers. Lots of zeros, some ones, a few larger values. A zip program would treat them like any other file. We wrote a coder that knows they're weights.
+
+𝗛𝗼𝘄 𝗼𝗻𝗲 𝗻𝘂𝗺𝗯𝗲𝗿 𝗴𝗲𝘁𝘀 𝘀𝘁𝗼𝗿𝗲𝗱
+
+Say the next weight is 3. The coder writes it as five answers:
+
+1. Yes, it's something other than zero.
+2. No, it isn't negative.
+3. Yes, it's more than 1.
+4. Yes, it's more than 2.
+5. No, it isn't more than 3.
+
+An answer that was easy to guess costs far less than one bit. That's how arithmetic coding works: the better your guess, the less you write down.
+
+𝗪𝗵𝗲𝗿𝗲 𝘁𝗵𝗲 𝗴𝘂𝗲𝘀𝘀𝗲𝘀 𝗰𝗼𝗺𝗲 𝗳𝗿𝗼𝗺
+
+Six small predictors look at the neighbours. Was the last weight in this row big? How about the one above it? Has this column been mostly zeros so far? A mixer blends the six opinions and keeps adjusting which of them it trusts.
+
+The decoder in your browser makes the same guesses in the same order, so it can undo every step. Both sides use whole-number maths only. Two computers can disagree about the last digit of a fraction, and here one different digit would scramble everything after it.
+
+If you've played Guess Who, you know the feeling. A good question early saves you three later.
+
+𝘛𝘩𝘦 𝘱𝘳𝘦𝘥𝘪𝘤𝘵𝘰𝘳𝘴 𝘴𝘵𝘢𝘳𝘵 𝘧𝘳𝘰𝘮 𝘯𝘰𝘵𝘩𝘪𝘯𝘨 𝘧𝘰𝘳 𝘦𝘷𝘦𝘳𝘺 𝘧𝘪𝘭𝘦 𝘢𝘯𝘥 𝘭𝘦𝘢𝘳𝘯 𝘪𝘵𝘴 𝘩𝘢𝘣𝘪𝘵𝘴 𝘢𝘴 𝘵𝘩𝘦𝘺 𝘨𝘰.
+
+Drop in a model and see the final size: etchamodel.xyz/etch

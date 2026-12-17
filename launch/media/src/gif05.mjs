@@ -1,0 +1,6 @@
+// 05 as a GIF: node gif05.mjs. It reads motion/05.html (made by pages.py)
+import { browse, serve, SRC, OUT, sleep } from "./lib.mjs"; import { execFileSync } from "node:child_process"; import { mkdtempSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
+const s = await serve(join(SRC, "motion")), d = mkdtempSync(join(tmpdir(), "gif-")), FPS = 12.5;
+await browse(async p => { await p.goto(s.url + "05.html"); await p.evaluate(() => Promise.all([...document.images].map(i => i.decode()))); await sleep(500); const n = Math.floor(7.2 * FPS);
+  for (let i = 0; i < n; i++) { await p.evaluate(t => { __timelines.main.seek(t, false); document.querySelectorAll(".clip").forEach(e => { const a = +e.dataset.start; e.style.visibility = t >= a && t < a + +e.dataset.duration ? "visible" : "hidden"; }); }, i / FPS); await p.screenshot({ path: join(d, String(i).padStart(4, "0") + ".png") }); } }, { w: 1080, h: 1080, dpr: 1 });
+execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", String(FPS), "-i", join(d, "%04d.png"), "-vf", "scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle", "-loop", "0", join(OUT, "05-one-box-per-piece.gif")]); rmSync(d, { recursive: true }); s.close(); process.exit(0);

@@ -1,0 +1,23 @@
+Somebody always pays for the server.
+
+Most models you can download live on a company's disks. That works well, right up to the day a link changes or an account closes. We wanted a place where a small model could stay put and still be usable by a person who has never heard of us.
+
+𝗪𝗵𝘆 𝗕𝗶𝘁𝗰𝗼𝗶𝗻
+
+Every full archive node keeps a copy of every block. Data in a block can't be edited afterwards, by us or by you. So we write the model there, and next to it we write the code that runs it.
+
+𝗪𝗵𝘆 𝗼𝗻𝗹𝘆 𝘀𝗺𝗮𝗹𝗹 𝗺𝗼𝗱𝗲𝗹𝘀
+
+1. Block space is sold by size, and a standard transaction stops at 400,000 weight units.
+2. A model with billions of weights would need thousands of those transactions.
+3. A model with 260,032 weights needs one. After the press, our Small Bird is 94,915 bytes.
+
+𝗪𝗵𝗼 𝗶𝘁'𝘀 𝗳𝗼𝗿
+
+We had a few people in mind. A student who trained a first model and wants to keep it. An artist who wants the model itself to be the piece. A researcher who'd like a fixed copy with a hash, so others can check they're running the same thing.
+
+It's a poor fit if you need to update the model every week, or if the weights are private.
+
+𝘞𝘦 𝘵𝘩𝘪𝘯𝘬 𝘢 𝘮𝘰𝘥𝘦𝘭 𝘺𝘰𝘶 𝘤𝘢𝘯 𝘬𝘦𝘦𝘱 𝘴𝘩𝘰𝘶𝘭𝘥 𝘣𝘦 𝘰𝘯𝘦 𝘧𝘪𝘭𝘦, 𝘰𝘯𝘦 𝘱𝘳𝘪𝘤𝘦 𝘢𝘯𝘥 𝘰𝘯𝘦 𝘱𝘢𝘨𝘦 𝘵𝘩𝘢𝘵 𝘳𝘶𝘯𝘴 𝘪𝘵.
+
+Small Bird is the one we kept, in block 980,563. Go and poke at it: etchamodel.xyz

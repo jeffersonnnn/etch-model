@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Yes or no</title><link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="common.css"><style>html,body,#main{width:1080px;height:1080px;overflow:hidden}</style><script src="assets/gsap.min.js"></script></head><body>
 <div id="main" data-composition-id="main" data-start="0" data-duration="18" data-width="1080" data-height="1080" data-fps="30"><canvas id="bg"></canvas><canvas id="ov"></canvas>
-<div class="cap clip" id="c1" data-start="0" data-duration="2.6" data-track-index="1">Store a 3</div><div class="cap clip" id="c2" data-start="2.6" data-duration="7.9" data-track-index="1">Five answers</div><div class="cap clip" id="c3" data-start="10.5" data-duration="3.3" data-track-index="1">Easy guesses cost less</div><div class="cap clip" id="c4" data-start="13.8" data-duration="4.2" data-track-index="1">4.25 bits for this one</div>
-<div class="brandb" style="bottom:44px"><img src="assets/mark.svg" alt="">Etch a Model</div><div class="tag" style="bottom:56px">Real costs from one .etch file</div></div>
+<div class="cap clip" id="c1" data-start="0" data-duration="2.6" data-track-index="1">Store a 3</div><div class="cap clip" id="c2" data-start="2.6" data-duration="7.9" data-track-index="1">Five answers</div><div class="cap clip" id="c3" data-start="10.5" data-duration="3.3" data-track-index="1">Easy guesses cost less</div><div class="cap clip" id="c4" data-start="13.8" data-duration="4.2" data-track-index="1">4.35 bits for this one</div>
+<div class="brandb" style="bottom:44px"><img src="assets/mark.svg" alt="">Etch a Model</div><div class="tag" style="bottom:56px">Real costs from Small Bird's file</div></div>
 <script src="kit.js"></script><script src="data14.js"></script><script src="common.js"></script><script>
-const g = canvas(), A = D14.answers, S = D14.strip, ASK = ["Is it zero?", "Is it negative?", "More than 1?", "More than 2?", "More than 3?"], YES = [0, 0, 1, 1, 0], PX = 216; // 216 px for each bit, the same scale for all bars
+const g = canvas(), A = D14.answers, S = D14.strip, ASK = ["Is it zero?", "Is it negative?", "More than 1?", "More than 2?", "More than 3?"], YES = [0, 0, 1, 1, 0], PX = 180; // 180 px for each bit, the same scale for all bars
 const YY = i => 300 + i * 124, T = i => 3.1 + i * 1.46, X1 = 470, END = 13.8, SUM = A.reduce((a, b) => a + b.bits, 0), off = A.map((_, i) => A.slice(0, i).reduce((a, b) => a + b.bits, 0));
 const tx = (s, x, y, f, c, al = "left") => { g.font = f; g.fillStyle = c; g.textAlign = al; g.textBaseline = "middle"; g.fillText(s, x, y); };
 // an engraved bar: long lines, and each line is as wide as the bar
@@ -21,8 +21,8 @@ function draw(t) {
     tx(ASK[i], x0, y - 26, "400 42px Chonburi", BLUE); if (ans > 0) { g.save(); g.translate(x0 + 2, y + 26); g.scale(.6 + .4 * ans, .6 + .4 * ans); tx(YES[i] ? "Yes" : "No", 0, 0, '700 34px "Libre Franklin"', DARK); g.restore(); }
     g.strokeStyle = BLUE; g.lineWidth = 1.4; g.beginPath(); g.moveTo(64, y + 62); g.lineTo(1016, y + 62); g.stroke(); g.globalAlpha = 1;
     // the bar: its length is the cost. At the end it flies on an arc into one line
-    const w = A[i].bits * PX * gr * (1 + ring(t - z - 1, 22, 8) * .03), f = io(END + .15 + i * .1, END + .85 + i * .1, t), bx = mix(530, 81 + off[i] * PX, f), by = mix(y, 470, f) - sin(f * PI) * 70, hi = (i === 0 ? bump(10.9, 11.7, t) : i === 4 ? bump(11.9, 12.8, t) : 0);
-    if (gr > 0) { g.save(); g.translate(bx, by); g.scale(1, 1 + hi * .18 + ring(t - END - .85 - i * .1, 24, 9) * .14); bar(0, 0, w, 58, i === 0 && t > 10.8 && t < END ? ORANGE : BLUE, 1 - .35 * (i % 2)); g.restore(); g.globalAlpha = 1 - leave; const wide = false; tx(`${A[i].bits.toFixed(2)} bits`, wide ? bx + 16 : bx + w + 18, wide ? y + 46 : by, '700 28px "Libre Franklin"', BLUE); g.globalAlpha = 1; }
+    const w = A[i].bits * PX * gr * (1 + ring(t - z - 1, 22, 8) * .03), f = io(END + .15 + i * .1, END + .85 + i * .1, t), bx = mix(530, 81 + off[i] * PX, f), by = mix(y, 470, f) - sin(f * PI) * 70, hi = (i === 3 ? bump(10.9, 11.7, t) : i === 4 ? bump(11.9, 12.8, t) : 0);
+    if (gr > 0) { g.save(); g.translate(bx, by); g.scale(1, 1 + hi * .18 + ring(t - END - .85 - i * .1, 24, 9) * .14); bar(0, 0, w, 58, i === 3 && t > 10.8 && t < END ? ORANGE : BLUE, 1 - .35 * (i % 2)); g.restore(); g.globalAlpha = 1 - leave; const wide = false; tx(`${A[i].bits.toFixed(2)} bits`, wide ? bx + 16 : bx + w + 18, wide ? y + 46 : by, '700 28px "Libre Franklin"', BLUE); g.globalAlpha = 1; }
   }
   // the 3: an arc out of the strip, then it drops from gate to gate. It stretches in the fall and is flat when it lands
   if (t < END + .4) {

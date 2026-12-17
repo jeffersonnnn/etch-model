@@ -1,0 +1,23 @@
+Got a small language model sitting in a folder? This is how to send it to the press.
+
+You don't need an account or a wallet for this part. You only pay if you like the result.
+
+𝗕𝗲𝗳𝗼𝗿𝗲 𝘆𝗼𝘂 𝘀𝘁𝗮𝗿𝘁
+
+For a .safetensors model, put the weights, config.json and tokenizer.json together and drop them all at once. A llama2.c model is a single .bin file, and it can go in without a tokenizer if it uses the standard 512-word-piece one.
+
+𝗢𝗻 𝘁𝗵𝗲 𝗽𝗮𝗴𝗲
+
+1. Open etchamodel.xyz/etch and drop the files on the box.
+2. Read the first line. It tells you how many parameters and layers we found, so you can catch a wrong file early.
+3. Watch the press work. It lists the word pieces it kept, measures which weights matter, and then tries several ways to pack them.
+4. Compare the sizes and the two samples when they appear.
+5. Type your own prompt into the small version. It runs on your device, from the exact bytes that would go on the chain.
+
+𝗪𝗵𝗮𝘁 𝘁𝗵𝗲 𝗽𝗿𝗲𝘀𝘀 𝗿𝗲𝗳𝘂𝘀𝗲𝘀
+
+Files ending in .pt, .pth, .pkl or .ckpt can hold code that runs when somebody opens them, so we never open them. Export the model as .safetensors instead. Anything over 30 million parameters is also turned away, with a sentence that says why.
+
+𝘠𝘰𝘶 𝘤𝘢𝘯 𝘤𝘭𝘰𝘴𝘦 𝘵𝘩𝘦 𝘵𝘢𝘣 𝘸𝘩𝘪𝘭𝘦 𝘪𝘵 𝘸𝘰𝘳𝘬𝘴 𝘢𝘯𝘥 𝘤𝘰𝘮𝘦 𝘣𝘢𝘤𝘬 𝘣𝘺 𝘵𝘩𝘦 𝘴𝘢𝘮𝘦 𝘭𝘪𝘯𝘬, 𝘢𝘯𝘥 𝘢 𝘮𝘰𝘥𝘦𝘭 𝘺𝘰𝘶 𝘥𝘰𝘯'𝘵 𝘱𝘢𝘺 𝘧𝘰𝘳 𝘪𝘴 𝘥𝘦𝘭𝘦𝘵𝘦𝘥 𝘢𝘧𝘵𝘦𝘳 48 𝘩𝘰𝘶𝘳𝘴.
+
+etchamodel.xyz/etch

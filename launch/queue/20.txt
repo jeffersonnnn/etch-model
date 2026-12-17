@@ -1,0 +1,28 @@
+Please don't etch your company's secret model.
+
+That's the first thing we tell people, because this is public, and nobody can delete it later. With that said, here's what works today and what doesn't.
+
+𝗔 𝗴𝗼𝗼𝗱 𝗳𝗶𝘁
+
+Types: Llama and GPT-2
+Size: up to 30 million parameters
+Files: .safetensors with its config.json and tokenizer.json, or a llama2.c .bin
+Language: English
+Payment: bitcoin, from any wallet
+
+𝗪𝗵𝗮𝘁 𝘄𝗲 𝘁𝘂𝗿𝗻 𝗮𝘄𝗮𝘆
+
+1. Pickle files such as .pt and .ckpt, since opening one can run hidden code.
+2. Other families of model. The engine only has the maths for two.
+3. Models we can't shrink inside the 5% limit. You'll get a reason instead of a bad file.
+4. Anything too far from English, because we couldn't measure what we'd broken.
+
+𝗪𝗵𝗮𝘁 𝘁𝗼 𝗲𝘅𝗽𝗲𝗰𝘁 𝗳𝗿𝗼𝗺 𝗮 𝘀𝗺𝗮𝗹𝗹 𝗺𝗼𝗱𝗲𝗹
+
+A chatbot you use every day may have billions of weights. These have thousands or millions. They can tell short stories, finish a sentence in a certain style, or babble in a charming way. The one on our first page started from 260,032 weights, and it thinks about birds.
+
+So pick a model that does one small thing you like. A name generator for your game. A poem machine fed on your own poems. Something you'd be pleased to open again years from now.
+
+𝘐𝘧 𝘪𝘵'𝘴 𝘴𝘮𝘢𝘭𝘭, 𝘴𝘱𝘦𝘢𝘬𝘴 𝘌𝘯𝘨𝘭𝘪𝘴𝘩 𝘢𝘯𝘥 𝘪𝘴 𝘺𝘰𝘶𝘳𝘴 𝘵𝘰 𝘴𝘩𝘢𝘳𝘦, 𝘪𝘵 𝘸𝘪𝘭𝘭 𝘱𝘳𝘰𝘣𝘢𝘣𝘭𝘺 𝘧𝘪𝘵.
+
+What would you want to keep? Reply with it, or try it now: etchamodel.xyz/etch

@@ -17,9 +17,9 @@
   },
   "renders": {
     "latest": {
-      "id": "e631a90e-8b54-4d10-819a-c362a6e04165",
-      "completedAt": 1797521860184,
-      "output": "/Users/jefferson/dev/december/etch-model/launch/media/src/motion/renders/20-163712.mp4",
+      "id": "484e4ce7-7c85-4b8e-a646-433e834db25b",
+      "completedAt": 1797528061507,
+      "output": "/Users/jefferson/dev/december/etch-model/launch/media/src/motion/renders/03-182021.mp4",
       "status": "completed",
       "revision": null
     },

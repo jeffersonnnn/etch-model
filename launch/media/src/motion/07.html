@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>A step for each weight</title><link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="common.css"><style>html,body,#main{width:1080px;height:1080px;overflow:hidden}</style><script src="assets/gsap.min.js"></script></head><body>
 <div id="main" data-composition-id="main" data-start="0" data-duration="16.6" data-width="1080" data-height="1080" data-fps="30"><canvas id="bg"></canvas><canvas id="ov"></canvas>
-<div class="cap clip" id="c1" data-start="0" data-duration="3.1" data-track-index="1">Some weights<br>matter more</div><div class="cap clip" id="c2" data-start="3.1" data-duration="2.6" data-track-index="1">Fine steps<br>for those</div><div class="cap clip" id="c3" data-start="5.7" data-duration="2.8" data-track-index="1">Coarse steps<br>for the rest</div><div class="cap clip" id="c4" data-start="8.5" data-duration="4.1" data-track-index="1">Each weight lands<br>on a step, or on zero</div><div class="cap clip" id="c5" data-start="12.9" data-duration="3.7" data-track-index="1">3.93 bits for each<br>weight, on average</div>
-<div class="brandb" style="bottom:44px"><img src="assets/mark.svg" alt="">Etch a Model</div><div class="tag" style="bottom:56px">Real weights of stories260K</div></div>
+<div class="cap clip" id="c1" data-start="0" data-duration="3.1" data-track-index="1">Some weights<br>matter more</div><div class="cap clip" id="c2" data-start="3.1" data-duration="2.6" data-track-index="1">Fine steps<br>for those</div><div class="cap clip" id="c3" data-start="5.7" data-duration="2.8" data-track-index="1">Coarse steps<br>for the rest</div><div class="cap clip" id="c4" data-start="8.5" data-duration="4.1" data-track-index="1">Each weight lands<br>on a step, or on zero</div><div class="cap clip" id="c5" data-start="12.9" data-duration="3.7" data-track-index="1">2.01 bits for each<br>weight, on average</div>
+<div class="brandb" style="bottom:44px"><img src="assets/mark.svg" alt="">Etch a Model</div><div class="tag" style="bottom:56px">Real weights of tinyllama-15M</div></div>
 <script src="kit.js"></script><script src="data07.js"></script><script src="common.js"></script><script>
 const g = canvas(), R = D7.ints.length, C = D7.ints[0].length, Q = 132, K = 84, X0 = 222, Y0 = 270, H = Q / 2 - 8, SC = D7.scale;
 const mid = [...D7.row].sort((a, b) => a - b)[R / 2 | 0], fine = D7.row.map(r => r <= D7.cut), fi = fine.map((f, i) => fine.slice(0, i).filter(x => x === f).length);
@@ -21,13 +21,13 @@ function draw(t) {
     // the ruler of the cell: one line for each step
     g.strokeStyle = col; g.lineWidth = f ? 1 : 2.4; const reach = H * cl(r, 0, 1.06); if (r > 0) { const px = st * SC, k0 = floor(reach / px); for (let k = -k0; k <= k0; k++) { const big = k % 5 === 0, hh = f ? (big ? 15 : 9) : 18; g.globalAlpha = (f ? .95 : 1) * (1 - io(12.75, 13, t)); g.beginPath(); g.moveTo(k * px, 31 - hh); g.lineTo(k * px, 31); g.stroke(); } }
     g.lineWidth = 1.4; g.beginPath(); g.moveTo(-H, 31); g.lineTo(H, 31); g.stroke();
-    const nx = cl((w + pull * (v0 >= n * st ? 1 : -1) * .07) * SC + sh, -H, H), big = (5.5 + min(6, abs(v0) * 9)) * inT * (1 + bump(1.2 + d, 1.75 + d, t) * .5 * f);
+    const nx = cl((w + pull * (v0 >= n * st ? 1 : -1) * 4.9 / SC) * SC + sh, -H, H), big = (5.5 + min(6, abs(v0) * 9)) * inT * (1 + bump(1.2 + d, 1.75 + d, t) * .5 * f);
     if (zero < 1) { g.globalAlpha = (1 - zero) * (1 - io(12.75, 13, t)); needle(nx, -9, 23 * inT * (1 - zero * .6), big, f && m > .5 ? "#ff7a45" : ORANGE); }
     if (zero) { g.globalAlpha = zero * (1 - io(12.75, 13, t)); g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.arc(0, -8, 11 * back(sT + .1, sT + .5, t), 0, PI * 2); g.stroke(); }
     g.restore(); g.globalAlpha = 1 - io(12.75, 13, t);
   } }
   g.restore();
-  const b = back(12.8, 13.15, t); if (b > 0) { const q = ring(t - 12.95, 20, 6) * .06, w = 952, h = 300; g.save(); g.translate(540, 610); g.scale(b * (1 + q), b * (1 - q)); g.fillStyle = BLUE; g.fillRect(-w / 2, -h / 2, w, h); g.strokeStyle = PINK; g.lineWidth = 1.4; g.strokeRect(-w / 2 + 12, -h / 2 + 12, w - 24, h - 24); g.fillStyle = PINK; g.font = "400 112px Chonburi"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("127,709 bytes", 0, -24); g.font = '700 30px "Libre Franklin"'; g.fillText("stories260K, 260,032 weights, all in one file", 0, 82); g.restore(); }
+  const b = back(12.8, 13.15, t); if (b > 0) { const q = ring(t - 12.95, 20, 6) * .06, w = 952, h = 300; g.save(); g.translate(540, 610); g.scale(b * (1 + q), b * (1 - q)); g.fillStyle = BLUE; g.fillRect(-w / 2, -h / 2, w, h); g.strokeStyle = PINK; g.lineWidth = 1.4; g.strokeRect(-w / 2 + 12, -h / 2 + 12, w - 24, h - 24); g.fillStyle = PINK; g.font = "400 100px Chonburi"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("3,812,400 bytes", 0, -24); g.font = '700 30px "Libre Franklin"'; g.fillText("tinyllama-15M, 15.2 million weights, all in one file", 0, 82); g.restore(); }
 }
 say("#c1", 0, 3.1); say("#c2", 3.15, 5.7); say("#c3", 5.75, 8.5); say("#c4", 8.55, 12.6); say("#c5", 13.1); tl.seek(0); begin(draw);
 </script></body></html>

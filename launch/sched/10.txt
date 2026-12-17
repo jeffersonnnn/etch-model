@@ -1,0 +1,23 @@
+Save the recovery file before you send a single sat. The page insists on it, and this is why.
+
+Your browser makes a fresh Bitcoin key for each job. We never receive that key, which also means we can't make you another one. The recovery file is your copy.
+
+𝗦𝗮𝘃𝗶𝗻𝗴 𝗶𝘁 𝗽𝗿𝗼𝗽𝗲𝗿𝗹𝘆
+
+1. Accept the price, then press "Make my key and recovery file".
+2. Download the file and put it somewhere you'll find again.
+3. Choose that same file when the page asks for it. Your browser compares it with the key, and the payment step opens only if they match.
+4. Pay.
+5. Download the newer file when the page offers it. The job is signed by then, and the new file can finish the work without our site.
+
+𝗪𝗵𝗮𝘁'𝘀 𝗶𝗻 𝗶𝘁
+
+It's a small JSON file. It holds the one-time key, your refund address, your ordinals address, the price you accepted and the hash of every piece. After signing it holds the signed transactions as well.
+
+Anyone who has the file can take coins that aren't spent yet. Treat it like cash until the job is done. Once every piece is in a block and the leftover is back with you, there's nothing in it worth stealing.
+
+Say your laptop dies halfway through a job. Open etchamodel.xyz/recover on another computer, choose the newest file, and carry on from there. That page talks to public Bitcoin APIs and never to our server.
+
+𝘛𝘩𝘦 𝘧𝘪𝘳𝘴𝘵 𝘧𝘪𝘭𝘦 𝘤𝘢𝘯 𝘨𝘦𝘵 𝘺𝘰𝘶𝘳 𝘮𝘰𝘯𝘦𝘺 𝘣𝘢𝘤𝘬, 𝘢𝘯𝘥 𝘵𝘩𝘦 𝘯𝘦𝘸𝘦𝘳 𝘰𝘯𝘦 𝘤𝘢𝘯 𝘢𝘭𝘴𝘰 𝘧𝘪𝘯𝘪𝘴𝘩 𝘵𝘩𝘦 𝘫𝘰𝘣.
+
+etchamodel.xyz/recover

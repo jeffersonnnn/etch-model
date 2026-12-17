@@ -1,0 +1,23 @@
+We can't spend your bitcoin, and you can check how we arranged that.
+
+A service like this would be easier to build if you sent us money and trusted us to do the rest. We didn't want to be holding it.
+
+𝗢𝗻𝗲 𝗷𝗼𝗯, 𝗼𝗻𝗲 𝗸𝗲𝘆
+
+1. Your browser makes a random key when you accept a price. It's used for this job only.
+2. The payment address comes from that key. The amount you send can only be moved by a signature from it.
+3. When your payment shows up, the browser signs every transaction in one go. For a one-piece model that's 5.
+4. Our server gets the signed transactions. Their outputs are fixed, so changing an address or an amount would break the signature.
+5. The server checks every signature and hash, then broadcasts.
+
+If a private key ever turned up in a request, the server is written to refuse the whole thing before it stores anything.
+
+𝗪𝗵𝗮𝘁 𝘆𝗼𝘂'𝗿𝗲 𝘀𝘁𝗶𝗹𝗹 𝗿𝗲𝗹𝘆𝗶𝗻𝗴 𝗼𝗻
+
+You load the page from us, so you're trusting that the code in your browser is the code we meant to send. The payment address on screen comes from your recovery file, and the page warns you if our server names a different one. And if you lose both the browser data and the file, the key is gone for you and for us.
+
+It's like giving a courier sealed envelopes with the addresses already written. They can be slow, or drop one, but they can't send your letter to someone else.
+
+𝘛𝘩𝘦 𝘬𝘦𝘺 𝘪𝘴 𝘮𝘢𝘥𝘦, 𝘶𝘴𝘦𝘥 𝘢𝘯𝘥 𝘧𝘪𝘯𝘪𝘴𝘩𝘦𝘥 𝘸𝘪𝘵𝘩 𝘪𝘯 𝘰𝘯𝘦 𝘫𝘰𝘣, 𝘢𝘯𝘥 𝘪𝘵 𝘯𝘦𝘷𝘦𝘳 𝘯𝘦𝘦𝘥𝘴 𝘵𝘰 𝘭𝘦𝘢𝘷𝘦 𝘺𝘰𝘶𝘳 𝘣𝘳𝘰𝘸𝘴𝘦𝘳 𝘰𝘳 𝘺𝘰𝘶𝘳 𝘧𝘪𝘭𝘦.
+
+Try it with your own model: etchamodel.xyz/etch

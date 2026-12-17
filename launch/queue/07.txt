@@ -1,0 +1,23 @@
+How do you store a number in about 2 bits without wrecking the model it belongs to?
+
+You work out which numbers matter. Some weights can move a lot and the model writes the same story. Others move a little and it starts to babble. Our press measures that first and rounds second.
+
+𝗪𝗵𝗮𝘁 𝘁𝗵𝗲 𝗽𝗿𝗲𝘀𝘀 𝗱𝗼𝗲𝘀
+
+1. It runs text through your model and estimates how much the loss moves when each weight moves. The maths name is a Fisher estimate.
+2. Every weight gets a step size from three small numbers: one for the matrix, one for its row and one for its column. The step is 2^((matrix + row + column) / 4).
+3. A single dial sets how coarse the whole model is. The press turns the dial and tests again until it's near our quality limit.
+4. Models with up to 2 million weights are also retrained while they're rounded, starting from your original weights.
+5. For larger models, each rounding error is pushed into the columns that come next, so the errors partly cancel out.
+
+𝗜𝗻 𝗸𝗶𝘁𝗰𝗵𝗲𝗻 𝘁𝗲𝗿𝗺𝘀
+
+A recipe needs the yeast to the gram. The flour can be a bit off, and "some parsley" is fine. If you wrote every ingredient to four decimals you'd waste a lot of paper.
+
+A Llama model with 15.2 million weights, nickypro/tinyllama-15M, went from 30,389,560 bytes to 3,812,400 this way. That averages 2.01 bits for each original weight, where its file used 16. The prediction error went up 3.9%, inside our 5% limit. We pressed that one as a test and didn't etch it.
+
+Small Bird, which is on the chain, was retrained and came to 2.92 bits.
+
+𝘗𝘳𝘦𝘤𝘪𝘴𝘪𝘰𝘯 𝘨𝘰𝘦𝘴 𝘵𝘰 𝘵𝘩𝘦 𝘸𝘦𝘪𝘨𝘩𝘵𝘴 𝘵𝘩𝘢𝘵 𝘤𝘩𝘢𝘯𝘨𝘦 𝘵𝘩𝘦 𝘰𝘶𝘵𝘱𝘶𝘵, 𝘢𝘯𝘥 𝘮𝘢𝘯𝘺 𝘰𝘧 𝘵𝘩𝘦 𝘰𝘵𝘩𝘦𝘳𝘴 𝘣𝘦𝘤𝘰𝘮𝘦 𝘻𝘦𝘳𝘰.
+
+Watch it happen to your own file: etchamodel.xyz/etch

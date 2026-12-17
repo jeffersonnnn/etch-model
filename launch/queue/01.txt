@@ -1,0 +1,20 @@
+"Once there was a small bird who" is all you have to type.
+
+The first page of our site has a language model running in it. Press the button and it carries on the sentence, one word piece at a time, using your own processor. Nothing you type goes to our server.
+
+𝗪𝗵𝗲𝗿𝗲 𝘁𝗵𝗲 𝗯𝗶𝗿𝗱 𝗰𝗮𝗺𝗲 𝗳𝗿𝗼𝗺
+
+1. We started with stories260K, a tiny Llama model by Andrej Karpathy, shared under the MIT licence.
+2. We trained it further on stories from the TinyStories dataset that mention birds, nests and feathers again and again.
+3. We rounded and packed the weights, which brought the file down to 94,915 bytes.
+4. We wrote the file to Bitcoin. It's in block 980,563.
+
+𝗪𝗵𝗮𝘁'𝘀 𝗶𝗻𝘀𝗶𝗱𝗲 𝘁𝗵𝗲 𝗳𝗶𝗹𝗲
+
+It's a real transformer, with 5 layers and 8 attention heads. The original holds 260,032 weights in 1,056,540 bytes. The bird works out at 2.92 bits for each of them.
+
+Be fair to it, though. A model this size knows short words, simple feelings and how a bedtime story goes. Ask it about tax law and you'll get a story about a bird.
+
+𝘈 𝘸𝘩𝘰𝘭𝘦 𝘭𝘢𝘯𝘨𝘶𝘢𝘨𝘦 𝘮𝘰𝘥𝘦𝘭 𝘧𝘪𝘵𝘴 𝘪𝘯 94,915 𝘣𝘺𝘵𝘦𝘴, 𝘷𝘰𝘤𝘢𝘣𝘶𝘭𝘢𝘳𝘺 𝘪𝘯𝘤𝘭𝘶𝘥𝘦𝘥.
+
+Give it a first line and post what it wrote: etchamodel.xyz

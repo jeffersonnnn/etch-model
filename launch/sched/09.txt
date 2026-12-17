@@ -1,0 +1,25 @@
+Change one byte of an etched model and its page won't run it.
+
+We put a button for this on our first page, so you can break the bird yourself and watch what happens.
+
+𝗪𝗵𝗮𝘁 𝘁𝗵𝗲 𝗺𝗼𝗱𝗲𝗹 𝗽𝗮𝗴𝗲 𝗰𝗵𝗲𝗰𝗸𝘀
+
+1. It reads the list from the chain. The list gives the ID, size and SHA-256 of every piece.
+2. It downloads each piece from a public Bitcoin API. Our own copy is the last place it looks.
+3. It takes the bytes out of the transaction and hashes them in your browser.
+4. A piece with the wrong size or hash is thrown away, and the page asks the next API for it.
+5. When all pieces are in, it joins them and hashes the complete file too.
+
+Only then does it unpack the weights.
+
+𝗪𝗵𝘆 𝗮 𝗵𝗮𝘀𝗵 𝗶𝘀 𝗲𝗻𝗼𝘂𝗴𝗵
+
+SHA-256 turns any file into 64 characters. Flip a single bit of the file and you get a completely different 64. Nobody knows a way to build a second file with the same result, so a match means you have the same bytes that were etched.
+
+There's one thing to know. The hashes protect the pieces, and the list is what they're compared with. If you want to be strict, open the list in two different explorers, or read it from your own node.
+
+It's like a sealed jar. The seal can't tell you if the jam is good, but you'll know if somebody opened it.
+
+𝘛𝘩𝘦 𝘤𝘩𝘦𝘤𝘬 𝘳𝘶𝘯𝘴 𝘰𝘯 𝘺𝘰𝘶𝘳 𝘥𝘦𝘷𝘪𝘤𝘦, 𝘦𝘷𝘦𝘳𝘺 𝘵𝘪𝘮𝘦 𝘵𝘩𝘦 𝘱𝘢𝘨𝘦 𝘪𝘴 𝘰𝘱𝘦𝘯𝘦𝘥.
+
+Go and break the bird: etchamodel.xyz

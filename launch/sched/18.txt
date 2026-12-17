@@ -1,0 +1,30 @@
+Credit where it's due: we didn't teach this bird to talk from scratch.
+
+Our demo model stands on two pieces of other people's work, and both deserve a look even if you never touch Bitcoin.
+
+𝗧𝗵𝗲 𝗺𝗼𝗱𝗲𝗹
+
+stories260K is one of Andrej Karpathy's tinyllamas, released under the MIT licence. He trained them to go with llama2.c, a small C program that runs Llama models. Here's its shape:
+
+Weights: 260,032
+Layers: 5
+Attention heads: 8
+Vocabulary: 512 word pieces
+
+𝗧𝗵𝗲 𝘀𝘁𝗼𝗿𝗶𝗲𝘀
+
+TinyStories, by Ronen Eldan and Yuanzhi Li, is a dataset of short tales written with words a small child would know. It was made to find out how small a model can be and still write sentences that hang together. This one manages it with fewer weights than a phone photo has pixels.
+
+𝗪𝗵𝗮𝘁 𝘄𝗲 𝗮𝗱𝗱𝗲𝗱
+
+1. More training, on the TinyStories tales that are full of birds.
+2. The press, which took the file down to 94,915 bytes.
+3. The engine and the page that run it from block 980,563.
+
+Our upload box reads the original llama2.c format directly, so a model you trained with that project can go in as a .bin file.
+
+Neither the author of the model nor the makers of the dataset have anything to do with Etch a Model. We just like their work.
+
+𝘛𝘩𝘦 𝘔𝘐𝘛 𝘭𝘪𝘤𝘦𝘯𝘤𝘦 𝘪𝘴 𝘵𝘩𝘦 𝘳𝘦𝘢𝘴𝘰𝘯 𝘸𝘦'𝘳𝘦 𝘢𝘭𝘭𝘰𝘸𝘦𝘥 𝘵𝘰 𝘣𝘶𝘪𝘭𝘥 𝘰𝘯 𝘵𝘩𝘪𝘴 𝘮𝘰𝘥𝘦𝘭, 𝘢𝘯𝘥 𝘪𝘵𝘴 𝘢𝘶𝘵𝘩𝘰𝘳'𝘴 𝘯𝘢𝘮𝘦 𝘣𝘦𝘭𝘰𝘯𝘨𝘴 𝘯𝘦𝘹𝘵 𝘵𝘰 𝘪𝘵.
+
+https://huggingface.co/karpathy/tinyllamas

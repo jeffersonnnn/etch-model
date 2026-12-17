@@ -4,36 +4,24 @@ Voice: `launch/STYLE-X.md` (a default until the owner names a reference X accoun
 
 ## Before you post
 
-1. Fill in each open fact below. Search this file for `[` to find what is left. Each fact is in both versions of a post.
-2. Obey the "Post when" line of each post. "After mainnet opens" means that the site takes real bitcoin, the engine and the bird are in mainnet blocks, and the owner said yes.
-3. Use the **X native** version in the X composer. `**text**` marks bold and `*text*` marks italic: select the text, apply the style, and delete the marks. Long posts with bold and italic need X Premium.
-4. Use the **Unicode copy-ready** version to paste as it is. Screen readers and search read Unicode letters badly, so use the native version when you can.
-5. Add the alt text to each image and GIF.
+1. Use `launch/queue.json` for the order. It names the text file, the media file and the alt text of each post.
+2. Paste `launch/queue/NN.txt` as it is. Add the media and the alt text.
+3. To change a post, edit its **X native** text here. Then run `python3 launch/queue.py NN`. It makes the Unicode text again, checks it, and copies the files to the Desktop folder.
 
-## Open facts
-
-| Placeholder | What goes there | Source |
-|---|---|---|
-| `etchamodel.xyz` | The site address with `https://`, without a slash at the end | Owner buys the domain |
-| `94,915` | Size of the final bird file in bytes | The final `.etch` file |
-| `2.92` | `BIRD_BYTES` x 8 / 260,032, two decimals | Calculated |
-| `15,633 sats, about $7` | What the mainnet etch of the bird cost, in sats | The mainnet transactions |
-
-## Posting order
-
-Post the launch post first and pin the pinned post. Then post 01 to 20 in order, one or two a day. If 16 or 17 is blocked by its "Post when" line, skip it and come back to it.
+Posts 06, 12 and 16 are dropped. 06 had only test network facts, the demo post covers 12, and 16 needs a real refund.
 
 ## Sources of the numbers
 
 | Number | Source |
 |---|---|
-| 1,056,540 to 127,709 bytes, 3.93 bits | Live site run of stories260K. 127,709 x 8 / 260,032 = 3.93 |
-| 1,040,128 and 16,384 bytes | 260,032 weights x 4 bytes, and the rotary table (512 x 8 x 4). With the 28-byte header they make 1,056,540 |
-| 33,242, 4,987, 1,638, 3,325 and 43,192 sats | One live testnet4 quote at 1 sat/vB, `packages/btc/work/e2e1.log` |
-| About 267,000 and 33,000 sats (post 02) | `quote()` in `packages/btc/src/quote.ts` at 1 sat/vB |
-| Block 166,863, 12,053 and 155,946 bytes | testnet4, and the file read back from the chain |
-| 5 and 7 transactions, 3 pieces for 1,000,000 bytes | `quote.ts`, `plan.ts`, `split.ts` |
-| 5% limit and the repetition test | `packages/press/QUALITY.md`, `cli.py` |
+| 94,915 bytes, 249,856 of 260,032 parameters, 2.92 bits, 4.6% | `packages/press/work/bird_g1.json`. The file has the hash that the list on the chain gives |
+| Block 980,563, list of 526 bytes | https://etchamodel.xyz/api/etch/7c4656986cacc74a935b1504c6a5d9c9 |
+| 9,995, 3,000, 1,638, 1,000 and 15,633 sats at 0.4 sat/vB | The receipt of Small Bird, 17 December |
+| About 25,000 sats at 1 sat/vB | 9,995 / 0.4 = 24,988 |
+| About 267,000 sats for the original at 1 sat/vB | The price code, for 3 pieces of 1,056,540 bytes |
+| 111,687 bytes and 32.1%, 132,245 bytes and 4.93% | `packages/press/work/compare.log` |
+| 30,389,560 to 3,812,400 bytes, 2.01 bits, 3.9% | The mainnet press, model 54096878945767f1fa042c3f08aed6f4 |
+| 12,499 bytes, block 980,555 | The engine on the chain |
 
 ## Bio
 
@@ -183,7 +171,7 @@ Try the bird, then bring your own model: etchamodel.xyz
 |---|---|
 | Media | `launch/media/01-small-bird.gif` (GIF) |
 | Kind | story |
-| Post when | after mainnet opens |
+| Post when | now |
 | Alt text | The first screen of the live site. The prompt "Once there was a small bird who" is continued word by word by the model next to an engraved robin. |
 
 ### X native
@@ -240,36 +228,42 @@ Give it a first line and post what it wrote: etchamodel.xyz
 
 | Field | Value |
 |---|---|
-| Media | `launch/media/02-eight-times-smaller.png` (image) |
+| Media | `launch/media/02-eleven-times-smaller.png` (image) |
 | Kind | explainer |
-| Post when | now (testnet numbers) |
-| Alt text | Two squares drawn to scale from the live compare page: 1,056,540 bytes before and 127,709 bytes after. |
+| Post when | now |
+| Alt text | Two squares drawn to scale: the original of Small Bird with 1,056,540 bytes, and the file in Bitcoin block 980,563 with 94,915 bytes, 11.1 times smaller. |
 
 ### X native
 
 ```text
-1,056,540 bytes went in and 127,709 came out, and it still tells stories.
+1,056,540 bytes went in and 94,915 came out, and it still tells stories about birds.
 
-That's a real run of stories260K through our test site. Miners charge for every byte, so a file that's 8.3 times smaller is a much smaller bill.
+That's Small Bird, the model on our first page, and the small file is in Bitcoin block 980,563. Miners charge for every byte, so a file that's 11.1 times smaller is a much smaller bill.
 
 **Where the bytes went**
 
 1. The original stores 260,032 weights at 4 bytes each. That's 1,040,128 bytes before anything else.
 2. It also carries a table of rotary position values, 16,384 bytes. Any computer can work those out again, so we drop the table.
-3. Some models store the same shared weights twice. We keep one copy.
-4. Word pieces that never come up in our sample text are removed, together with their weights. Single characters stay, so you can still type any plain English word.
-5. Each weight that's left is rounded, and a coder built for weights packs the rounded numbers.
+3. Word pieces that never come up in our sample text are removed, together with their weights. That leaves 249,856 weights, and you can still type any plain English word.
+4. We retrained the model while its weights were being rounded, so it learned to live with coarse numbers.
+5. A coder built for weights packs the rounded numbers.
+
+**What other methods gave us**
+
+4-bit rounding and brotli: 111,687 bytes, with 32.1% more prediction error
+GPTQ and our coder: 132,245 bytes, with 4.93% more
+Retraining and our coder: 94,915 bytes, with 4.6% more
+
+Our limit is 5%, so the first one fails.
 
 **What that does to the price**
 
 At a fee rate of 1 sat/vB, our price code gives these miner fees:
 
 Original file: 3 pieces, about 267,000 sats
-Small file: 1 piece, about 33,000 sats
+Small file: 1 piece, about 25,000 sats
 
-Think of posting a parcel. You'd take the shoes out of the box and stuff the socks inside them before you pay by weight.
-
-*The small file averages 3.93 bits for each weight of the original, and that count includes the vocabulary.*
+*The small file averages 2.92 bits for each weight of the original, and that count includes the vocabulary.*
 
 See what your model shrinks to before you pay anything: etchamodel.xyz/etch
 ```
@@ -277,28 +271,34 @@ See what your model shrinks to before you pay anything: etchamodel.xyz/etch
 ### Unicode copy-ready
 
 ```text
-1,056,540 bytes went in and 127,709 came out, and it still tells stories.
+1,056,540 bytes went in and 94,915 came out, and it still tells stories about birds.
 
-That's a real run of stories260K through our test site. Miners charge for every byte, so a file that's 8.3 times smaller is a much smaller bill.
+That's Small Bird, the model on our first page, and the small file is in Bitcoin block 980,563. Miners charge for every byte, so a file that's 11.1 times smaller is a much smaller bill.
 
 𝗪𝗵𝗲𝗿𝗲 𝘁𝗵𝗲 𝗯𝘆𝘁𝗲𝘀 𝘄𝗲𝗻𝘁
 
 1. The original stores 260,032 weights at 4 bytes each. That's 1,040,128 bytes before anything else.
 2. It also carries a table of rotary position values, 16,384 bytes. Any computer can work those out again, so we drop the table.
-3. Some models store the same shared weights twice. We keep one copy.
-4. Word pieces that never come up in our sample text are removed, together with their weights. Single characters stay, so you can still type any plain English word.
-5. Each weight that's left is rounded, and a coder built for weights packs the rounded numbers.
+3. Word pieces that never come up in our sample text are removed, together with their weights. That leaves 249,856 weights, and you can still type any plain English word.
+4. We retrained the model while its weights were being rounded, so it learned to live with coarse numbers.
+5. A coder built for weights packs the rounded numbers.
+
+𝗪𝗵𝗮𝘁 𝗼𝘁𝗵𝗲𝗿 𝗺𝗲𝘁𝗵𝗼𝗱𝘀 𝗴𝗮𝘃𝗲 𝘂𝘀
+
+4-bit rounding and brotli: 111,687 bytes, with 32.1% more prediction error
+GPTQ and our coder: 132,245 bytes, with 4.93% more
+Retraining and our coder: 94,915 bytes, with 4.6% more
+
+Our limit is 5%, so the first one fails.
 
 𝗪𝗵𝗮𝘁 𝘁𝗵𝗮𝘁 𝗱𝗼𝗲𝘀 𝘁𝗼 𝘁𝗵𝗲 𝗽𝗿𝗶𝗰𝗲
 
 At a fee rate of 1 sat/vB, our price code gives these miner fees:
 
 Original file: 3 pieces, about 267,000 sats
-Small file: 1 piece, about 33,000 sats
+Small file: 1 piece, about 25,000 sats
 
-Think of posting a parcel. You'd take the shoes out of the box and stuff the socks inside them before you pay by weight.
-
-𝘛𝘩𝘦 𝘴𝘮𝘢𝘭𝘭 𝘧𝘪𝘭𝘦 𝘢𝘷𝘦𝘳𝘢𝘨𝘦𝘴 3.93 𝘣𝘪𝘵𝘴 𝘧𝘰𝘳 𝘦𝘢𝘤𝘩 𝘸𝘦𝘪𝘨𝘩𝘵 𝘰𝘧 𝘵𝘩𝘦 𝘰𝘳𝘪𝘨𝘪𝘯𝘢𝘭, 𝘢𝘯𝘥 𝘵𝘩𝘢𝘵 𝘤𝘰𝘶𝘯𝘵 𝘪𝘯𝘤𝘭𝘶𝘥𝘦𝘴 𝘵𝘩𝘦 𝘷𝘰𝘤𝘢𝘣𝘶𝘭𝘢𝘳𝘺.
+𝘛𝘩𝘦 𝘴𝘮𝘢𝘭𝘭 𝘧𝘪𝘭𝘦 𝘢𝘷𝘦𝘳𝘢𝘨𝘦𝘴 2.92 𝘣𝘪𝘵𝘴 𝘧𝘰𝘳 𝘦𝘢𝘤𝘩 𝘸𝘦𝘪𝘨𝘩𝘵 𝘰𝘧 𝘵𝘩𝘦 𝘰𝘳𝘪𝘨𝘪𝘯𝘢𝘭, 𝘢𝘯𝘥 𝘵𝘩𝘢𝘵 𝘤𝘰𝘶𝘯𝘵 𝘪𝘯𝘤𝘭𝘶𝘥𝘦𝘴 𝘵𝘩𝘦 𝘷𝘰𝘤𝘢𝘣𝘶𝘭𝘢𝘳𝘺.
 
 See what your model shrinks to before you pay anything: etchamodel.xyz/etch
 ```
@@ -309,8 +309,8 @@ See what your model shrinks to before you pay anything: etchamodel.xyz/etch
 |---|---|
 | Media | `launch/media/03-upload-a-model.mp4` (motion video) |
 | Kind | how-to |
-| Post when | after mainnet opens |
-| Alt text | Screen recording with captions: a .bin file is dropped on the upload box and the press lists each step until the before and after sizes appear. |
+| Post when | now |
+| Alt text | Three model files fall on the upload box of the live site. The press lists its steps, the size goes from 30,389,560 to 3,812,400 bytes, and the small version writes a story. |
 
 ### X native
 
@@ -330,6 +330,10 @@ For a .safetensors model, put the weights, config.json and tokenizer.json togeth
 3. Watch the press work. It lists the word pieces it kept, measures which weights matter, and then tries several ways to pack them.
 4. Compare the sizes and the two samples when they appear.
 5. Type your own prompt into the small version. It runs on your device, from the exact bytes that would go on the chain.
+
+**A real run**
+
+nickypro/tinyllama-15M, a Llama model with 15.2 million weights, went from 30,389,560 bytes to 3,812,400. Its prediction error went up 3.9%.
 
 **What the press refuses**
 
@@ -359,6 +363,10 @@ For a .safetensors model, put the weights, config.json and tokenizer.json togeth
 4. Compare the sizes and the two samples when they appear.
 5. Type your own prompt into the small version. It runs on your device, from the exact bytes that would go on the chain.
 
+𝗔 𝗿𝗲𝗮𝗹 𝗿𝘂𝗻
+
+nickypro/tinyllama-15M, a Llama model with 15.2 million weights, went from 30,389,560 bytes to 3,812,400. Its prediction error went up 3.9%.
+
 𝗪𝗵𝗮𝘁 𝘁𝗵𝗲 𝗽𝗿𝗲𝘀𝘀 𝗿𝗲𝗳𝘂𝘀𝗲𝘀
 
 Files ending in .pt, .pth, .pkl or .ckpt can hold code that runs when somebody opens them, so we never open them. Export the model as .safetensors instead. Anything over 30 million parameters is also turned away, with a sentence that says why.
@@ -372,10 +380,10 @@ etchamodel.xyz/etch
 
 | Field | Value |
 |---|---|
-| Media | `launch/media/04-why-we-built-it.mp4` (presenter video) |
+| Media | `launch/media/04-a-model-you-can-keep.png` (image) |
 | Kind | story |
-| Post when | after mainnet opens |
-| Alt text | A presenter talks to the camera about why small models belong on Bitcoin, with short cuts to the live site. Captions are on screen. |
+| Post when | now |
+| Alt text | An engraved robin beside the words "A model you can keep", with three facts: 94,915 bytes, Bitcoin block 980,563, runs in your browser. |
 
 ### X native
 
@@ -392,7 +400,7 @@ Every full archive node keeps a copy of every block. Data in a block can't be ed
 
 1. Block space is sold by size, and a standard transaction stops at 400,000 weight units.
 2. A model with billions of weights would need thousands of those transactions.
-3. A model with 260,032 weights needs one. After the press, stories260K is 127,709 bytes.
+3. A model with 260,032 weights needs one. After the press, our Small Bird is 94,915 bytes.
 
 **Who it's for**
 
@@ -402,7 +410,7 @@ It's a poor fit if you need to update the model every week, or if the weights ar
 
 *We think a model you can keep should be one file, one price and one page that runs it.*
 
-In the video we explain this out loud. Then go and poke at the bird: etchamodel.xyz
+Small Bird is the one we kept, in block 980,563. Go and poke at it: etchamodel.xyz
 ```
 
 ### Unicode copy-ready
@@ -420,7 +428,7 @@ Every full archive node keeps a copy of every block. Data in a block can't be ed
 
 1. Block space is sold by size, and a standard transaction stops at 400,000 weight units.
 2. A model with billions of weights would need thousands of those transactions.
-3. A model with 260,032 weights needs one. After the press, stories260K is 127,709 bytes.
+3. A model with 260,032 weights needs one. After the press, our Small Bird is 94,915 bytes.
 
 𝗪𝗵𝗼 𝗶𝘁'𝘀 𝗳𝗼𝗿
 
@@ -430,7 +438,7 @@ It's a poor fit if you need to update the model every week, or if the weights ar
 
 𝘞𝘦 𝘵𝘩𝘪𝘯𝘬 𝘢 𝘮𝘰𝘥𝘦𝘭 𝘺𝘰𝘶 𝘤𝘢𝘯 𝘬𝘦𝘦𝘱 𝘴𝘩𝘰𝘶𝘭𝘥 𝘣𝘦 𝘰𝘯𝘦 𝘧𝘪𝘭𝘦, 𝘰𝘯𝘦 𝘱𝘳𝘪𝘤𝘦 𝘢𝘯𝘥 𝘰𝘯𝘦 𝘱𝘢𝘨𝘦 𝘵𝘩𝘢𝘵 𝘳𝘶𝘯𝘴 𝘪𝘵.
 
-In the video we explain this out loud. Then go and poke at the bird: etchamodel.xyz
+Small Bird is the one we kept, in block 980,563. Go and poke at it: etchamodel.xyz
 ```
 
 ## Post 05
@@ -439,8 +447,8 @@ In the video we explain this out loud. Then go and poke at the bird: etchamodel.
 |---|---|
 | Media | `launch/media/05-one-box-per-piece.gif` (GIF) |
 | Kind | explainer |
-| Post when | after mainnet opens |
-| Alt text | The progress page of a real job. Boxes for the pieces, the list and the page fill in as each one reaches a block. |
+| Post when | now |
+| Alt text | Animation with the three real boxes of Small Bird: the piece of 94,915 bytes, the list and the page. Each box fills, and then all three show block 980,563. |
 
 ### X native
 
@@ -467,7 +475,7 @@ Transactions in total: 7, with the funding and commit transactions added
 
 Witness bytes count a quarter of what other bytes do, so 4 bytes of model cost about 1 vB. That discount is the reason this is affordable at all.
 
-*One million bytes makes 5 boxes, and the 127,709-byte story model we tested makes 3.*
+*One million bytes makes 5 boxes, and the 94,915 bytes of Small Bird made 3, all in block 980,563.*
 
 Boxes from finished jobs are in the gallery: etchamodel.xyz/gallery
 ```
@@ -497,86 +505,9 @@ Transactions in total: 7, with the funding and commit transactions added
 
 Witness bytes count a quarter of what other bytes do, so 4 bytes of model cost about 1 vB. That discount is the reason this is affordable at all.
 
-𝘖𝘯𝘦 𝘮𝘪𝘭𝘭𝘪𝘰𝘯 𝘣𝘺𝘵𝘦𝘴 𝘮𝘢𝘬𝘦𝘴 5 𝘣𝘰𝘹𝘦𝘴, 𝘢𝘯𝘥 𝘵𝘩𝘦 127,709-byte 𝘴𝘵𝘰𝘳𝘺 𝘮𝘰𝘥𝘦𝘭 𝘸𝘦 𝘵𝘦𝘴𝘵𝘦𝘥 𝘮𝘢𝘬𝘦𝘴 3.
+𝘖𝘯𝘦 𝘮𝘪𝘭𝘭𝘪𝘰𝘯 𝘣𝘺𝘵𝘦𝘴 𝘮𝘢𝘬𝘦𝘴 5 𝘣𝘰𝘹𝘦𝘴, 𝘢𝘯𝘥 𝘵𝘩𝘦 94,915 𝘣𝘺𝘵𝘦𝘴 𝘰𝘧 𝘚𝘮𝘢𝘭𝘭 𝘉𝘪𝘳𝘥 𝘮𝘢𝘥𝘦 3, 𝘢𝘭𝘭 𝘪𝘯 𝘣𝘭𝘰𝘤𝘬 980,563.
 
 Boxes from finished jobs are in the gallery: etchamodel.xyz/gallery
-```
-
-## Post 06
-
-| Field | Value |
-|---|---|
-| Media | `launch/media/06-testnet-proof.png` (image) |
-| Kind | story |
-| Post when | now |
-| Alt text | Card with four rows, engine, model, list and page, all in testnet4 block 166,863, next to a screenshot of the model's transaction in a public explorer. |
-
-### X native
-
-```text
-Block 166,863 on testnet4 holds our first complete test, and you can go and look at it.
-
-Before we let anyone spend real bitcoin, we did the whole thing on Bitcoin's test network, where the coins have no value. Four inscriptions landed in the same block.
-
-**What we wrote**
-
-Engine: 12,053 bytes of JavaScript
-Model: a trial version of the bird, 155,946 bytes
-List: the size and SHA-256 of the model
-Page: a few lines of HTML that load the engine and the model
-
-**How we checked it**
-
-1. We read the model's transaction back from the chain.
-2. We pulled the bytes out of its witness.
-3. We compared them with the file on our disk. They're identical, byte for byte.
-
-One thing did go wrong along the way. The list was refused at first with the error "missing inputs". Our sender tried again and it went through. Better to meet that on a test network.
-
-**Look it up yourself**
-
-This is the transaction that carries the model:
-https://mempool.space/testnet4/tx/f582ea87949483526a09412c6323bc7a3eb17dcafc134d2abb4c042f0e71f9ff
-
-That was a trial bird. The one on our first page is a newer file.
-
-*All 155,946 bytes came back exactly as we sent them.*
-
-etchamodel.xyz
-```
-
-### Unicode copy-ready
-
-```text
-Block 166,863 on testnet4 holds our first complete test, and you can go and look at it.
-
-Before we let anyone spend real bitcoin, we did the whole thing on Bitcoin's test network, where the coins have no value. Four inscriptions landed in the same block.
-
-𝗪𝗵𝗮𝘁 𝘄𝗲 𝘄𝗿𝗼𝘁𝗲
-
-Engine: 12,053 bytes of JavaScript
-Model: a trial version of the bird, 155,946 bytes
-List: the size and SHA-256 of the model
-Page: a few lines of HTML that load the engine and the model
-
-𝗛𝗼𝘄 𝘄𝗲 𝗰𝗵𝗲𝗰𝗸𝗲𝗱 𝗶𝘁
-
-1. We read the model's transaction back from the chain.
-2. We pulled the bytes out of its witness.
-3. We compared them with the file on our disk. They're identical, byte for byte.
-
-One thing did go wrong along the way. The list was refused at first with the error "missing inputs". Our sender tried again and it went through. Better to meet that on a test network.
-
-𝗟𝗼𝗼𝗸 𝗶𝘁 𝘂𝗽 𝘆𝗼𝘂𝗿𝘀𝗲𝗹𝗳
-
-This is the transaction that carries the model:
-https://mempool.space/testnet4/tx/f582ea87949483526a09412c6323bc7a3eb17dcafc134d2abb4c042f0e71f9ff
-
-That was a trial bird. The one on our first page is a newer file.
-
-𝘈𝘭𝘭 155,946 𝘣𝘺𝘵𝘦𝘴 𝘤𝘢𝘮𝘦 𝘣𝘢𝘤𝘬 𝘦𝘹𝘢𝘤𝘵𝘭𝘺 𝘢𝘴 𝘸𝘦 𝘴𝘦𝘯𝘵 𝘵𝘩𝘦𝘮.
-
-etchamodel.xyz
 ```
 
 ## Post 07
@@ -586,12 +517,12 @@ etchamodel.xyz
 | Media | `launch/media/07-a-step-for-each-weight.mp4` (motion video) |
 | Kind | explainer |
 | Post when | now |
-| Alt text | Animation of a grid of weights. Cells that matter keep a fine ruler, other cells get a coarse one, and many snap to zero. |
+| Alt text | Animation of real weights of tinyllama-15M. Rows that matter get a fine ruler, other rows get a coarse one, and many weights snap to zero. It ends on 3,812,400 bytes and 2.01 bits for each weight. |
 
 ### X native
 
 ```text
-How do you store a number in under 4 bits without wrecking the model it belongs to?
+How do you store a number in about 2 bits without wrecking the model it belongs to?
 
 You work out which numbers matter. Some weights can move a lot and the model writes the same story. Others move a little and it starts to babble. Our press measures that first and rounds second.
 
@@ -600,14 +531,16 @@ You work out which numbers matter. Some weights can move a lot and the model wri
 1. It runs text through your model and estimates how much the loss moves when each weight moves. The maths name is a Fisher estimate.
 2. Every weight gets a step size from three small numbers: one for the matrix, one for its row and one for its column. The step is 2^((matrix + row + column) / 4).
 3. A single dial sets how coarse the whole model is. The press turns the dial and tests again until it's near our quality limit.
-4. Models with up to 2 million weights are also retrained while they're rounded, with your original as the teacher.
+4. Models with up to 2 million weights are also retrained while they're rounded, starting from your original weights.
 5. For larger models, each rounding error is pushed into the columns that come next, so the errors partly cancel out.
 
 **In kitchen terms**
 
 A recipe needs the yeast to the gram. The flour can be a bit off, and "some parsley" is fine. If you wrote every ingredient to four decimals you'd waste a lot of paper.
 
-stories260K came out at 127,709 bytes this way. That averages 3.93 bits for each original weight, where the original used 32.
+A Llama model with 15.2 million weights, nickypro/tinyllama-15M, went from 30,389,560 bytes to 3,812,400 this way. That averages 2.01 bits for each original weight, where its file used 16. The prediction error went up 3.9%, inside our 5% limit. We pressed that one as a test and didn't etch it.
+
+Small Bird, which is on the chain, was retrained and came to 2.92 bits.
 
 *Precision goes to the weights that change the output, and many of the others become zero.*
 
@@ -617,7 +550,7 @@ Watch it happen to your own file: etchamodel.xyz/etch
 ### Unicode copy-ready
 
 ```text
-How do you store a number in under 4 bits without wrecking the model it belongs to?
+How do you store a number in about 2 bits without wrecking the model it belongs to?
 
 You work out which numbers matter. Some weights can move a lot and the model writes the same story. Others move a little and it starts to babble. Our press measures that first and rounds second.
 
@@ -626,14 +559,16 @@ You work out which numbers matter. Some weights can move a lot and the model wri
 1. It runs text through your model and estimates how much the loss moves when each weight moves. The maths name is a Fisher estimate.
 2. Every weight gets a step size from three small numbers: one for the matrix, one for its row and one for its column. The step is 2^((matrix + row + column) / 4).
 3. A single dial sets how coarse the whole model is. The press turns the dial and tests again until it's near our quality limit.
-4. Models with up to 2 million weights are also retrained while they're rounded, with your original as the teacher.
+4. Models with up to 2 million weights are also retrained while they're rounded, starting from your original weights.
 5. For larger models, each rounding error is pushed into the columns that come next, so the errors partly cancel out.
 
 𝗜𝗻 𝗸𝗶𝘁𝗰𝗵𝗲𝗻 𝘁𝗲𝗿𝗺𝘀
 
 A recipe needs the yeast to the gram. The flour can be a bit off, and "some parsley" is fine. If you wrote every ingredient to four decimals you'd waste a lot of paper.
 
-stories260K came out at 127,709 bytes this way. That averages 3.93 bits for each original weight, where the original used 32.
+A Llama model with 15.2 million weights, nickypro/tinyllama-15M, went from 30,389,560 bytes to 3,812,400 this way. That averages 2.01 bits for each original weight, where its file used 16. The prediction error went up 3.9%, inside our 5% limit. We pressed that one as a test and didn't etch it.
+
+Small Bird, which is on the chain, was retrained and came to 2.92 bits.
 
 𝘗𝘳𝘦𝘤𝘪𝘴𝘪𝘰𝘯 𝘨𝘰𝘦𝘴 𝘵𝘰 𝘵𝘩𝘦 𝘸𝘦𝘪𝘨𝘩𝘵𝘴 𝘵𝘩𝘢𝘵 𝘤𝘩𝘢𝘯𝘨𝘦 𝘵𝘩𝘦 𝘰𝘶𝘵𝘱𝘶𝘵, 𝘢𝘯𝘥 𝘮𝘢𝘯𝘺 𝘰𝘧 𝘵𝘩𝘦 𝘰𝘵𝘩𝘦𝘳𝘴 𝘣𝘦𝘤𝘰𝘮𝘦 𝘻𝘦𝘳𝘰.
 
@@ -646,27 +581,27 @@ Watch it happen to your own file: etchamodel.xyz/etch
 |---|---|
 | Media | `launch/media/08-the-full-price.png` (image) |
 | Kind | how-to |
-| Post when | after mainnet opens |
-| Alt text | The price table of the live site with five rows: miner fee, service fee, sats that stay on the inscriptions, buffer and total. |
+| Post when | now |
+| Alt text | The receipt of Small Bird: miner fee 9,995 sats, service fee 3,000, 1,638 that stay on the inscriptions, buffer 1,000, total 15,633 sats. Paid on 17 December at 0.4 sat/vB. |
 
 ### X native
 
 ```text
-43,192 sats was the total on one of our test quotes, and only 4,987 of it was ours.
+15,633 sats paid for Small Bird, and this is where each of them went.
 
-You see the full price before you pay, split into four lines. Here's how to read it, using that quote: the 127,709-byte story model at 1 sat/vB on the test network.
+You see the full price before you pay, split into four lines. Here's how to read it, using the receipt of our own 94,915-byte bird. We etched it on 17 December at 0.4 sat/vB, a low rate.
 
 **The four lines**
 
-Miner fee: 33,242 sats for 5 transactions
-Service fee: 4,987 sats, which is 15% of the line above
-Stays on your inscriptions: 1,638 sats, 546 on each of the 3
-Buffer: 3,325 sats, in case the fee has to go up
+Miner fee: 9,995 sats for 5 transactions
+Service fee: 3,000 sats, the minimum
+Stays on the inscriptions: 1,638 sats, 546 on each of the 3
+Buffer: 1,000 sats, in case the fee has to go up
 
 **What happens to each one**
 
 1. The miner fee goes to whoever mines the blocks.
-2. The service fee goes to us. It never drops under 3,000 sats, so on a miner fee below 20,000 sats our share is more than 15%.
+2. The service fee goes to us. It's 15% of the miner fee, and never under 3,000 sats. On a miner fee as small as this one, the minimum applies.
 3. The 546s are yours. They sit at your ordinals address and carry the inscriptions.
 4. Whatever is left of the buffer goes back to your refund address, unless the amount is too tiny for Bitcoin to send.
 
@@ -674,7 +609,7 @@ Buffer: 3,325 sats, in case the fee has to go up
 
 Your browser works out the same price from the file itself, using fixed rules: 15%, 3,000 sats and 546 sats. If our server's answer is different, the page stops before it asks for money.
 
-Fee rates move all day, so your total will differ from this one. The page shows the rate it used.
+Don't expect our total, though. You pay the normal fee rate of the moment, so a file of the same size will cost you more. At 1 sat/vB the miner fee alone would be about 25,000 sats. The page shows the rate it used.
 
 *You pay once, and there's no monthly bill for keeping a model on the chain.*
 
@@ -684,21 +619,21 @@ Get a price for your file: etchamodel.xyz/etch
 ### Unicode copy-ready
 
 ```text
-43,192 sats was the total on one of our test quotes, and only 4,987 of it was ours.
+15,633 sats paid for Small Bird, and this is where each of them went.
 
-You see the full price before you pay, split into four lines. Here's how to read it, using that quote: the 127,709-byte story model at 1 sat/vB on the test network.
+You see the full price before you pay, split into four lines. Here's how to read it, using the receipt of our own 94,915-byte bird. We etched it on 17 December at 0.4 sat/vB, a low rate.
 
 𝗧𝗵𝗲 𝗳𝗼𝘂𝗿 𝗹𝗶𝗻𝗲𝘀
 
-Miner fee: 33,242 sats for 5 transactions
-Service fee: 4,987 sats, which is 15% of the line above
-Stays on your inscriptions: 1,638 sats, 546 on each of the 3
-Buffer: 3,325 sats, in case the fee has to go up
+Miner fee: 9,995 sats for 5 transactions
+Service fee: 3,000 sats, the minimum
+Stays on the inscriptions: 1,638 sats, 546 on each of the 3
+Buffer: 1,000 sats, in case the fee has to go up
 
 𝗪𝗵𝗮𝘁 𝗵𝗮𝗽𝗽𝗲𝗻𝘀 𝘁𝗼 𝗲𝗮𝗰𝗵 𝗼𝗻𝗲
 
 1. The miner fee goes to whoever mines the blocks.
-2. The service fee goes to us. It never drops under 3,000 sats, so on a miner fee below 20,000 sats our share is more than 15%.
+2. The service fee goes to us. It's 15% of the miner fee, and never under 3,000 sats. On a miner fee as small as this one, the minimum applies.
 3. The 546s are yours. They sit at your ordinals address and carry the inscriptions.
 4. Whatever is left of the buffer goes back to your refund address, unless the amount is too tiny for Bitcoin to send.
 
@@ -706,7 +641,7 @@ Buffer: 3,325 sats, in case the fee has to go up
 
 Your browser works out the same price from the file itself, using fixed rules: 15%, 3,000 sats and 546 sats. If our server's answer is different, the page stops before it asks for money.
 
-Fee rates move all day, so your total will differ from this one. The page shows the rate it used.
+Don't expect our total, though. You pay the normal fee rate of the moment, so a file of the same size will cost you more. At 1 sat/vB the miner fee alone would be about 25,000 sats. The page shows the rate it used.
 
 𝘠𝘰𝘶 𝘱𝘢𝘺 𝘰𝘯𝘤𝘦, 𝘢𝘯𝘥 𝘵𝘩𝘦𝘳𝘦'𝘴 𝘯𝘰 𝘮𝘰𝘯𝘵𝘩𝘭𝘺 𝘣𝘪𝘭𝘭 𝘧𝘰𝘳 𝘬𝘦𝘦𝘱𝘪𝘯𝘨 𝘢 𝘮𝘰𝘥𝘦𝘭 𝘰𝘯 𝘵𝘩𝘦 𝘤𝘩𝘢𝘪𝘯.
 
@@ -788,8 +723,8 @@ Go and break the bird: etchamodel.xyz
 |---|---|
 | Media | `launch/media/10-recovery-file.mp4` (motion video) |
 | Kind | how-to |
-| Post when | after mainnet opens |
-| Alt text | Captioned recording: the recovery file is downloaded, chosen again for the check, and then the payment address opens. |
+| Post when | now |
+| Alt text | Captioned recording: the browser makes the key, the recovery file is downloaded and chosen again for the check, and then the payment step opens. |
 
 ### X native
 
@@ -853,7 +788,7 @@ etchamodel.xyz/recover
 |---|---|
 | Media | `launch/media/11-hugging-face-link.gif` (GIF) |
 | Kind | how-to |
-| Post when | after mainnet opens |
+| Post when | now |
 | Alt text | A Hugging Face model name is pasted into the live site and the press starts with the line "Downloading the model from Hugging Face". |
 
 ### X native
@@ -920,77 +855,6 @@ A link works for any public model, including ones that aren't yours. An etch is 
 etchamodel.xyz/etch
 ```
 
-## Post 12
-
-| Field | Value |
-|---|---|
-| Media | `launch/media/12-full-walkthrough.mp4` (presenter video) |
-| Kind | how-to |
-| Post when | after mainnet opens |
-| Alt text | A presenter walks through the live site from upload to finished model page. The screen recording fills the frame and the presenter is in a corner. |
-
-### X native
-
-```text
-We recorded the whole job, from a file on a laptop to a model running off the chain.
-
-The video goes through it at talking speed. If you'd rather read, this is the same tour.
-
-**Screen by screen**
-
-1. A llama2.c file goes into the upload box.
-2. The press works on it. The page counts each attempt and shows the smallest one that passed.
-3. Both versions continue "Once upon a time", and there's a box to try the small one yourself.
-4. We fill in a name, a line about the model and a starting prompt. These are permanent, so check the spelling.
-5. Xverse, UniSat or Leather can fill in the two addresses, or you can type them.
-6. The full price appears, split into four lines with a total.
-7. We save the recovery file, then choose it again to prove we did.
-8. We pay with a wallet button. Sending the exact amount from any other Bitcoin wallet works too.
-9. The boxes fill as pieces land, and the tab can be closed.
-10. The model's own page reads the pieces back, checks the hashes and gives us a prompt box.
-
-**What's happening on the Bitcoin side**
-
-With one piece there are five transactions: funding, the piece, a commit, the list and the page. Your browser signs all five right after your payment shows up. Our server checks the signatures and sends them out.
-
-The link at the end is the part to share. Whoever opens it gets a running model, with a card for posts and a second link to the copy that lives entirely on the chain.
-
-*The whole job is ten stops, with one payment and one file to keep safe.*
-
-Start at the first one: etchamodel.xyz/etch
-```
-
-### Unicode copy-ready
-
-```text
-We recorded the whole job, from a file on a laptop to a model running off the chain.
-
-The video goes through it at talking speed. If you'd rather read, this is the same tour.
-
-𝗦𝗰𝗿𝗲𝗲𝗻 𝗯𝘆 𝘀𝗰𝗿𝗲𝗲𝗻
-
-1. A llama2.c file goes into the upload box.
-2. The press works on it. The page counts each attempt and shows the smallest one that passed.
-3. Both versions continue "Once upon a time", and there's a box to try the small one yourself.
-4. We fill in a name, a line about the model and a starting prompt. These are permanent, so check the spelling.
-5. Xverse, UniSat or Leather can fill in the two addresses, or you can type them.
-6. The full price appears, split into four lines with a total.
-7. We save the recovery file, then choose it again to prove we did.
-8. We pay with a wallet button. Sending the exact amount from any other Bitcoin wallet works too.
-9. The boxes fill as pieces land, and the tab can be closed.
-10. The model's own page reads the pieces back, checks the hashes and gives us a prompt box.
-
-𝗪𝗵𝗮𝘁'𝘀 𝗵𝗮𝗽𝗽𝗲𝗻𝗶𝗻𝗴 𝗼𝗻 𝘁𝗵𝗲 𝗕𝗶𝘁𝗰𝗼𝗶𝗻 𝘀𝗶𝗱𝗲
-
-With one piece there are five transactions: funding, the piece, a commit, the list and the page. Your browser signs all five right after your payment shows up. Our server checks the signatures and sends them out.
-
-The link at the end is the part to share. Whoever opens it gets a running model, with a card for posts and a second link to the copy that lives entirely on the chain.
-
-𝘛𝘩𝘦 𝘸𝘩𝘰𝘭𝘦 𝘫𝘰𝘣 𝘪𝘴 𝘵𝘦𝘯 𝘴𝘵𝘰𝘱𝘴, 𝘸𝘪𝘵𝘩 𝘰𝘯𝘦 𝘱𝘢𝘺𝘮𝘦𝘯𝘵 𝘢𝘯𝘥 𝘰𝘯𝘦 𝘧𝘪𝘭𝘦 𝘵𝘰 𝘬𝘦𝘦𝘱 𝘴𝘢𝘧𝘦.
-
-Start at the first one: etchamodel.xyz/etch
-```
-
 ## Post 13
 
 | Field | Value |
@@ -1012,7 +876,7 @@ It's 12,499 bytes of plain JavaScript, written by us from top to bottom. An etch
 1. A decoder that turns the packed bytes back into weights.
 2. A tokenizer that splits your prompt into the model's word pieces.
 3. The maths for two families of model, Llama and GPT-2.
-4. A sampler that picks each next word piece, with temperature 0.8 and top-p 0.9.
+4. A sampler that picks each next word piece, with temperature 0.6 and top-p 0.9.
 5. A small web page with a prompt box, a stop button and a box for each piece.
 
 **How a model finds it**
@@ -1042,7 +906,7 @@ It's 12,499 bytes of plain JavaScript, written by us from top to bottom. An etch
 1. A decoder that turns the packed bytes back into weights.
 2. A tokenizer that splits your prompt into the model's word pieces.
 3. The maths for two families of model, Llama and GPT-2.
-4. A sampler that picks each next word piece, with temperature 0.8 and top-p 0.9.
+4. A sampler that picks each next word piece, with temperature 0.6 and top-p 0.9.
 5. A small web page with a prompt box, a stop button and a box for each piece.
 
 𝗛𝗼𝘄 𝗮 𝗺𝗼𝗱𝗲𝗹 𝗳𝗶𝗻𝗱𝘀 𝗶𝘁
@@ -1067,7 +931,7 @@ See the engine at work on the bird's own page: https://ordinals.com/content/f179
 | Media | `launch/media/14-yes-or-no.mp4` (motion video) |
 | Kind | explainer |
 | Post when | now |
-| Alt text | Animation: the number 3 is asked five yes or no questions, and each answer costs a different fraction of a bit. |
+| Alt text | Animation: the number 3 from the file of Small Bird is asked five yes or no questions. Each answer costs a fraction of a bit or a little more, and the total is 4.35 bits where the original used 32. |
 
 ### X native
 
@@ -1139,8 +1003,8 @@ Drop in a model and see the final size: etchamodel.xyz/etch
 |---|---|
 | Media | `launch/media/15-the-quality-limit.png` (image) |
 | Kind | explainer |
-| Post when | now (testnet numbers) |
-| Alt text | Two samples from the live compare page, the original on the left and the small version on the right, both continuing "Once upon a time". |
+| Post when | now |
+| Alt text | Two samples that continue "Once there was a small bird who": the original of 1,056,540 bytes on the left, and the small version of 94,915 bytes on the right. Prediction error is 4.6% higher, and the limit is 5%. |
 
 ### X native
 
@@ -1164,7 +1028,9 @@ If nothing passes, you get a refusal and a reason. We'd rather lose the job.
 
 **What 5% looks like**
 
-stories260K passed at 127,709 bytes, down from 1,056,540. On the page you'll see both versions continue "Once upon a time", and you can judge that with your own eyes. If the small one reads worse to you, keep your money.
+Small Bird passed at 94,915 bytes, down from 1,056,540, with 4.6% more error on text it hadn't seen. Plain 4-bit rounding with brotli made a file of 111,687 bytes and 32.1% more error, so that one fails.
+
+The picture shows Small Bird's two samples. You get the same pair for your own model. If the small one reads worse to you, keep your money.
 
 *The test sets the limit for the press, and your own reading decides whether you pay.*
 
@@ -1193,82 +1059,13 @@ If nothing passes, you get a refusal and a reason. We'd rather lose the job.
 
 𝗪𝗵𝗮𝘁 5% 𝗹𝗼𝗼𝗸𝘀 𝗹𝗶𝗸𝗲
 
-stories260K passed at 127,709 bytes, down from 1,056,540. On the page you'll see both versions continue "Once upon a time", and you can judge that with your own eyes. If the small one reads worse to you, keep your money.
+Small Bird passed at 94,915 bytes, down from 1,056,540, with 4.6% more error on text it hadn't seen. Plain 4-bit rounding with brotli made a file of 111,687 bytes and 32.1% more error, so that one fails.
+
+The picture shows Small Bird's two samples. You get the same pair for your own model. If the small one reads worse to you, keep your money.
 
 𝘛𝘩𝘦 𝘵𝘦𝘴𝘵 𝘴𝘦𝘵𝘴 𝘵𝘩𝘦 𝘭𝘪𝘮𝘪𝘵 𝘧𝘰𝘳 𝘵𝘩𝘦 𝘱𝘳𝘦𝘴𝘴, 𝘢𝘯𝘥 𝘺𝘰𝘶𝘳 𝘰𝘸𝘯 𝘳𝘦𝘢𝘥𝘪𝘯𝘨 𝘥𝘦𝘤𝘪𝘥𝘦𝘴 𝘸𝘩𝘦𝘵𝘩𝘦𝘳 𝘺𝘰𝘶 𝘱𝘢𝘺.
 
 etchamodel.xyz/etch
-```
-
-## Post 16
-
-| Field | Value |
-|---|---|
-| Media | `launch/media/16-take-your-coins-back.gif` (GIF) |
-| Kind | how-to |
-| Post when | after a refund is seen on testnet4 |
-| Alt text | The recovery page of the live site: a file is chosen, the page shows the amount that comes back, and the refund is sent. |
-
-### X native
-
-```text
-Changed your mind halfway? Your unspent coins can come back without asking us.
-
-The coins sit at an address that belongs to the key in your recovery file. We can't move them, so we also can't hold them up.
-
-**Getting a refund**
-
-1. Open etchamodel.xyz/recover and choose your newest recovery file.
-2. Find "Take my coins back" and press "Show me what comes back".
-3. Read the two numbers: what arrives at your refund address, and the miner fee for sending it.
-4. Press "Stop the job and send them".
-
-It also works from the first file, the one you saved before you paid.
-
-**What comes back**
-
-The page looks for every output your one-time key can spend. That covers the payment itself and the money set aside for pieces that haven't been written. It puts them into one transaction to your refund address. Each one adds about 58 vB, so a few hundred sats can be worth less than the fee to move them, and the page leaves those behind.
-
-**When it's worth doing**
-
-Early is best. If the funding transaction isn't in a block yet, everything comes back, our service fee included, less the miner fee for the refund.
-
-A piece that has been sent but isn't in a block is harder. Bitcoin only lets you replace it by paying more than it would have paid, so most of that money goes to miners anyway. And a piece that's in a block stays there for good.
-
-*Use a refund address from your own wallet, because an exchange deposit address may not credit it.*
-
-etchamodel.xyz/recover
-```
-
-### Unicode copy-ready
-
-```text
-Changed your mind halfway? Your unspent coins can come back without asking us.
-
-The coins sit at an address that belongs to the key in your recovery file. We can't move them, so we also can't hold them up.
-
-𝗚𝗲𝘁𝘁𝗶𝗻𝗴 𝗮 𝗿𝗲𝗳𝘂𝗻𝗱
-
-1. Open etchamodel.xyz/recover and choose your newest recovery file.
-2. Find "Take my coins back" and press "Show me what comes back".
-3. Read the two numbers: what arrives at your refund address, and the miner fee for sending it.
-4. Press "Stop the job and send them".
-
-It also works from the first file, the one you saved before you paid.
-
-𝗪𝗵𝗮𝘁 𝗰𝗼𝗺𝗲𝘀 𝗯𝗮𝗰𝗸
-
-The page looks for every output your one-time key can spend. That covers the payment itself and the money set aside for pieces that haven't been written. It puts them into one transaction to your refund address. Each one adds about 58 vB, so a few hundred sats can be worth less than the fee to move them, and the page leaves those behind.
-
-𝗪𝗵𝗲𝗻 𝗶𝘁'𝘀 𝘄𝗼𝗿𝘁𝗵 𝗱𝗼𝗶𝗻𝗴
-
-Early is best. If the funding transaction isn't in a block yet, everything comes back, our service fee included, less the miner fee for the refund.
-
-A piece that has been sent but isn't in a block is harder. Bitcoin only lets you replace it by paying more than it would have paid, so most of that money goes to miners anyway. And a piece that's in a block stays there for good.
-
-𝘜𝘴𝘦 𝘢 𝘳𝘦𝘧𝘶𝘯𝘥 𝘢𝘥𝘥𝘳𝘦𝘴𝘴 𝘧𝘳𝘰𝘮 𝘺𝘰𝘶𝘳 𝘰𝘸𝘯 𝘸𝘢𝘭𝘭𝘦𝘵, 𝘣𝘦𝘤𝘢𝘶𝘴𝘦 𝘢𝘯 𝘦𝘹𝘤𝘩𝘢𝘯𝘨𝘦 𝘥𝘦𝘱𝘰𝘴𝘪𝘵 𝘢𝘥𝘥𝘳𝘦𝘴𝘴 𝘮𝘢𝘺 𝘯𝘰𝘵 𝘤𝘳𝘦𝘥𝘪𝘵 𝘪𝘵.
-
-etchamodel.xyz/recover
 ```
 
 ## Post 17
@@ -1277,69 +1074,73 @@ etchamodel.xyz/recover
 |---|---|
 | Media | `launch/media/17-etch-token.png` (image) |
 | Kind | story |
-| Post when | after the launch post |
-| Alt text | The token page of the live site with the two uses of $ETCH and the line "Contract address: not live yet". |
+| Post when | now |
+| Alt text | The live token page: the two uses of $ETCH, the contract address jYLKSZvgMKXaYhBjdEwmierdcCd76eAg2UExt6jpump, and the wallet check that asks for a signed message. |
 
 ### X native
 
 ```text
-$ETCH will do two things on our site, and this post lists both, along with who gets paid.
+$ETCH is live on Solana, and it does two things on our site.
 
-The token isn't live. Any address you see before we publish one on etchamodel.xyz/token is a fake.
+Contract address: jYLKSZvgMKXaYhBjdEwmierdcCd76eAg2UExt6jpump
 
-**What holders get when it's live**
+The same address is on etchamodel.xyz/token, so compare the two before you do anything with it.
 
-1. With 1,000,000 $ETCH in your wallet you pay no service fee. You still pay the miners.
-2. The same holders vote on which community model gets etched next. A vote weighs as much as the $ETCH in the wallet when the round closes, and a wallet that has dropped under 1,000,000 by then counts as zero.
+**What holders get**
 
-Take the bird on our first screen. The service fee on it was 3,000 sats, and a holder would pay 0 for that line.
+1. With 1,000,000 $ETCH in your wallet you pay no service fee when you etch a model. You still pay the miners.
+2. Holders also vote on which community model gets etched next. No vote is open now.
 
-**How the check works**
+Take the bird on our first page. The service fee on it was 3,000 sats, and a holder would pay 0 for that line.
 
-You sign a message with your Solana wallet, and our server reads its balance. The message is plain text that says what it's for. It isn't a transaction, it costs nothing and it can't move your tokens.
+**How the wallet check works**
 
-**Who earns what**
+You sign a message with your Solana wallet, and our server reads its $ETCH balance. The message is plain text that says what it's for. Signing it costs nothing, and since it isn't a transaction it can't move your tokens.
 
-Creator fee: it will be 0.5% on pump.fun, paid to the owner of Etch a Model
-Trading pair: it will be PINO, the custom pair setting on pump.fun
-Contract address: not live yet
+**The facts**
+
+Network: Solana
+Trading pair: PINO, the custom pair setting on pump.fun
+Page: https://pump.fun/coin/jYLKSZvgMKXaYhBjdEwmierdcCd76eAg2UExt6jpump
 
 You can etch, run and share models without the token. It changes one line of the price and gives you a say in the vote.
 
 *If you never etch a model and don't care about the vote, $ETCH has no use for you here.*
 
-The address will appear on this page when there is one: etchamodel.xyz/token
+etchamodel.xyz/token
 ```
 
 ### Unicode copy-ready
 
 ```text
-$ETCH will do two things on our site, and this post lists both, along with who gets paid.
+$ETCH is live on Solana, and it does two things on our site.
 
-The token isn't live. Any address you see before we publish one on etchamodel.xyz/token is a fake.
+Contract address: jYLKSZvgMKXaYhBjdEwmierdcCd76eAg2UExt6jpump
 
-𝗪𝗵𝗮𝘁 𝗵𝗼𝗹𝗱𝗲𝗿𝘀 𝗴𝗲𝘁 𝘄𝗵𝗲𝗻 𝗶𝘁'𝘀 𝗹𝗶𝘃𝗲
+The same address is on etchamodel.xyz/token, so compare the two before you do anything with it.
 
-1. With 1,000,000 $ETCH in your wallet you pay no service fee. You still pay the miners.
-2. The same holders vote on which community model gets etched next. A vote weighs as much as the $ETCH in the wallet when the round closes, and a wallet that has dropped under 1,000,000 by then counts as zero.
+𝗪𝗵𝗮𝘁 𝗵𝗼𝗹𝗱𝗲𝗿𝘀 𝗴𝗲𝘁
 
-Take the bird on our first screen. The service fee on it was 3,000 sats, and a holder would pay 0 for that line.
+1. With 1,000,000 $ETCH in your wallet you pay no service fee when you etch a model. You still pay the miners.
+2. Holders also vote on which community model gets etched next. No vote is open now.
 
-𝗛𝗼𝘄 𝘁𝗵𝗲 𝗰𝗵𝗲𝗰𝗸 𝘄𝗼𝗿𝗸𝘀
+Take the bird on our first page. The service fee on it was 3,000 sats, and a holder would pay 0 for that line.
 
-You sign a message with your Solana wallet, and our server reads its balance. The message is plain text that says what it's for. It isn't a transaction, it costs nothing and it can't move your tokens.
+𝗛𝗼𝘄 𝘁𝗵𝗲 𝘄𝗮𝗹𝗹𝗲𝘁 𝗰𝗵𝗲𝗰𝗸 𝘄𝗼𝗿𝗸𝘀
 
-𝗪𝗵𝗼 𝗲𝗮𝗿𝗻𝘀 𝘄𝗵𝗮𝘁
+You sign a message with your Solana wallet, and our server reads its $ETCH balance. The message is plain text that says what it's for. Signing it costs nothing, and since it isn't a transaction it can't move your tokens.
 
-Creator fee: it will be 0.5% on pump.fun, paid to the owner of Etch a Model
-Trading pair: it will be PINO, the custom pair setting on pump.fun
-Contract address: not live yet
+𝗧𝗵𝗲 𝗳𝗮𝗰𝘁𝘀
+
+Network: Solana
+Trading pair: PINO, the custom pair setting on pump.fun
+Page: https://pump.fun/coin/jYLKSZvgMKXaYhBjdEwmierdcCd76eAg2UExt6jpump
 
 You can etch, run and share models without the token. It changes one line of the price and gives you a say in the vote.
 
 𝘐𝘧 𝘺𝘰𝘶 𝘯𝘦𝘷𝘦𝘳 𝘦𝘵𝘤𝘩 𝘢 𝘮𝘰𝘥𝘦𝘭 𝘢𝘯𝘥 𝘥𝘰𝘯'𝘵 𝘤𝘢𝘳𝘦 𝘢𝘣𝘰𝘶𝘵 𝘵𝘩𝘦 𝘷𝘰𝘵𝘦, $ETCH 𝘩𝘢𝘴 𝘯𝘰 𝘶𝘴𝘦 𝘧𝘰𝘳 𝘺𝘰𝘶 𝘩𝘦𝘳𝘦.
 
-The address will appear on this page when there is one: etchamodel.xyz/token
+etchamodel.xyz/token
 ```
 
 ## Post 18
@@ -1348,7 +1149,7 @@ The address will appear on this page when there is one: etchamodel.xyz/token
 |---|---|
 | Media | `launch/media/18-where-the-bird-came-from.gif` (GIF) |
 | Kind | story |
-| Post when | after mainnet opens |
+| Post when | now |
 | Alt text | The bird on the live site writes a line, then the credits appear: stories260K by Andrej Karpathy, MIT licence, and the TinyStories dataset. |
 
 ### X native
@@ -1425,10 +1226,10 @@ https://huggingface.co/karpathy/tinyllamas
 
 | Field | Value |
 |---|---|
-| Media | `launch/media/19-you-hold-the-key.mp4` (presenter video) |
+| Media | `launch/media/19-the-key-stays-with-you.png` (image) |
 | Kind | explainer |
-| Post when | after mainnet opens |
-| Alt text | A presenter explains why the browser signs the transactions, with cuts to the recovery file step on the live site. Captions are on screen. |
+| Post when | now |
+| Alt text | Drawing: a key stays in a box named "Your browser". Five sealed envelopes, the signed transactions, go across a dotted line to a box named "Our server". |
 
 ### X native
 
@@ -1455,7 +1256,7 @@ It's like giving a courier sealed envelopes with the addresses already written. 
 
 *The key is made, used and finished with in one job, and it never needs to leave your browser or your file.*
 
-The video shows the step where you save it. Or just try it: etchamodel.xyz/etch
+Try it with your own model: etchamodel.xyz/etch
 ```
 
 ### Unicode copy-ready
@@ -1483,7 +1284,7 @@ It's like giving a courier sealed envelopes with the addresses already written. 
 
 𝘛𝘩𝘦 𝘬𝘦𝘺 𝘪𝘴 𝘮𝘢𝘥𝘦, 𝘶𝘴𝘦𝘥 𝘢𝘯𝘥 𝘧𝘪𝘯𝘪𝘴𝘩𝘦𝘥 𝘸𝘪𝘵𝘩 𝘪𝘯 𝘰𝘯𝘦 𝘫𝘰𝘣, 𝘢𝘯𝘥 𝘪𝘵 𝘯𝘦𝘷𝘦𝘳 𝘯𝘦𝘦𝘥𝘴 𝘵𝘰 𝘭𝘦𝘢𝘷𝘦 𝘺𝘰𝘶𝘳 𝘣𝘳𝘰𝘸𝘴𝘦𝘳 𝘰𝘳 𝘺𝘰𝘶𝘳 𝘧𝘪𝘭𝘦.
 
-The video shows the step where you save it. Or just try it: etchamodel.xyz/etch
+Try it with your own model: etchamodel.xyz/etch
 ```
 
 ## Post 20
@@ -1492,8 +1293,8 @@ The video shows the step where you save it. Or just try it: etchamodel.xyz/etch
 |---|---|
 | Media | `launch/media/20-what-fits.mp4` (motion video) |
 | Kind | story |
-| Post when | after mainnet opens |
-| Alt text | Captioned animation that sorts model cards into accepted and turned away, and ends on the upload box of the live site. |
+| Post when | now |
+| Alt text | Captioned animation: model files land on the upload box of the live site, a .pt file is turned away, and the limit of 30 million parameters is underlined. |
 
 ### X native
 
