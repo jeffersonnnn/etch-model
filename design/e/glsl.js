@@ -55,7 +55,7 @@ export const STRIP = HEAD + WATER + `
 in vec2 P; out vec4 o; uniform sampler2D tF,tM,tCau; uniform int uMode; // 0 shadow, 1 photo, 2 etched line
 uniform vec3 uC; uniform vec2 uRot,uU; uniform float uL,uFlip,uShift,uLift,uAlpha,uStir,uHome,uClose,uRev,uW,uWarm,uBad,uPx,uGlow; uniform vec4 uWave,uClip; uniform vec3 cInk,cLight,cBad;
 const float AS=4.1881;
-float shaft(float x){ return .4069+x*(.6287+x*(-1.4763+x*(3.4797+x*(-4.0816+x*1.2957)))); }
+float shaft(float x){ return .3948+x*(.9294+x*(-4.3387+x*(11.0143+x*(-12.8793+x*5.1284)))); }
 float hash(float n){ return fract(sin(n*127.1)*43758.5453); }
 void main(){
   if(P.x<uClip.x||P.y<uClip.y||P.x>uClip.x+uClip.z||P.y>uClip.y+uClip.w) discard;
