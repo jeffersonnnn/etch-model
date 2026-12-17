@@ -1,0 +1,22 @@
+You can train your own tiny AI on a normal laptop. We did it ourselves to see if our advice holds up.
+
+𝗪𝗵𝗮𝘁 𝘄𝗲 𝗱𝗶𝗱
+
+1. We took short children's stories from the public TinyStories set, about 7 million word pieces of text.
+2. We made a word list from it with 1,024 entries. Coders call this a BPE tokenizer.
+3. We trained a small Llama with 4 layers and 541,536 weights, using the free "transformers" library. No graphics card.
+4. We saved it. The save_pretrained command writes the three files our site asks for: model.safetensors, config.json and tokenizer.json.
+
+𝗛𝗼𝘄 𝗴𝗼𝗼𝗱 𝗶𝘀 𝗶𝘁?
+
+Not very. It wrote: "Hi Tim!" said Tim. So Tim talks to himself, but the sentences hold together.
+
+𝗛𝗼𝘄 𝘀𝗺𝗮𝗹𝗹 𝗱𝗼𝗲𝘀 𝗶𝘁 𝗴𝗲𝘁?
+
+Our press took it from 2,170,120 bytes to 102,871. It also trains models this small a little more while it rounds the numbers, so the small version even scored slightly better than ours.
+
+𝗙𝗼𝗿 𝘆𝗼𝘂𝗿 𝗼𝘄𝗻 𝘃𝗲𝗿𝘀𝗶𝗼𝗻
+
+Swap the stories for text you like, in English. Your poems, your game's dialogue, your class's jokes. Use text you're allowed to share, because a small model can repeat what it read.
+
+New to code? Ask any AI assistant for "a tiny Llama training script with a BPE tokenizer" and start from there. Then drop the three files at etchamodel.xyz/etch

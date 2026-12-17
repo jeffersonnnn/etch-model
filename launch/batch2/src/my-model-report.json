@@ -1,0 +1,109 @@
+{
+ "method": "retrain",
+ "bytes_before": 2170120,
+ "bytes": 102871,
+ "params": 541536,
+ "params_kept": 541536,
+ "bpp": 1.52,
+ "text": "stories",
+ "held_out_before": 0.7352,
+ "held_out_after": 0.7002,
+ "loss_rise": -0.0476,
+ "repeats_before": 0.024,
+ "repeats_after": 0.011,
+ "passed": true,
+ "sample_before": "Once upon a time, there was a tired cat named Tom. Tom lived in a big house with his mom and dad. Tom liked to sing in the park with his friends.\nOne day, Tom's mom told him to be careful and have fun. Tom wanted to be friends with the ball, so he tried to climb the tree. So, Tom ran to his friend, Sam, and said, \"I can help you.\" Sam and Sam",
+ "sample_after": "Once upon a time, there was a boy named Tim. Tim loved to play. He would play with his friends and play in the park. One day, he met a big dog. Tim was a cat. Tim had a toy. He wanted to help the cat.\nTim's mom said, \"We will be your friend, Tim!\" They went to play outside and play a great day. They played all day long. Tim was very happy to see",
+ "prompt": "Once upon a time",
+ "tried": [
+  {
+   "method": "gptq",
+   "bytes": 285753,
+   "bpp": 4.221,
+   "loss_rise": 0.0091,
+   "ok": true
+  },
+  {
+   "method": "gptq",
+   "bytes": 202880,
+   "bpp": 2.997,
+   "loss_rise": 0.0444,
+   "ok": true
+  },
+  {
+   "method": "gptq",
+   "bytes": 204991,
+   "bpp": 3.028,
+   "loss_rise": 0.0423,
+   "ok": true
+  },
+  {
+   "method": "gptq",
+   "bytes": 204706,
+   "bpp": 3.024,
+   "loss_rise": 0.0434,
+   "ok": true
+  },
+  {
+   "method": "gptq",
+   "bytes": 204991,
+   "bpp": 3.028,
+   "loss_rise": 0.0423,
+   "ok": true
+  },
+  {
+   "method": "gptq",
+   "bytes": 204991,
+   "bpp": 3.028,
+   "loss_rise": 0.0423,
+   "ok": true
+  },
+  {
+   "method": "gptq",
+   "bytes": 204706,
+   "bpp": 3.024,
+   "loss_rise": 0.0434,
+   "ok": true
+  },
+  {
+   "method": "gptq",
+   "bytes": 204991,
+   "bpp": 3.028,
+   "loss_rise": 0.0423,
+   "ok": true
+  },
+  {
+   "method": "gptq",
+   "bytes": 204706,
+   "bpp": 3.024,
+   "loss_rise": 0.0434,
+   "ok": true
+  },
+  {
+   "method": "retrain",
+   "bytes": 143619,
+   "bpp": 2.122,
+   "loss_rise": -0.1043,
+   "ok": true
+  },
+  {
+   "method": "retrain",
+   "bytes": 122861,
+   "bpp": 1.815,
+   "loss_rise": -0.0838,
+   "ok": true
+  },
+  {
+   "method": "retrain",
+   "bytes": 102871,
+   "bpp": 1.52,
+   "loss_rise": -0.056,
+   "ok": true
+  }
+ ],
+ "arch": "llama",
+ "vocab": 1024,
+ "layers": 4,
+ "dim": 96,
+ "seconds": 521
+}

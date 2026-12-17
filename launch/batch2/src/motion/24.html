@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>24</title><link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="common.css"><style>html,body,#main{width:1080px;height:1080px;overflow:hidden}.card{background:var(--f);border:3px solid var(--b)}.abs{position:absolute}#main>canvas{z-index:0}.lay{position:absolute;inset:0;z-index:2}.brandb,.tag{z-index:6}.s{width:760px;padding:30px 36px 34px}.s small{display:block;font-weight:700;font-size:28px;color:var(--od);margin-bottom:10px}.s p{font:400 46px/1.2 Chonburi}</style><script src="assets/gsap.min.js"></script></head><body>
+<div id="main" data-composition-id="main" data-start="0" data-duration="7.6" data-width="1080" data-height="1080" data-fps="30"><canvas id="bg"></canvas>
+<div class="cap clip" id="c1" data-start="0" data-duration="7.6" data-track-index="1">The bird model<br>wrote this plan</div>
+<div class="lay"><div id="a" class="abs card s" style="left:64px;top:300px;width:560px"><small>The cat</small><p>"Look, look!"</p></div><div id="b" class="abs card s" style="left:200px;top:478px;background:#14227f;color:#f5ccd0;width:816px"><small style="color:#ff7a45">The dog</small><p>"I want to catch the cat,"</p></div><div id="c" class="abs card s" style="left:64px;top:656px;width:860px;background:#ff5a1c"><small style="color:#14227f">Nobody knows who</small><p>"Maybe we can fix the cat. We will share the cat."</p></div></div>
+<div class="brandb" style="bottom:36px"><img src="assets/mark.svg" alt="">Etch a Model</div><div class="tag" style="bottom:48px">Small Bird, not edited</div></div>
+<script src="kit.js"></script><script src="common.js"></script><script src="anim.js"></script><script>
+(async () => { say("#c1", 0, 0);
+drop("#a", 1, { r: -7 }); drop("#b", 2.3, { r: 6, w: 1.1 }); tl.to("#a", { rotation: -3, duration: .1 }, 2.3); tl.to("#a", { rotation: 0, duration: .6, ease: "elastic.out(1,.4)" }, 2.4); drop("#c", 3.9, { r: -6, w: 1.3 }); ["#a", "#b"].forEach((s, i) => { tl.to(s, { y: -16, duration: .09, ease: "power2.out" }, 3.92 + i * .03); tl.to(s, { y: 0, duration: .7, ease: "bounce.out" }, 4.02 + i * .03); }); begin();
+})();
+</script></body></html>

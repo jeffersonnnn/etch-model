@@ -1,0 +1,3 @@
+Want to etch a name generator for your game?
+
+Train it on short sentences, like "The ghost is called Orla." We test every model on plain English, so one that has only seen a list of names will probably get turned away.

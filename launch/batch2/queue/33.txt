@@ -1,0 +1,6 @@
+Before you etch someone else's model, look for the licence on its page.
+
+MIT or Apache 2.0: yes, and keep the author's name and licence with it.
+No licence at all: ask the author.
+
+An etch can't be taken down later, so ask before you pay.

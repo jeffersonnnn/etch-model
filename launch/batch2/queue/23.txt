@@ -1,0 +1,5 @@
+$ETCH has one contract address:
+
+jYLKSZvgMKXaYhBjdEwmierdcCd76eAg2UExt6jpump
+
+Compare it with the one on etchamodel.xyz/token, all the way to the last letter. If one character is different, you're looking at another token.

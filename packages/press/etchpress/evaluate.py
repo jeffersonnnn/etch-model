@@ -17,6 +17,7 @@ def loss(w, c, tok, texts, T=256, B=32):
         b = seqs[k:k + B]; m = max(map(len, b))
         x = torch.zeros(len(b), m, dtype=torch.long); y = torch.full((len(b), m), -100)
         for r, s in enumerate(b): x[r, :len(s)] = torch.tensor(s); y[r, :len(s) - 1] = torch.tensor(s[1:])
+        x, y = x[:, :-1], y[:, :-1]   # the last token is only an answer, and it can be outside the window
         lg = forward(w, c, x.to(dev))
         tot += F.cross_entropy(lg.float().reshape(-1, lg.shape[-1]), y.to(dev).reshape(-1), ignore_index=-100, reduction="sum").item()
         n += int((y >= 0).sum())

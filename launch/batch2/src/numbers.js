@@ -1,0 +1,2 @@
+window.NUM = { prices: [["94,915 bytes", 1, "32,869"], ["250,000 bytes", 1, "81,616"], ["1,000,000 bytes", 3, "319,096"], ["3,812,400 bytes", 10, "1,209,181"]],
+ train: [["Make a word list", "A small BPE tokenizer, made from your own text. Ours has 1,024 entries."], ["Train", "A Llama with 4 layers and 541,536 weights. A laptop was enough."], ["Save the folder", "model.safetensors<br>config.json<br>tokenizer.json"]], trainNote: "Then drop those three files at etchamodel.xyz/etch" };

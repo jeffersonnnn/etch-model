@@ -1,0 +1,142 @@
+[
+ {
+  "n": "21",
+  "textFile": "launch/batch2/queue/21.txt",
+  "media": "launch/batch2/media/21-a-real-upload.mp4",
+  "altText": "Video of a real run on etchamodel.xyz: a Hugging Face link is pasted, the press lists its steps, and 9,251,608 bytes become 1,012,807 bytes with 3.3% more prediction error.",
+  "kind": "long"
+ },
+ {
+  "n": "22",
+  "textFile": "launch/batch2/queue/22.txt",
+  "media": "launch/batch2/media/22-the-red-hat.gif",
+  "altText": "The engraved robin tells a story that the Small Bird model wrote. It starts with \"One day, a bird found a red hat\" and the words appear one after another.",
+  "kind": "short"
+ },
+ {
+  "n": "23",
+  "textFile": "launch/batch2/queue/23.txt",
+  "media": "launch/batch2/media/23-the-contract-address.png",
+  "altText": "The $ETCH contract address in groups of four characters, so it is easy to compare: jYLKSZvgMKXaYhBjdEwmierdcCd76eAg2UExt6jpump",
+  "kind": "short"
+ },
+ {
+  "n": "24",
+  "textFile": "launch/batch2/queue/24.txt",
+  "media": "launch/batch2/media/24-the-cat-plan.gif",
+  "altText": "Three speech cards drop in one by one: the cat says \"Look, look!\", the dog says \"I want to catch the cat\", and the last one says \"Maybe we can fix the cat. We will share the cat.\"",
+  "kind": "short"
+ },
+ {
+  "n": "25",
+  "textFile": "launch/batch2/queue/25.txt",
+  "media": "launch/batch2/media/25-links-that-work.png",
+  "altText": "A list of three Hugging Face links that the press accepts, and the three files that a link must have: model.safetensors, config.json and tokenizer.json.",
+  "kind": "long"
+ },
+ {
+  "n": "26",
+  "textFile": "launch/batch2/queue/26.txt",
+  "media": "launch/batch2/media/26-check-it-yourself.mp4",
+  "altText": "Animation: the 64 characters of the hash of the downloaded file slide under the hash on the list, and they match one by one. Both belong to Small Bird, 94,915 bytes.",
+  "kind": "long"
+ },
+ {
+  "n": "27",
+  "textFile": "launch/batch2/queue/27.txt",
+  "media": "launch/batch2/media/27-it-was-a-goose.gif",
+  "altText": "The bird model's sentence appears word by word: \"The little bird was afraid of the rain. It was a goose. It was a very careful dog.\"",
+  "kind": "short"
+ },
+ {
+  "n": "28",
+  "textFile": "launch/batch2/queue/28.txt",
+  "media": "launch/batch2/media/28-how-much-for-how-big.png",
+  "altText": "Price table at 1 sat/vB with all costs included: 94,915 bytes for 32,869 sats, 250,000 bytes for 81,616 sats, 1,000,000 bytes for 319,096 sats, and 3,812,400 bytes for 1,209,181 sats.",
+  "kind": "long"
+ },
+ {
+  "n": "29",
+  "textFile": "launch/batch2/queue/29.txt",
+  "media": "launch/batch2/media/29-helpwinins.mp4",
+  "altText": "The bird model's sentence appears: \"He would watch the birds and be happy and helpwinins.\" The invented word falls on the paper, grows large and gets a dictionary card with no meaning.",
+  "kind": "short"
+ },
+ {
+  "n": "30",
+  "textFile": "launch/batch2/queue/30.txt",
+  "media": "launch/batch2/media/30-when-fees-jump.gif",
+  "altText": "A dial moves from 1 to 2 sat/vB, and the slip that waits for a block stays outside. After the fee is raised, the slip drops into the block.",
+  "kind": "long"
+ },
+ {
+  "n": "31",
+  "textFile": "launch/batch2/queue/31.txt",
+  "media": "launch/batch2/media/31-who-owns-it.png",
+  "altText": "Three engraved certificates for the piece, the list and the page, each with 546 sats, all pointing to your ordinals address.",
+  "kind": "short"
+ },
+ {
+  "n": "32",
+  "textFile": "launch/batch2/queue/32.txt",
+  "media": "launch/batch2/media/32-without-our-site.mp4",
+  "altText": "Animation: the sign of etchamodel.xyz goes dark. The bird page still loads three files from Bitcoin, the page, the engine and the model, and the robin starts to write.",
+  "kind": "long"
+ },
+ {
+  "n": "33",
+  "textFile": "launch/batch2/queue/33.txt",
+  "media": "launch/batch2/media/33-check-the-licence.gif",
+  "altText": "Three licence cards get a stamp. MIT and Apache 2.0 get \"Yes, with credit\". The card without a licence gets \"Ask the author\".",
+  "kind": "short"
+ },
+ {
+  "n": "34",
+  "textFile": "launch/batch2/queue/34.txt",
+  "media": "launch/batch2/media/34-how-the-vote-works.png",
+  "altText": "A ballot paper with the rules of the vote: one wallet has one vote, a new vote replaces the old one, and balances are read again when the vote closes.",
+  "kind": "long"
+ },
+ {
+  "n": "35",
+  "textFile": "launch/batch2/queue/35.txt",
+  "media": "launch/batch2/media/35-read-it-twice.mp4",
+  "altText": "A name card with the typing error \"Samll Bird\" moves to the stamp. It stops, the two letters change places, and the card gets its stamp as \"Small Bird\".",
+  "kind": "short"
+ },
+ {
+  "n": "36",
+  "textFile": "launch/batch2/queue/36.txt",
+  "media": "launch/batch2/media/36-teach-it-sentences.png",
+  "altText": "Two training sheets. The left one is a bare list of names. The right one has the same names in short sentences.",
+  "kind": "short"
+ },
+ {
+  "n": "37",
+  "textFile": "launch/batch2/queue/37.txt",
+  "media": "launch/batch2/media/37-one-character.gif",
+  "altText": "Four engraved game characters take turns on a card: a shopkeeper, a ghost, a parrot and a dragon.",
+  "kind": "short"
+ },
+ {
+  "n": "38",
+  "textFile": "launch/batch2/queue/38.txt",
+  "media": "launch/batch2/media/38-train-a-tiny-one.png",
+  "altText": "Three steps to train a tiny model: make a word list, train a Llama with 541,536 weights, and save model.safetensors, config.json and tokenizer.json.",
+  "kind": "long"
+ },
+ {
+  "n": "39",
+  "textFile": "launch/batch2/queue/39.txt",
+  "media": "launch/batch2/media/39-gpt-2-fits-too.mp4",
+  "altText": "A paper strip for 42,586,776 bytes rolls up into a strip for 3,625,149 bytes. Both have their true lengths.",
+  "kind": "short"
+ },
+ {
+  "n": "40",
+  "textFile": "launch/batch2/queue/40.txt",
+  "media": "launch/batch2/media/40-what-would-you-etch.png",
+  "altText": "Four cards with ideas for small models: a poem model, a class project, a game character and a bedtime story model.",
+  "kind": "short"
+ }
+]

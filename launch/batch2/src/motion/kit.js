@@ -1,0 +1,7 @@
+// The wave underprint of the sheet (design/f), drawn in a canvas.
+window.waves = (cv, w, h, { ink = "#14227f", a = .1, gap = 7, k = 2, lw = .8 } = {}) => { cv.width = w * k; cv.height = h * k; cv.style.width = w + "px"; cv.style.height = h + "px"; const g = cv.getContext("2d"); g.scale(k, k); g.strokeStyle = ink; g.globalAlpha = a; g.lineWidth = lw;
+  for (let y = -20; y < h + 20; y += gap) for (const s of [0, 1]) { g.beginPath(); for (let x = 0; x <= w + 6; x += 6) { const v = y + gap * (1.15 * Math.sin(x / 47 + s * Math.PI) * .9 + .8 * Math.sin(x / 173 + y / 310)); x ? g.lineTo(x, v) : g.moveTo(x, v); } g.stroke(); } };
+// the braided line of the site
+window.braid = (cv, w, { ink = "#14227f", h = 10, k = 3, lw = 1 } = {}) => { cv.width = w * k; cv.height = h * k; cv.style.width = w + "px"; cv.style.height = h + "px"; const g = cv.getContext("2d"); g.scale(k, k); g.strokeStyle = ink; g.lineWidth = lw; for (let s = 0; s < 4; s++) { g.beginPath(); for (let x = 0; x <= w; x += 1) { const y = h / 2 + (h / 2 - 1) * Math.sin(x / 5 + s * Math.PI / 2); x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); } };
+document.querySelectorAll("canvas.waves").forEach(c => { const r = c.parentElement; waves(c, r.offsetWidth, r.offsetHeight, { ink: c.dataset.ink, a: +(c.dataset.a || .1) }); });
+document.querySelectorAll("canvas.braid").forEach(c => braid(c, +c.dataset.w || c.parentElement.offsetWidth, { ink: c.dataset.ink, h: +(c.dataset.h || 10) }));

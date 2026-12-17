@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>33</title><link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="common.css"><style>html,body,#main{width:1080px;height:1080px;overflow:hidden}.card{background:var(--f);border:3px solid var(--b)}.abs{position:absolute}#main>canvas{z-index:0}.lay{position:absolute;inset:0;z-index:2}.brandb,.tag{z-index:6}.r{left:64px;width:952px;height:164px;padding:0 40px;display:flex;align-items:center;font:400 54px/1.1 Chonburi}.st{right:56px;padding:14px 22px;border:6px solid var(--od);color:var(--od);font:700 34px/1 'Libre Franklin';background:var(--f)}</style><script src="assets/gsap.min.js"></script></head><body>
+<div id="main" data-composition-id="main" data-start="0" data-duration="7.2" data-width="1080" data-height="1080" data-fps="30"><canvas id="bg"></canvas>
+<div class="cap clip" id="c1" data-start="0" data-duration="7.2" data-track-index="1">Check the licence<br>before you etch</div>
+<div class="lay"><div id="r0" class="abs card r" style="top:312px">MIT<div id="t0" class="abs st" style="">Yes, with credit</div></div><div id="r1" class="abs card r" style="top:502px">Apache 2.0<div id="t1" class="abs st" style="">Yes, with credit</div></div><div id="r2" class="abs card r" style="top:692px">No licence<div id="t2" class="abs st" style="background:#14227f;color:#f5ccd0;border-color:#14227f">Ask the author</div></div></div>
+<div class="brandb" style="bottom:36px"><img src="assets/mark.svg" alt="">Etch a Model</div><div class="tag" style="bottom:48px">etchamodel.xyz/etch</div></div>
+<script src="kit.js"></script><script src="common.js"></script><script src="anim.js"></script><script>
+(async () => { say("#c1", 0, 0);
+[0, 1, 2].forEach(i => { drop("#r" + i, .7 + i * .28, { r: i % 2 ? 5 : -5 }); const t = 2.4 + i * 1.1, s = "#t" + i; gsap.set(s, { opacity: 0, scale: 2.3, rotation: -18 }); tl.set(s, { opacity: 1 }, t - .26); tl.to(s, { scale: .9, rotation: i == 2 ? 3 : -5, duration: .26, ease: "power3.in" }, t - .26); tl.to(s, { scale: 1, duration: .45, ease: "elastic.out(1.1,.4)" }, t); dip("#r" + i, t, 14); }); begin();
+})();
+</script></body></html>

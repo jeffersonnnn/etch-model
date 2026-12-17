@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>29</title><link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="common.css"><style>html,body,#main{width:1080px;height:1080px;overflow:hidden}.card{background:var(--f);border:3px solid var(--b)}.abs{position:absolute}#main>canvas{z-index:0}.lay{position:absolute;inset:0;z-index:2}.brandb,.tag{z-index:6}#s{left:64px;top:270px;width:952px;font:400 62px/1.3 Chonburi}#w{left:64px;top:430px;font:400 150px/1 Chonburi;white-space:nowrap;color:var(--od)}#d{left:64px;top:640px;width:952px;height:262px;padding:34px 44px}#d p{font-size:38px;font-weight:700;padding:16px 0;border-bottom:3px solid var(--b);display:flex;justify-content:space-between}</style><script src="assets/gsap.min.js"></script></head><body>
+<div id="main" data-composition-id="main" data-start="0" data-duration="11" data-width="1080" data-height="1080" data-fps="30"><canvas id="bg"></canvas>
+<div class="cap clip" id="c1" data-start="0" data-duration="4.9" data-track-index="1">A normal sentence</div>
+<div class="cap clip" id="c2" data-start="4.9" data-duration="6.1" data-track-index="1">And then this</div>
+<div class="lay"><div id="s" class="abs">He would watch the birds and be happy and <span id="hw">helpwinins.</span></div><div id="w" class="abs">helpwinins</div><div id="d" class="abs card"><p><span>Language</span><span>Small Bird</span></p><p><span>Meaning</span><span id="qq">?</span></p></div></div>
+<div class="brandb" style="bottom:36px"><img src="assets/mark.svg" alt="">Etch a Model</div><div class="tag" style="bottom:48px">Small Bird, not edited</div></div>
+<script src="kit.js"></script><script src="common.js"></script><script src="anim.js"></script><script>
+(async () => { say("#c1", 0, 4.9); say("#c2", 4.96, 0);
+const s = $("#s"), hw = $("#hw"); const words = "He would watch the birds and be happy and".split(" "); s.innerHTML = words.map((w, i) => `<span class="t" id="t${i}" style="display:inline-block">${w}</span>`).join(" ") + " "; words.forEach((w, i) => { gsap.set("#t" + i, { opacity: i < 1 ? 1 : 0 }); if (i) { tl.set("#t" + i, { opacity: 1 }, .3 + i * .3); tl.fromTo("#t" + i, { y: -20 }, { y: 0, duration: .35, ease: "back.out(3)", immediateRender: false }, .3 + i * .3); } });
+drop("#w", 4.1, { r: -9, w: 1.3 }); tl.to("#s", { y: -10, duration: .08 }, 4.1); tl.to("#s", { y: 0, duration: .7, ease: "elastic.out(1,.4)" }, 4.18);
+tl.to("#w", { skewX: 8, duration: .2, ease: "sine.inOut" }, 5.5); tl.to("#w", { skewX: 0, duration: .8, ease: "elastic.out(1.2,.3)" }, 5.7);
+gsap.set("#d", { y: 520, rotation: 3 }); tl.to("#d", { y: -14, duration: .5, ease: "power3.out" }, 6.2); tl.to("#d", { y: 0, rotation: 0, duration: .5, ease: "back.out(2)" }, 6.7);
+tl.to("#qq", { scale: 1.9, rotation: -14, duration: .2, ease: "power2.out" }, 8); tl.to("#qq", { scale: 1.3, rotation: 0, duration: .8, ease: "elastic.out(1.1,.35)" }, 8.2); begin();
+})();
+</script></body></html>

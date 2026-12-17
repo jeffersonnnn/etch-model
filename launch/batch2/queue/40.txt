@@ -1,0 +1,8 @@
+Four small models we'd like to see on Bitcoin:
+
+A poem model, fed with your own poems
+A class project, with everyone's names in it
+A character from your game
+A bedtime story model for one child
+
+Which one would you make?

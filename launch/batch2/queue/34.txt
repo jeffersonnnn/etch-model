@@ -1,0 +1,25 @@
+$ETCH holders will pick which community model gets etched next. There's no open vote yet, so read the rules before it counts.
+
+𝗧𝗵𝗲 𝗯𝗮𝗹𝗹𝗼𝘁
+
+We put two or more small models from Hugging Face in a round. Each one has a link, so you can look at it before you choose.
+
+𝗛𝗼𝘄 𝘆𝗼𝘂 𝘃𝗼𝘁𝗲
+
+1. Open etchamodel.xyz/token and pick a model.
+2. Sign a message with your Solana wallet. It names the round and your choice.
+3. You can change your mind. A new vote replaces your old one.
+
+The message isn't a transaction. It costs nothing, and it can't move your tokens.
+
+𝗛𝗼𝘄 𝘄𝗲 𝗰𝗼𝘂𝗻𝘁
+
+A wallet needs 1,000,000 $ETCH to vote, and its weight is its balance. When the round closes, we read every balance again and use that number. A wallet that dropped under 1,000,000 by then counts as zero.
+
+So a wallet can't vote, send its tokens to a second wallet and have both count in full.
+
+𝗧𝗵𝗲 𝘄𝗲𝗮𝗸 𝘀𝗽𝗼𝘁
+
+Big wallets have a big say. That's how votes by balance work, and you should know it going in. We also choose the models on the ballot, so tell us what belongs there.
+
+Which small model would you put on the first ballot? A link is perfect.

@@ -1,0 +1,26 @@
+We unplugged our own website to see if the bird would survive.
+
+𝗧𝗵𝗲 𝘁𝗲𝘀𝘁
+
+We took four transactions out of the Bitcoin chain with a public explorer. Then we opened the bird's page in a browser that was blocked from everything else, our site included.
+
+It asked for three files:
+
+1. The page, 812 bytes
+2. The engine, 12,499 bytes
+3. The model, 94,915 bytes
+
+All three came from Bitcoin. Then the page checked the fingerprint of the model, and the bird started to write: "Every day, the bird would fly and look for shoes."
+
+It sent no request to etchamodel.xyz.
+
+𝗪𝗵𝘆 𝘄𝗲 𝗯𝘂𝗶𝗹𝘁 𝗶𝘁 𝘁𝗵𝗶𝘀 𝘄𝗮𝘆
+
+Small projects close. Links die, and somebody forgets to pay for a domain. If that happens to us, the models shouldn't go with it.
+
+𝗪𝗵𝗮𝘁 𝘆𝗼𝘂 𝘀𝘁𝗶𝗹𝗹 𝗻𝗲𝗲𝗱
+
+A browser, and any explorer that shows inscriptions. The page can't fetch things from Bitcoin alone, so an explorer or your own node has to hand over the files. Making a new etch does need us, or at least our code.
+
+Try the page that doesn't know us:
+https://ordinals.com/content/f179b9eae0ff7bec6dc1bf55aa664d502f1ed382492de766ea85a20c76f273cai0

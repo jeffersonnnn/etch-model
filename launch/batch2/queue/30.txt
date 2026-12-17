@@ -1,0 +1,21 @@
+Bitcoin fees can double while your model is still on its way. Here's what happens to your job when they do.
+
+𝗡𝗼𝘁𝗵𝗶𝗻𝗴 𝗴𝗲𝘁𝘀 𝗹𝗼𝘀𝘁
+
+Your pieces are signed and sent. If miners start asking for more, the pieces that pay less wait in line. The ones that are already in a block stay there, whatever the fee does next.
+
+𝗬𝗼𝘂 𝗴𝗲𝘁 𝘁𝗵𝗿𝗲𝗲 𝗰𝗵𝗼𝗶𝗰𝗲𝘀
+
+1. Wait. Fees go down as well as up, and the job page stays open to you.
+2. Raise the fee. You type a new rate, see what it costs, and your browser signs the waiting pieces again.
+3. Stop, and send the coins that aren't in a block yet to your refund address.
+
+𝗪𝗵𝗼 𝗽𝗮𝘆𝘀 𝗳𝗼𝗿 𝗮 𝗿𝗮𝗶𝘀𝗲
+
+Every price has a buffer of 10% of the miner fee, and at least 1,000 sats. A raise uses that up before anything else.
+
+A 10% buffer covers a small move. Take the bird at 1 sat/vB: the miner fee is 24,984 sats and the buffer is 2,499. If the rate went to 2 before anything was in a block, the miner fee would be 49,968. You would have to send more, or wait.
+
+Small Bird didn't need any of this. It went in at the rate we paid, and we'd suggest the same plan: etch when Bitcoin is calm.
+
+etchamodel.xyz/etch

@@ -1,0 +1,22 @@
+How much does it cost to put a model on Bitcoin? It depends on two things: the size of the file after we shrink it, and how busy Bitcoin is.
+
+𝗧𝗵𝗲 𝗳𝘂𝗹𝗹 𝗽𝗿𝗶𝗰𝗲 𝗮𝘁 1 𝘀𝗮𝘁/𝘃𝗕
+
+94,915 bytes: 32,869 sats
+250,000 bytes: 81,616 sats
+1,000,000 bytes: 319,096 sats
+3,812,400 bytes: 1,209,181 sats
+
+These come from the same code that makes the price on our site. Each one includes the miner fee, our 15%, the small amount that stays on your inscriptions, and a buffer. What we don't use of the buffer goes back to you.
+
+𝗪𝗵𝗮𝘁 𝘁𝗵𝗼𝘀𝗲 𝘀𝗶𝘇𝗲𝘀 𝗮𝗿𝗲
+
+The smallest is Small Bird, which started with 260,032 weights. The largest is what nickypro/tinyllama-15M came down to in our press, and that one started with 15.2 million.
+
+𝗪𝗵𝗮𝘁 𝗺𝗼𝘃𝗲𝘀 𝘁𝗵𝗲 𝗽𝗿𝗶𝗰𝗲
+
+1 sat/vB is only an example. At 2 sat/vB the bird would be 64,099 sats, and at 0.4 we paid 15,633. The page always uses the rate of the moment and shows it to you.
+
+You pay one time. After that the model sits in the block and nobody sends you a bill.
+
+Want the number for a real model? Drop it at etchamodel.xyz/etch and look at the size first. Looking is free.

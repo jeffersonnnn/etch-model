@@ -1,0 +1,25 @@
+Some of you pasted a Hugging Face link and got a no. Here are three that get a yes.
+
+𝗖𝗼𝗽𝘆 𝗼𝗻𝗲 𝗼𝗳 𝘁𝗵𝗲𝘀𝗲
+
+nickypro/tinyllama-15M
+Maykeye/TinyLLama-v0
+vijaymohan/gpt2-tinystories-from-scratch-10m
+
+Paste it at etchamodel.xyz/etch and press "Fetch it". You don't need a wallet or an account to see how small it gets.
+
+𝗪𝗵𝘆 𝗼𝘁𝗵𝗲𝗿 𝗹𝗶𝗻𝗸𝘀 𝗳𝗮𝗶𝗹
+
+A model page on Hugging Face is a folder, and we need three files from it:
+
+1. model.safetensors, which holds the weights
+2. config.json, which says how the layers fit together
+3. tokenizer.json, which is the model's word list
+
+Open the "Files" tab and look for those names. If one is missing, we can't build the model, and the page tells you which one.
+
+𝗧𝘄𝗼 𝗺𝗼𝗿𝗲 𝗿𝘂𝗹𝗲𝘀
+
+The model has to be a Llama or GPT-2 type, with 30 million parameters or less. Its word list must also be the plain kind that those two types normally use. We tried some popular small models ourselves, and two were turned away for that last reason.
+
+Found a small one that should work and doesn't? Reply with the link. We read them all, and the refusals tell us what to build next.

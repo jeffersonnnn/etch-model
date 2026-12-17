@@ -1,0 +1,22 @@
+Does the upload really work? We pasted a link into our own site and filmed what came back.
+
+𝗪𝗵𝗮𝘁 𝘄𝗲𝗻𝘁 𝗶𝗻
+
+Maykeye/TinyLLama-v0, a free story model from Hugging Face with 4.6 million weights. Its file is 9,251,608 bytes.
+
+𝗪𝗵𝗮𝘁 𝘁𝗵𝗲 𝘀𝗶𝘁𝗲 𝗱𝗶𝗱 𝘄𝗶𝘁𝗵 𝗶𝘁
+
+1. It opened the model and counted 4,621,376 parameters in 8 layers.
+2. It saw that the model writes children's stories, so it tested it on stories.
+3. It kept 9,969 of the 32,000 word pieces. The rest never came up.
+4. It tried 9 ways to pack the numbers and kept the smallest one that passed.
+
+𝗪𝗵𝗮𝘁 𝗰𝗮𝗺𝗲 𝗼𝘂𝘁
+
+1,012,807 bytes, which is 9.1 times smaller. Its prediction error went up 3.3%, and our limit is 5%.
+
+The small version still tells a story: "One day, he found a big cake in his room. He thought it was very yummy. Tim wanted to share the oven with his friends."
+
+Sharing the oven is a strange plan. The big version had Lily playing with a brown robot, so they're about even.
+
+We stopped there and didn't pay to etch it. You can do the same run with the same link, without a wallet: etchamodel.xyz/etch

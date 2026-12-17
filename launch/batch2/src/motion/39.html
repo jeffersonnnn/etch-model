@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>39</title><link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="common.css"><style>html,body,#main{width:1080px;height:1080px;overflow:hidden}.card{background:var(--f);border:3px solid var(--b)}.abs{position:absolute}#main>canvas{z-index:0}.lay{position:absolute;inset:0;z-index:2}.brandb,.tag{z-index:6}#lb{left:64px;top:640px}#lb b,#la b{display:block;font:400 62px/1.1 Chonburi;white-space:nowrap}#lb span,#la span{font-size:30px;font-weight:700}#la{left:64px;top:640px;opacity:0}#x{left:64px;top:810px;font:400 48px/1 Chonburi;color:var(--od);opacity:0}</style><script src="assets/gsap.min.js"></script></head><body>
+<div id="main" data-composition-id="main" data-start="0" data-duration="10.5" data-width="1080" data-height="1080" data-fps="30"><canvas id="bg"></canvas>
+<div class="cap clip" id="c1" data-start="0" data-duration="3.2" data-track-index="1">A GPT-2 model,<br>10.6M weights</div>
+<div class="cap clip" id="c2" data-start="3.2" data-duration="3.8" data-track-index="1">Into the press</div>
+<div class="cap clip" id="c3" data-start="7" data-duration="3.5" data-track-index="1">11.7 times smaller</div>
+<div class="lay"><canvas id="ov" class="abs" style="left:0;top:0"></canvas><div id="lb" class="abs"><b>42,586,776 bytes</b><span>The original file</span></div><div id="la" class="abs"><b>3,625,149 bytes</b><span>After the press, with 2.73 bits for each weight</span></div></div>
+<div class="brandb" style="bottom:36px"><img src="assets/mark.svg" alt="">Etch a Model</div><div class="tag" style="bottom:48px">gpt2-tinystories 10M, a test</div></div>
+<script src="kit.js"></script><script src="common.js"></script><script src="anim.js"></script><script>
+(async () => { say("#c1", 0, 3.2); say("#c2", 3.2600000000000002, 7); say("#c3", 7.06, 0);
+const g = canvas(), X = 64, FULL = 952, SMALL = FULL * 3625149 / 42586776, Y = 470, H = 130;
+leave("#lb", 5.9); tl.fromTo("#la", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: "back.out(1.5)" }, 6.3);
+begin(t => { g.clearRect(0, 0, 1080, 1080); const ant = bump(3.05, 3.55, t) * 22, k = io(3.5, 6, t), w = mix(FULL, SMALL, k) + ant * 0 + ring(t - 6, 20, 6) * 10, sq = 1 + ring(t - 6, 20, 6) * .12, r = 24 + 62 * Math.sqrt(k) * (1 - io(6.2, 6.7, t)), x = X + w, hh = H * sq;
+ g.fillStyle = FORM; g.strokeStyle = BLUE; g.lineWidth = 3; g.fillRect(X, Y - hh / 2, w, hh); g.save(); g.beginPath(); g.rect(X, Y - hh / 2, w, hh); g.clip(); g.lineWidth = 2.6; for (let a = -H; a < FULL + H; a += 9) { g.strokeStyle = (a / 9 | 0) % 4 ? BLUE : ORANGE; g.beginPath(); g.moveTo(X + a, Y + hh / 2); g.quadraticCurveTo(X + a + 30, Y, X + a + 80, Y - hh / 2); g.stroke(); } g.restore(); g.strokeStyle = BLUE; g.lineWidth = 3; g.strokeRect(X, Y - hh / 2, w, hh);
+ const on = io(2.5, 3.1, t) * (1 - io(6.3, 6.8, t)); if (on > .01) { const rx = x - ant + (1 - on) * 260; g.save(); g.globalAlpha = on; g.translate(rx, Y); g.rotate(-k * 14); g.fillStyle = ORANGE; g.beginPath(); g.arc(0, 0, r + 46, 0, PI * 2); g.fill(); g.stroke(); g.lineWidth = 2; for (let a = 0; a < 18; a++) { g.beginPath(); g.ellipse(0, 0, r + 38, (r + 38) * .45, a * PI / 18, 0, PI * 2); g.stroke(); } g.restore(); g.globalAlpha = 1; }
+ const e = out(7, 7.6, t); if (e > 0) { g.globalAlpha = e; g.setLineDash([8, 8]); g.lineWidth = 2; g.strokeRect(X, Y - H / 2, FULL * e, H); g.setLineDash([]); g.globalAlpha = 1; } });
+})();
+</script></body></html>

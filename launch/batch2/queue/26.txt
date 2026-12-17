@@ -1,0 +1,23 @@
+Is the bird really on Bitcoin? You can look, and you don't have to ask us.
+
+𝗪𝗶𝘁𝗵 𝗮 𝗽𝗵𝗼𝗻𝗲
+
+1. Open the transaction: https://mempool.space/tx/19d62744adf289ae04df98dba80e79baf9359dcc8398e9838540ba60defeecaa
+2. Find the block number, which should be 980,563.
+3. Press "Details". The long wall of letters and numbers in the witness is the model.
+
+𝗪𝗶𝘁𝗵 𝗮 𝗰𝗼𝗺𝗽𝘂𝘁𝗲𝗿
+
+1. Download the model from an explorer: https://ordinals.com/content/19d62744adf289ae04df98dba80e79baf9359dcc8398e9838540ba60defeecaai0
+2. Get its fingerprint. On a Mac, type shasum -a 256 in the terminal, add a space, drag the file in and press Enter. On Linux the command is sha256sum.
+3. Open the list that we wrote next to the model, and find "sha256": https://ordinals.com/content/1caaf9b4a706375f7c031121f32fa7aeab15224fbca88448d972e8683c6a5a63i0
+
+Both should start with 0a797700 and end with 07d90c95.
+
+𝗪𝗵𝗮𝘁 𝘁𝗵𝗮𝘁 𝘁𝗲𝗹𝗹𝘀 𝘆𝗼𝘂
+
+The fingerprint changes completely if one letter of the file changes. So a match means the file you hold is the file on the list.
+
+We did it again with the raw transaction from Blockstream, a different explorer. It gave us 94,915 bytes and the same fingerprint.
+
+If yours doesn't match, post a screenshot. We'd want to know.

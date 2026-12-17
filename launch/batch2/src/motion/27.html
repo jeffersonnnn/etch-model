@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>27</title><link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="common.css"><style>html,body,#main{width:1080px;height:1080px;overflow:hidden}.card{background:var(--f);border:3px solid var(--b)}.abs{position:absolute}#main>canvas{z-index:0}.lay{position:absolute;inset:0;z-index:2}.brandb,.tag{z-index:6}.r{left:64px;width:952px;height:176px;padding:0 40px;display:flex;align-items:center;font:400 54px/1.1 Chonburi}</style><script src="assets/gsap.min.js"></script></head><body>
+<div id="main" data-composition-id="main" data-start="0" data-duration="7.2" data-width="1080" data-height="1080" data-fps="30"><canvas id="bg"></canvas>
+<div class="cap clip" id="c1" data-start="0" data-duration="4.6" data-track-index="1">The bird lost<br>the thread</div>
+<div class="cap clip" id="c2" data-start="4.6" data-duration="2.6" data-track-index="1">Bird, goose<br>or dog?</div>
+<div class="lay"><canvas id="rain" class="abs" style="left:0;top:0"></canvas><div id="a" class="abs card r" style="top:300px">The little bird was afraid of the rain.</div><div id="b" class="abs card r" style="top:500px;background:#14227f;color:#f5ccd0">It was a goose.</div><div id="c" class="abs card r" style="top:700px;background:#ff5a1c">It was a very careful dog.</div></div>
+<div class="brandb" style="bottom:36px"><img src="assets/mark.svg" alt="">Etch a Model</div><div class="tag" style="bottom:48px">Small Bird, not edited</div></div>
+<script src="kit.js"></script><script src="common.js"></script><script src="anim.js"></script><script>
+(async () => { say("#c1", 0, 4.6); say("#c2", 4.659999999999999, 0);
+const R = $("#rain"); R.width = R.height = 1080; const g = R.getContext("2d"); drop("#a", .6, { r: 4 }); drop("#b", 1.9, { r: -5 }); dip("#a", 1.92, -8); drop("#c", 3.3, { r: 6, w: 1.15 }); dip("#b", 3.32, -10); dip("#a", 3.36, -6);
+["#a", "#b", "#c"].forEach((s, i) => { tl.to(s, { x: 26, duration: .16, ease: "sine.out" }, 5 + i * .28); tl.to(s, { x: 0, duration: .6, ease: "elastic.out(1,.4)" }, 5.16 + i * .28); });
+begin(t => { g.clearRect(0, 0, 1080, 1080); g.strokeStyle = BLUE; g.globalAlpha = .32; g.lineWidth = 2.4; for (let i = 0; i < 70; i++) { const x = (i * 193) % 1200, v = 1200 / (1.2 + (i % 5) * .2), y = ((i * 337) % 1200 + t * 1200 / 7.2 * (3 + i % 3)) % 1200 - 60; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 10, y + 46); g.stroke(); } });
+})();
+</script></body></html>

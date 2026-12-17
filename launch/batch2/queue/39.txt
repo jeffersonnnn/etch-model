@@ -1,0 +1,5 @@
+GPT-2 models work too.
+
+We pressed one with 10.6 million weights that writes children's stories. It went from 42,586,776 bytes to 3,625,149. That was a test, so it isn't on the chain.
+
+The model: https://huggingface.co/vijaymohan/gpt2-tinystories-from-scratch-10m
