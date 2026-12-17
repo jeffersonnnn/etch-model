@@ -15,7 +15,8 @@ import { cleanText, escapeHtml, newId, readUntrusted, sha256, UserError, writeAt
 const PAGE_TYPE = "text/html;charset=utf-8";
 const PIECE_TYPE = "application/octet-stream";
 export const pageTemplate = (name: string, engineId: string) =>
-  `<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>${escapeHtml(name)}</title><body><script type=module>import{mount}from"/content/${engineId}";mount(${PAGE_TOKEN})</script>`;
+  // The link is in two parts: some ord mirrors rewrite "/content/<id>" in HTML to another host, which their own CSP then blocks.
+  `<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>${escapeHtml(name)}</title><body><script type=module>let m=${PAGE_TOKEN};(await import("/con"+"tent/${engineId}")).mount(m)</script>`;
 
 type Expect = { modelSha256: string; pieces: { size: number; sha256: string }[] };
 type Report = JobReport & { version: 1 };

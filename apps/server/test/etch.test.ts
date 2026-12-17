@@ -62,7 +62,8 @@ test("from the quote to the gallery", async () => {
   const hex = await (await w.req(`/api/chain/tx/${e.page.txid}`)).text();
   const page = new TextDecoder().decode(parseInscriptions(hex)[0]!.body);
   expect(page).toStartWith("<!doctype html><html lang=en><meta charset=utf-8>");
-  expect(page).toContain(`import{mount}from"/content/${"ab".repeat(32)}i0";mount({"p":"etch-model"`);
+  expect(page).toContain(`let m={"p":"etch-model"`);
+  expect(page).toContain(`(await import("/con"+"tent/${"ab".repeat(32)}i0")).mount(m)`);
   w.chain.txs.clear(); // now only the disk cache has it
   expect(await (await w.req(`/api/chain/tx/${e.page.txid}`)).text()).toBe(hex);
   expect((await w.get(`/api/chain/tx/${"11".repeat(32)}`)).status).toBe(404);
@@ -172,7 +173,7 @@ test("XSS: names stay text in the page, the tags and the card", async () => {
   expect(html.match(/<\/title>/g)).toHaveLength(1);
   expect(html).not.toContain("<img");
   expect(html.match(/etch-model/g)).toHaveLength(1); // the manifest is there one time
-  const m = JSON.parse(/mount\((.*)\)<\/script>$/.exec(html)![1]!);
+  const m = JSON.parse(/let m=(.*);\(await import\(.*<\/script>$/.exec(html)![1]!);
   expect(m.meta).toMatchObject({ name, about });
   const site = await (await w.req(`/m/${q.id}`)).text();
   expect(site).not.toContain("<script");

@@ -2,7 +2,7 @@
 // Every layer bends with the same water, so the line, the shadow and the feather always agree.
 const WATER = `
 uniform float uT; uniform vec4 uRip[6]; uniform float uScroll;
-const float TILE=520.;
+const float TILE=430.;
 const vec2 K[8]=vec2[8](vec2(1,1),vec2(-1,2),vec2(2,-1),vec2(3,1),vec2(-2,3),vec2(1,-4),vec2(4,3),vec2(-5,2));
 const vec3 A[8]=vec3[8](vec3(1.,.31,.0),vec3(.62,.43,1.3),vec3(.55,.5,2.1),vec3(.30,.62,4.),vec3(.24,.7,.7),vec3(.19,.8,5.1),vec3(.12,.95,3.3),vec3(.10,1.1,1.9));
 vec2 grad(vec2 x){ vec2 g=vec2(0); for(int i=0;i<8;i++){ float ph=6.2831853*dot(K[i],x)+A[i].z-A[i].y*uT; g+=K[i]*A[i].x*cos(ph); } return g; }
@@ -32,21 +32,21 @@ void main(){ vec2 P=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uDpr, G=P+vec2(0,
   float edge=k<0?0.:exp(-max(-dist-9.,0.)/13.); vec2 Q=P+b*liq;
   // heavy paper: fibre, tooth and light from the upper left
   vec2 fu=(Q+vec2(0,uScroll))/768.; vec4 f=texture(tFib,fu); float e=1./1024.; float hx=texture(tFib,fu+vec2(e,0)).r-texture(tFib,fu-vec2(e,0)).r, hy=texture(tFib,fu+vec2(0,e)).r-texture(tFib,fu-vec2(0,e)).r;
-  float relief=(hx+hy*1.2)*1.25, tone=(f.g-.5)*.07;
+  float relief=(hx+hy*1.2)*.62, tone=(f.g-.5)*.06;
   // the dark sheet has a torn edge and lies on the light one
   float tear=(texture(tFib,vec2(G.x/900.,.37)).g-.5)*26.+(texture(tFib,vec2(G.x/210.,.71)).g-.5)*9.; float s0=G.y-uDark.x+tear,s1=uDark.y-G.y+tear; float sd=min(s0,s1); float night=smoothstep(-.7,.7,sd);
   vec3 dry=mix(cDry,cNight,night); dry*=1.-.30*(1.-night)*exp(-max(-sd,0.)/11.); dry=mix(dry,mix(cNight,cDry,.62),smoothstep(7.,0.,sd+f.r*7.-3.)*night);
   vec3 c=dry*(1.+relief*mix(1.,.8,night)+tone);
   if(k>=0){ // the tray: shadow on the paper, glass rim, liquid
     float sh=box(P-vec2(5,16),uTray[k],ts.w+6.); c*=1.-.34*exp(-max(sh,0.)/17.)*smoothstep(0.,2.,dist); float spill=exp(-pow((dist-7.)/5.,2.)); c+=cLight*spill*.16*(.4+.6*texture(tCau,P/TILE*.7).g*2.);
-    if(liq>0.){ vec2 cu=P/TILE+b*.004; vec3 ca=texture(tCau,cu).rgb/.16; ca=ca*.62+.38*texture(tCau,cu*.53+.31).rgb/.16; ca=max(ca-.55,0.); ca=pow(ca,vec3(1.25));
+    if(liq>0.){ vec2 cu=P/TILE+b*.004; vec3 ca=texture(tCau,cu).rgb/.16; ca=ca*.66+.34*texture(tCau,cu.yx*.61+.31).rgb/.16; ca=max(ca-.62,0.); ca=min(pow(ca,vec3(1.3)),vec3(3.2));
       vec3 wet=cWet*(1.+relief*1.15+tone); wet*=mix(.80,1.,smoothstep(0.,70.,-dist)); float lg=ts.y;
-      vec3 lit=wet*(.86+.16*ca)+cLight*ca*.20*lg+cLight*rg.z*.5; 
+      vec3 lit=wet*(.90+.10*ca); lit=mix(lit,cLight*vec3(1.,.985,.93),clamp(ca*.30*lg,0.,.92)); lit+=cLight*rg.z*.38; 
       vec3 table=mix(cGlow,vec3(1,.985,.93),smoothstep(40.,260.,-dist)*.6)*(1.+relief*.5)*(.93+.07*ca)+cLight*rg.z*.25; lit=mix(lit,table,ts.z);
       c=mix(c,lit,liq*ts.x); }
     // rim: a polished glass wall seen from above
     float r=1.-smoothstep(-.5,.5,abs(dist+4.5)-4.5); vec2 c0=uTray[k].xy+uTray[k].zw*.5; vec2 nn=normalize((P-c0)/uTray[k].zw+1e-4); float lamp=.5+.5*dot(nn,normalize(vec2(-.6,-1.)));
-    vec3 gl=c*.80+cLight*(.10+.55*pow(lamp,5.)); float l1=exp(-pow((dist+1.2)/1.,2.)),l2=exp(-pow((dist+8.2)/.9,2.)); gl+=vec3(1)*(l1*(.25+.5*lamp)+l2*(.18+.6*(1.-lamp))); gl*=1.-.28*exp(-pow((dist+5.6)/1.4,2.));
+    vec3 gl=c*.80+cLight*(.10+.55*pow(lamp,5.)); float l1=exp(-pow((dist+1.2)/1.,2.)),l2=exp(-pow((dist+8.2)/.9,2.)); gl+=vec3(1,.99,.95)*(l1*(.10+.55*lamp*lamp)+l2*(.06+.45*(1.-lamp)*(1.-lamp))); gl*=1.-.28*exp(-pow((dist+5.6)/1.4,2.));
     c=mix(c,gl,r); c+=vec3(1,.98,.9)*edge*liq*(1.-r)*.10; }
   o=vec4(c,1); }`;
 
@@ -68,7 +68,7 @@ void main(){
   vec4 w=vec4(0); for(int i=0;i<4;i++){ if(uWave[i]>-.5){ float z=(uv.x+a*.07-uWave[i])/.032; w.x+=exp(-z*z); w.y+=z*exp(-z*z); } } uv.x+=w.y*.0016*a;
   float eu=min(uv.x-uU.x,uU.y-uv.x)*uL; // exact cut, in pixels
   if(uMode==1){ float c=clamp(eu/uPx+.5,0.,1.); if(c<=0.) discard; vec2 tu=vec2(uv.x+uShift,uv.y); vec4 t=texture(tF,tu,-.65); if(uv.y<0.||uv.y>1.) t=vec4(0); vec3 lo=textureLod(tF,tu,3.2).rgb; float ridge=max(dot(t.rgb-lo,vec3(.33)),0.);
-    vec3 f=t.rgb*1.04; vec3 ca=texture(tCau,P/TILE+.2).rgb/.16; f*=.95+.07*ca*(1.-uLift); f=mix(f,f*vec3(1.25,1.17,1.02)+.04*t.a,uWarm);
+    vec3 f=max(t.rgb*1.07-.045*t.a,0.); vec3 ca=texture(tCau,P/TILE+.2).rgb/.16; f*=.95+.07*ca*(1.-uLift); f=mix(f,f*vec3(1.25,1.17,1.02)+.04*t.a,uWarm);
     f+=cLight*t.a*w.x*(.10+ridge*2.3+.14*a); f+=cLight*t.a*uGlow*(.05+ridge*1.6); f=mix(f,f*.55+cBad*t.a*.45,uBad);
     float cut=exp(-eu*eu/2.2)*(uU.x>0.||uU.y<1.?1.:0.); f+=cut*t.a*.22;
     o=vec4(f,t.a)*c*uAlpha; }

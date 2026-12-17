@@ -5,7 +5,7 @@ export const ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 
 const io = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2; }, outC = x => 1 - (1 - cl(x)) ** 3;
 const settle = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-6.5 * x) * Math.cos(9 * x) * (1 - x); // slow in, small overshoot, rest
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-export const COL = { dry: "#cbbfe0", wet: "#a596cf", night: "#14343f", ink: "#0f2a33", light: "#fff0a8", glow: "#f3e3a4", bad: "#d63a18" };
+export const COL = { dry: "#cbbfe0", wet: "#8fb3c6", night: "#14343f", ink: "#0f2a33", light: "#fff0a8", glow: "#f3e3a4", bad: "#d63a18" };
 const AS = 4.1881, NOCLIP = [-1e4, -1e4, 3e4, 3e4];
 
 export async function createScene(cv, { small, reduced, fibres }) {
@@ -42,7 +42,7 @@ export async function createScene(cv, { small, reduced, fibres }) {
     const common = { uT: time, uRip: rip.flat(), uScroll: scroll };
     if (L.trays.length) { // light through the surface
       gl.bindFramebuffer(gl.FRAMEBUFFER, cau.f); gl.viewport(0, 0, CS, CS); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); use(P.cau); bind(grid); set(common);
-      for (const [m, d] of [[[1, 0, 0], .0150], [[0, 1, 0], .0162], [[0, 0, 1], .0174]]) { set({ uMask: m, uDepth: d }); gl.drawArrays(gl.TRIANGLES, 0, GN * GN * 6); }
+      for (const [m, d] of [[[1, 0, 0], .0235], [[0, 1, 0], .0250], [[0, 0, 1], .0265]]) { set({ uMask: m, uDepth: d }); gl.drawArrays(gl.TRIANGLES, 0, GN * GN * 6); }
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, scn.f); gl.viewport(0, 0, scn.w, scn.h); gl.disable(gl.BLEND); bind(quad); use(P.paper); bindT(0, tFib); bindT(1, cau.t);
     const tr = new Float32Array(24), ts = new Float32Array(24); L.trays.slice(0, 6).forEach((t, i) => { tr.set([t.x, t.y, t.w, t.h], i * 4); ts.set([t.full ?? 1, t.light ?? 1, t.table ?? 0, t.r ?? 20], i * 4); });
@@ -66,9 +66,9 @@ export async function createScene(cv, { small, reduced, fibres }) {
   const fit = (r, k = 1) => Math.min(r.w * 1.0, r.h * AS) * k;
 
   const states = {
-    hero(L, r, p) { tray(L, r, { r: small ? 16 : 26 }); const b = bob(), l = small ? r.w * 1.02 : Math.min(r.w * 1.045, r.h * AS * 1.16); L.strips.push({ x: r.x + r.w / 2 + (small ? 0 : r.w * .012) + b.dx, y: r.y + r.h / 2 + b.dy, L: l, rot: -.012 + b.rot, waves: true, stir: 1 + st.drag * 1.2, lift: st.drag * .35, warm: .25 }); },
+    hero(L, r, p) { tray(L, r, { r: small ? 16 : 26 }); const b = bob(), l = small ? r.w * 1.02 : Math.min(r.w * 1.045, r.h * AS * 1.25); L.strips.push({ x: r.x + r.w / 2 + (small ? 0 : r.w * .012) + b.dx, y: r.y + r.h / 2 + b.dy, L: l, rot: -.012 + b.rot, waves: true, stir: 1 + st.drag * 1.2, lift: st.drag * .35 }); },
     shrink(L, r, p) {
-      tray(L, r); const l = fit(r, .97), k = io(ss(.30, .74, p)), x = r.x + r.w / 2, y = r.y + r.h / 2, b = bob(2), s = lerp(1, .2664, k); // area goes from 1,056,540 to 75,000
+      tray(L, r); const l = fit(r, .97), k = io(cl((p - .44) / .36)), x = r.x + r.w / 2, y = r.y + r.h / 2, b = bob(2), s = lerp(1, .2664, k); // area goes from 1,056,540 to 75,000
       for (const [z, i] of [[1, 0], [.74, 1], [.48, 2]]) L.lines.push({ x, y, L: l * z, rev: ss(0, .12, 1 - s - (1 - z) * .92 - .015) * 1.0, a: [.85, .34, .24][i] });
       L.strips.push({ x: x + b.dx * (1 - k * .5), y: y + b.dy, L: l * s, rot: b.rot, warm: .2, lift: ss(0, .4, k) * .25, stir: 1 + Math.sin(k * Math.PI) * 2 });
     },
@@ -86,11 +86,11 @@ export async function createScene(cv, { small, reduced, fibres }) {
       for (let i = 0; i < N; i++) {
         const u0 = i / N, u1 = (i + 1) / N, x = x0 + ((u0 + u1) / 2 - .5) * (l + gap * N), bad = st.bad === i ? ss(0, .45, time - st.badT) : st.was === i ? 1 - ss(0, .5, time - st.badT) : 0, k = settle(cl(q - i)), b = bob(i), sh = bad > 0 && st.bad === i ? Math.sin((time - st.badT) * 34) * Math.exp(-(time - st.badT) * 4) * 7 : 0;
         const ok = k * (1 - bad); at.push(bad > .5 ? -1 : k > .97 ? 1 : 0); L.lines.push({ x, y, L: l, u0, u1, bad, w: .75 + bad * .5 });
-        L.strips.push({ x: x + sh, y: y - (1 - ok) * (r.h * .16) * (bad ? 1 : 1) + b.dy * (1 - ok), L: l, u0, u1, shift: bad > .3 ? (i > 4 ? -.375 : .25) : 0, lift: (1 - ok) * .8, warm: .55, stir: .5 + (1 - ok), bad: bad * .25, rot: (1 - ok) * .05 * Math.sin(i * 2.1 + 1), glow: Math.sin(cl(k) * Math.PI) * .35, clip });
+        L.strips.push({ x: x + sh, y: y - (1 - ok) * (r.h * .16) * (bad ? 1 : 1) + b.dy * (1 - ok), L: l, u0, u1, shift: bad > .3 ? (i > 3 ? -i / N : (6 - i) / N) : 0, lift: (1 - ok) * .8, warm: .55, stir: .5 + (1 - ok), bad: bad * .25, rot: (1 - ok) * .05 * Math.sin(i * 2.1 + 1), glow: Math.sin(cl(k) * Math.PI) * .35, clip });
       } st.at = at;
     },
     key(L, r, p) {
-      tray(L, r); const k = io(cl((p - .24) / .42)), R = [r.x + r.w * .09, r.y + r.h * .50, r.w * .80, r.w * .80 * .5]; L.sign = { r: R, p: reduced ? 1 : k }; const pt = path(reduced ? 1 : k), l = Math.max(r.h * 1.42, r.w * 1.3), mv = k > 0 && k < 1 ? 1 : 0; const rest = 1 - ss(0, .06, k) + ss(.94, 1, k);
+      tray(L, r, { table: .9, light: .5 }); const k = io(cl((p - .24) / .42)), R = [r.x + r.w * .09, r.y + r.h * .50, r.w * .80, r.w * .80 * .5]; L.sign = { r: R, p: reduced ? 1 : k }; const pt = path(reduced ? 1 : k), l = Math.max(r.h * 1.42, r.w * 1.3), mv = k > 0 && k < 1 ? 1 : 0; const rest = 1 - ss(0, .06, k) + ss(.94, 1, k);
       const rot = 2.28 + Math.sin(k * 40) * .03 * mv + pt[0] * .12, flip = -1, c = Math.cos(rot), n = Math.sin(rot), qx = .4925 * l, qy = (.255 - .5) / AS * l * flip, b = bob(4); const tx = R[0] + pt[0] * R[2] + b.dx * rest, ty = R[1] + pt[1] * R[3] - rest * 12 + b.dy * rest;
       L.strips.push({ x: tx - (qx * c - qy * n), y: ty - (qx * n + qy * c), L: l, rot, flip, lift: .30 + rest * .4, warm: .2, stir: 1 + mv * 1.4, clip: small ? inner(r) : [r.x - 60, r.y - 46, r.w + 200, r.h + 37] });
     },
@@ -109,9 +109,9 @@ export async function createScene(cv, { small, reduced, fibres }) {
   // the film -----------------------------------------------------------------------------------------------------
   const N = 8, WRONG = 5; const T = { open: 1.35, cut: 1.35, down: 2.9, step: .46, lift: 9.05, check: 10.0, close: 15.2, end: 18.4 }; const times = [...Array(N)].map((_, i) => T.check + i * .30 + (i > WRONG ? 2.05 : 0)); let hit = {};
   function film(L, h0, t) {
-    const back = io((t - 16.9) / 1.3), e = io(t / T.open) * (1 - back), m = small ? 10 : 28, F = { x: m, y: small ? 12 : 22, w: W - m * 2, h: H - (small ? 150 : 118) }, r = { x: lerp(h0.x, F.x, e), y: lerp(h0.y, F.y, e), w: lerp(h0.w, F.w, e), h: lerp(h0.h, F.h, e) }; tray(L, r, { r: lerp(small ? 16 : 26, 24, e) });
+    const back = io((t - 16.9) / 1.3), e = io(t / T.open) * (1 - back), m = small ? 10 : 28, F = { x: m, y: small ? 12 : 22, w: W - m * 2, h: H - (small ? 150 : 118) }, r = { x: lerp(h0.x, F.x, e), y: lerp(h0.y, F.y, e), w: lerp(h0.w, F.w, e), h: lerp(h0.h, F.h, e) }; tray(L, r, { light: 1 - .25 * e, r: lerp(small ? 16 : 26, 24, e) });
     const cols = small ? 4 : 8, rows = N / cols, g = small ? 8 : 14, mx = small ? 14 : 30, pw = (F.w - mx * 2 - g * (cols - 1)) / cols, ph = small ? Math.min(190, F.h * .27) : Math.min(pw * 1.95, F.h * .46), top = F.y + (small ? F.h * .13 : F.h * .255), py0 = F.y + F.h * (small ? .30 : .50) ;
-    const hl = small ? h0.w * 1.02 : Math.min(h0.w * 1.045, h0.h * AS * 1.16), fl = small ? F.w * .9 : Math.min(F.w * .80, F.h * .40 * AS), ls = Math.min(pw * .95 * N, ph * .9 * AS); // resting length, strip length under glass
+    const hl = small ? h0.w * 1.02 : Math.min(h0.w * 1.045, h0.h * AS * 1.25), fl = small ? F.w * .9 : Math.min(F.w * .80, F.h * .40 * AS), ls = Math.min(pw * .95 * N, ph * .9 * AS); // resting length, strip length under glass
     const hx = h0.x + h0.w / 2 + (small ? 0 : h0.w * .012), hy = h0.y + h0.h / 2, b = bob(); const zip = cl((t - T.close - .55) / 1.25), shut = t > T.close; st.pane = [];
     for (let i = 0; i < N; i++) {
       const c = i % cols, w = Math.floor(i / cols), um = (i + .5) / N - .5, pcx = F.x + mx + c * (pw + g) + pw / 2, pcy = py0 + w * (ph + (small ? 26 : 0)) + ph / 2; st.pane.push([pcx, pcy + ph / 2]);
@@ -120,7 +120,7 @@ export async function createScene(cv, { small, reduced, fibres }) {
       let L0 = lerp(hl, fl, io(t / T.open)), x = lerp(hx, W / 2, e || (t > T.open ? 1 : 0)) + um * L0, y = lerp(hy, top, io(t / T.open)), lift = .12 * e;
       const gx = small ? W / 2 + um * F.w * .97 : pcx; x = lerp(x, gx, cut); const inG = dn * (1 - up); x = lerp(x, pcx, small ? inG : 0); y = lerp(y, pcy, inG) - Math.sin(cl((t - t0) / .95) * Math.PI) * 14; let L1 = lerp(L0, ls, small ? inG : cut); lift += Math.sin(inG * Math.PI) * .5;
       let shift = 0, bad = 0, home = 0, cz = 0, glow = Math.sin(rev * Math.PI) * .45;
-      if (ck > 0 && !shut) { let k; if (i === WRONG) { if (ck < 2.0) { k = settle(ck / .55) * (1 - io((ck - 1.25) / .6)); shift = -.375; bad = ss(.35, .55, ck) * (1 - ss(1.4, 1.9, ck)); x += Math.sin(ck * 40) * 6 * Math.exp(-Math.max(0, ck - .45) * 4) * ss(.42, .46, ck); } else k = settle((ck - 2.0) / .55); } else k = settle(ck / .55); x = lerp(x, pcx, k); y = lerp(y, pcy, k); L1 = lerp(L1, ls, k); lift = lerp(.35, 0, cl(k)); glow = Math.sin(cl((ck - (i === WRONG ? 2.3 : .3)) / .9) * Math.PI) * .7 * (i === WRONG && ck < 2.2 ? 0 : 1); }
+      if (ck > 0 && !shut) { let k; if (i === WRONG) { if (ck < 2.0) { k = settle(ck / .55) * (1 - io((ck - 1.25) / .6)); shift = -.625; bad = ss(.35, .55, ck) * (1 - ss(1.4, 1.9, ck)); x += Math.sin(ck * 40) * 6 * Math.exp(-Math.max(0, ck - .45) * 4) * ss(.42, .46, ck); } else k = settle((ck - 2.0) / .55); } else k = settle(ck / .55); x = lerp(x, pcx, k); y = lerp(y, pcy, k); L1 = lerp(L1, ls, k); lift = lerp(.35, 0, cl(k)); glow = Math.sin(cl((ck - (i === WRONG ? 2.3 : .3)) / .9) * Math.PI) * .7 * (i === WRONG && ck < 2.2 ? 0 : 1); }
       if (shut) { const j = io((t - T.close) / 1.25), bl = lerp(fl, hl, back), cx = lerp(W / 2, hx, back), cy = lerp(F.y + F.h * (small ? .13 : .255), hy, back); L1 = lerp(ls, bl, j); const full = cx + um * L1, gp = (small ? 5 : 11) * (i - 3.5); x = lerp(pcx, full + gp, j); y = lerp(pcy, cy, j) - Math.sin(j * Math.PI) * 20; home = -gp * ss(.9, 1, j); cz = zip; if (zip >= 1) { x = full; home = 0; } lift = Math.sin(j * Math.PI) * .6; }
       const base = { L: L1, u0: i / N, u1: (i + 1) / N }; const la = 1 - back;
       L.lines.push({ ...base, L: ls, x: pcx, y: pcy, rev, a: la, bad, glow: ck > .2 && !bad && !shut ? Math.sin(cl((ck - (i === WRONG ? 2.4 : .35)) / 1.0) * Math.PI) : 0, w: .85 });
@@ -136,7 +136,7 @@ export async function createScene(cv, { small, reduced, fibres }) {
   function ripple(x, y, w = .6) { rip[ri] = [x, y + S.scroll, 0, w]; ri = (ri + 1) % 6; }
   function wave() { waves.push({ u: 1.02, t: 0 }); if (waves.length > 4) waves.shift(); }
   const api = {
-    st, T, size, ripple, wave, get filmT() { return st.filmT; }, play() { st.filmT = 0; hit = {}; }, stop() { st.filmT = -1; },
+    st, T, size, ripple, wave, get now() { return time; }, get filmT() { return st.filmT; }, play() { st.filmT = 0; hit = {}; }, stop() { st.filmT = -1; },
     // stages: [{ kind, i, rect, p }] in viewport pixels
     frame(dt, stages, dark, scroll) {
       S.scroll = scroll; if (!reduced) time += Math.min(dt, .05); for (const r of rip) { r[2] += dt; if (r[2] > 4) r[3] = 0; } for (const w of waves) { w.t += dt; w.u = 1.02 - 1.12 * Math.pow(w.t / 1.5, .85); } while (waves[0] && waves[0].u < -.1) waves.shift(); for (let i = 0; i < 4; i++) wv[i] = waves[i] ? waves[i].u : -1;

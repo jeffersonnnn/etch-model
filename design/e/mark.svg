@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Etch">
+  <rect width="48" height="48" rx="9" fill="#0f2a33"/>
+  <g fill="#fff0a8"><path d="M13 7h7.2v15.6L13 25.2C10.6 19 10.8 12 13 7Z"/><path d="M22.4 6.2c5.800.5 10 3.4 12.600 7.600l-12.600 6.400Z" transform="translate(0 1.600)"/><path d="M36.600 17.600c1.500 5.600.6 11.400-2.200 16.200l-11-5.600v-4.400Z"/><path d="M13.600 28.200 20.200 25.800v8.600c-3-1.400-5.200-3.600-6.600-6.200Z"/></g>
+  <path d="M21.300 7.500V42" stroke="#cbbfe0" stroke-width="2.600" stroke-linecap="round" fill="none"/>
+</svg>
