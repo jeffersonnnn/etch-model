@@ -7,7 +7,7 @@ export default {
   birdBytes: 94915,       // size of the final bird file in bytes, a number
   birdBpp: 2.92,         // bits per parameter. null = birdBytes x 8 / 260,032
   birdCost: 15633,        // what the mainnet write cost, in sats, a number
-  mainnetBlock: null,    // block height of the bird, a number
+  mainnetBlock: 980563,    // block height of the bird, a number
   pageLink: "https://ordinals.com/content/f179b9eae0ff7bec6dc1bf55aa664d502f1ed382492de766ea85a20c76f273cai0",        // link of the bird's on-chain page
   etchId: null,          // post 05: the job with 3 pieces, the 32 characters after /etch/
   refundFile: null,      // post 16: full path of the recovery file of a paid throwaway testnet4 job

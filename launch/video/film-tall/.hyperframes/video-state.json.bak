@@ -1,7 +1,7 @@
 {
   "version": 1,
   "historyId": "487e63c9-b913-4d82-b4df-169e0e86dded",
-  "currentRevision": "4ce6e81a-cd7b-4838-9bb9-38154e1c3ffe",
+  "currentRevision": "5c3415c6-13b9-4f3c-a4b0-bd5de7411f91",
   "pendingChanges": false,
   "files": {
     "assets/fonts/chonburi-400.woff2": {
@@ -45,8 +45,8 @@
       "content": "/Users/jefferson/.cache/hyperframes/history/487e63c9-b913-4d82-b4df-169e0e86dded/blobs/fb/fbee690782dfc13dfa9d00f168ec294ea02b8787425b8e2a048832f5384c3b9b"
     },
     "words.js": {
-      "hash": "55269b6dec852c18a6f09684b782f948b6780ccb4291fa1bc02901cd72e87509",
-      "content": "/Users/jefferson/.cache/hyperframes/history/487e63c9-b913-4d82-b4df-169e0e86dded/blobs/55/55269b6dec852c18a6f09684b782f948b6780ccb4291fa1bc02901cd72e87509"
+      "hash": "17897fdd11258bd48a31a22a7be6c5a0745b444fb47d7228c824c7f1c2a68e9c",
+      "content": "/Users/jefferson/.cache/hyperframes/history/487e63c9-b913-4d82-b4df-169e0e86dded/blobs/17/17897fdd11258bd48a31a22a7be6c5a0745b444fb47d7228c824c7f1c2a68e9c"
     },
     "assets/audio/mix.wav": {
       "hash": "9e1958550b3f3c2af24e5092711136268390c92a79316bebfffb4340b60b6cd4",
@@ -95,6 +95,21 @@
           "after": "/Users/jefferson/.cache/hyperframes/history/487e63c9-b913-4d82-b4df-169e0e86dded/blobs/fb/fbee690782dfc13dfa9d00f168ec294ea02b8787425b8e2a048832f5384c3b9b"
         }
       }
+    },
+    "5c3415c6-13b9-4f3c-a4b0-bd5de7411f91": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797523625579,
+      "endedAt": 1797523625587,
+      "files": {
+        "words.js": {
+          "before": "/Users/jefferson/.cache/hyperframes/history/487e63c9-b913-4d82-b4df-169e0e86dded/blobs/55/55269b6dec852c18a6f09684b782f948b6780ccb4291fa1bc02901cd72e87509",
+          "after": "/Users/jefferson/.cache/hyperframes/history/487e63c9-b913-4d82-b4df-169e0e86dded/blobs/17/17897fdd11258bd48a31a22a7be6c5a0745b444fb47d7228c824c7f1c2a68e9c"
+        }
+      }
     }
   },
   "checks": {
@@ -103,19 +118,66 @@
     "unversioned": []
   },
   "snapshots": {
-    "latest": null,
-    "revisions": {},
+    "latest": {
+      "revision": "4ce6e81a-cd7b-4838-9bb9-38154e1c3ffe",
+      "id": "58336c47-f52f-4252-aa26-3ae270bb2821-1"
+    },
+    "revisions": {
+      "4ce6e81a-cd7b-4838-9bb9-38154e1c3ffe": [
+        {
+          "scope": "full",
+          "id": "58336c47-f52f-4252-aa26-3ae270bb2821-0",
+          "image": "/private/tmp/claude-501/s/251748689854/scratchpad/ft/frame-00-at-4.2s.png",
+          "time": 4.2,
+          "metadata": {
+            "width": 1080,
+            "height": 1350,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1797522145071,
+          "contentHash": "736996cb7e728a864b683d719d202220ef5fe47d7cc4a65c89e3201af5dba48b",
+          "revision": "4ce6e81a-cd7b-4838-9bb9-38154e1c3ffe",
+          "inputFingerprint": "3f772f77e7ace0747fd94705ce4c8465f0db54c0576f659d0c73992dfc133684",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "58336c47-f52f-4252-aa26-3ae270bb2821-1",
+          "image": "/private/tmp/claude-501/s/251748689854/scratchpad/ft/frame-01-at-25.6s.png",
+          "time": 25.6,
+          "metadata": {
+            "width": 1080,
+            "height": 1350,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1797522145071,
+          "contentHash": "3ccaa44adae3ff86fdaf5d278ac1c2a270e4c1040beaf810212880c1620448d4",
+          "revision": "4ce6e81a-cd7b-4838-9bb9-38154e1c3ffe",
+          "inputFingerprint": "3f772f77e7ace0747fd94705ce4c8465f0db54c0576f659d0c73992dfc133684",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
     "unversioned": []
   },
   "renders": {
     "latest": {
-      "id": "09f8b9d5-124b-42cf-a51f-e6fb4d3f15cd",
-      "completedAt": 1797513985413,
-      "output": "/Users/jefferson/dev/december/etch-model/launch/video/renders/launch-tall-v2.mp4",
+      "id": "fa786dbc-4bc6-447e-bc85-ea2f7b9d5601",
+      "completedAt": 1797523722642,
+      "output": "/Users/jefferson/dev/december/etch-model/launch/video/renders/launch-tall-v3.mp4",
       "status": "completed",
-      "revision": "eb01ac7c-8237-4dec-a622-1b49946d20dd"
+      "revision": "5c3415c6-13b9-4f3c-a4b0-bd5de7411f91"
     },
     "retainedRevisions": [
+      "5c3415c6-13b9-4f3c-a4b0-bd5de7411f91",
       "eb01ac7c-8237-4dec-a622-1b49946d20dd"
     ]
   },
