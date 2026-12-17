@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>GIF</title><link rel="stylesheet" href="kit.css"><style>body{width:720px;height:720px;overflow:hidden}canvas{display:block}</style></head><body><canvas id="c" width="720" height="720"></canvas><script type="module">
+// 720 x 720. The frames are the live page at 2x, cut in two parts and put under a header. at(t) draws the moment t of the loop.
+import V from "../vars.js";
+const k = new URLSearchParams(location.search).get("k"), src = k === "09" ? "check" : "bird", m = await (await fetch(`cap/${src}/meta.json`)).json(), g = document.querySelector("#c").getContext("2d"), B = "#14227f", P = "#f5ccd0";
+const im = await Promise.all(m.frames.map(async f => { const i = new Image(); i.src = `cap/${src}/${f.f}`; await i.decode(); return i; })), mark = new Image(); mark.src = "assets/mark.svg"; await mark.decode(); await Promise.all(['400 30px Chonburi', '500 20px "Libre Franklin"', '700 20px "Libre Franklin"'].map(f => document.fonts.load(f)));
+const last = m.frames.at(-1).t, pick = t => { let i = 0; while (i < m.frames.length - 1 && m.frames[i + 1].t <= t) i++; return im[i]; }, cl = x => Math.min(1, Math.max(0, x)), ease = x => 1 - (1 - cl(x)) ** 3, int = n => n.toLocaleString("en-US");
+const bpp = V.birdBpp ?? (V.birdBytes ? V.birdBytes * 8 / 260032 : null), facts = k === "09" ? "" : [V.birdBytes && `${int(V.birdBytes)} bytes`, bpp && `${(+bpp).toFixed(2)} bits per weight`, V.mainnetBlock && `block ${int(V.mainnetBlock)}`, V.birdCost && `${int(V.birdCost)} sats`].filter(Boolean).join("   ");
+const HD = 54, FT = facts ? 48 : 0, low = k === "09" ? [776, 168] : [714, 178], LH = low[1] * 1.5, TH = 720 - HD - FT - LH, top = k === "09" ? 26 : 34;
+const page = (i, a = 1) => { g.globalAlpha = a; g.drawImage(i, 0, top * 2, 960, TH / 1.5 * 2, 0, HD, 720, TH); g.drawImage(i, 0, low[0] * 2, 960, low[1] * 2, 0, HD + TH, 720, LH); g.globalAlpha = 1; };
+const CR = [["Model", "stories260K, Andrej Karpathy, MIT licence"], ["Stories", "TinyStories, Ronen Eldan and Yuanzhi Li"], ["Press, engine and page", "Etch a Model"]];
+const from = k === "18" ? Math.max(0, last - 1500) : k === "09" ? 300 : 0, play = last - from, hold = k === "09" ? 0 : k === "18" ? 3300 : 1500, fade = k === "09" ? 150 : 350; window.LEN = play + hold + fade;
+window.at = t => { g.fillStyle = P; g.fillRect(0, 0, 720, 720); page(pick(from + Math.min(t, play)));
+  if (k === "01" && t < m.marks.press + 120) { g.fillStyle = P; g.fillRect(0, HD + TH + 168, 720, LH - 168); } // the story of the run before this one
+  if (k === "18") { const a = ease((t - play) / 350); g.globalAlpha = a; g.fillStyle = P; g.fillRect(0, HD + TH, 720, LH); g.globalAlpha = 1; CR.forEach(([h, x], i) => { const e = ease((t - play - 250 - i * 480) / 420), b = e < 1 ? Math.sin(e * Math.PI) * 5 : 0; if (e <= 0) return; g.globalAlpha = e; g.fillStyle = "#b23207"; g.font = '700 21px "Libre Franklin"'; g.textBaseline = "alphabetic"; g.fillText(h, 30, HD + TH + 34 + i * 82 + (1 - e) * 36 - b); g.fillStyle = B; g.font = "400 27px Chonburi"; g.fillText(x, 30, HD + TH + 66 + i * 82 + (1 - e) * 36 - b); g.globalAlpha = 1; }); }
+  const f = (t - play - hold) / fade; if (f > 0) page(pick(from), cl(f));
+  g.fillStyle = B; g.fillRect(0, 0, 720, HD); g.drawImage(mark, 14, 7, 40, 40); g.fillStyle = P; g.textBaseline = "middle"; g.textAlign = "left"; g.font = "400 25px Chonburi"; g.fillText("Etch a Model", 68, 28); g.textAlign = "right"; g.font = '700 20px "Libre Franklin"'; g.fillText(V.network === "mainnet" ? (V.site ?? "") : "testnet4 site", 702, 28); g.textAlign = "left";
+  if (FT) { g.fillStyle = B; g.fillRect(0, 720 - FT, 720, FT); g.fillStyle = P; g.textAlign = "center"; g.fillText(facts, 360, 720 - FT / 2 + 1); g.textAlign = "left"; } };
+at(0); window.ready = 1;
+</script></body></html>

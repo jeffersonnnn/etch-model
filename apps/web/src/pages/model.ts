@@ -3,12 +3,12 @@ import { ApiError, isEtchId } from "../lib/api";
 import { isInscriptionId, readFromChain, ReadError, sources, type ReadBox } from "../lib/chain";
 import { copy } from "../content/copy";
 import { bytes, fill, int } from "../lib/format";
-import { explorer, ordinals } from "../lib/network";
+import { explorer } from "../lib/network";
 import { Runner } from "../lib/runner";
 import { modelUrl, postOnX } from "../lib/share";
 import type { EtchView, GalleryItem, Network } from "../lib/types";
 import { boxes, pageHead, problemBox, promptBox, type Ctx, type View } from "./parts";
-import { btn, copyButton, emit, facts, h, link, p, reason, region } from "./ui";
+import { btn, copyButton, emit, facts, h, link, p, reason, region, inscriptionLink, paramsLine } from "./ui";
 
 type Known = { network: Network; manifestId: string; name: string; about: string; prompt: string; params: number | null; pageUrl: string | null; runUrl: string | null; heights: (number | null)[]; listed: boolean };
 
@@ -82,11 +82,11 @@ export function modelPage(ctx: Ctx, id: string): View {
       const params = k.params ?? (typeof meta.params === "number" ? meta.params : got.params);
       const [a, b] = k.heights;
       info.set("facts", () => [h("h2", {}, c.factsTitle), facts([
-        [c.params, int(params)], [c.size, bytes(r.bytes.length)], [c.bpp, ((r.bytes.length * 8) / params).toFixed(2)],
+        [c.params, paramsLine(params, got.params)], [c.size, bytes(r.bytes.length)], [c.bpp, ((r.bytes.length * 8) / params).toFixed(2)],
         ...(a && b ? [[c.blocks, a === b ? int(a) : `${int(a)} - ${int(b)}`] as [string, string]] : []),
-        [c.pieces, h("ol", { class: "links" }, r.manifest.pieces.map((x, i) => h("li", {}, link(`${ordinals(k.network)}/inscription/${x.id}`, fill(copy.run.piece, { N: i + 1 })), " ", link(`${explorer(k.network)}/tx/${x.id.slice(0, 64)}`, copy.run.tx))))],
-        [c.listLink, link(`${ordinals(k.network)}/inscription/${k.manifestId}`, copy.run.inscription)],
-        ...(k.pageUrl ? [[c.pageLink, link(k.pageUrl, copy.run.inscription)] as [string, Node]] : []),
+        [c.pieces, h("ol", { class: "links" }, r.manifest.pieces.map((x, i) => h("li", {}, fill(copy.run.piece, { N: i + 1 }), " ", k.network === "mainnet" && [inscriptionLink(k.network, x.id), " "], link(`${explorer(k.network)}/tx/${x.id.slice(0, 64)}`, copy.run.tx))))],
+        [c.listLink, inscriptionLink(k.network, k.manifestId)],
+        ...(k.pageUrl ? [[c.pageLink, link(k.pageUrl, k.network === "mainnet" ? copy.run.inscription : copy.run.tx)] as [string, Node]] : []),
         [c.sum, h("code", {}, r.manifest.sha256)],
       ])]);
       share.set("share", () => {

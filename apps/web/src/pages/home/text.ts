@@ -11,5 +11,5 @@ export const text = {
   boxes: "An example with {N} pieces: {X} in a block",
   check: { list: "On the list", got: "Downloaded", result: "Result", good: "Every piece matches, so the model runs", bad: "Piece {I} is wrong, so the model will not run", change: "Change one byte", back: "Put the byte back" },
   cost: { label: "A model with {N} parameters, estimated", miners: "Miners", us: "Us", keep: "Stays on your inscriptions", buffer: "Buffer, and you get back what's left", pieces: "Pieces" },
-  gallery: { demo: "The demo on this page", params: "{N} parameters" },
+  gallery: { demo: "The demo on this page" },
 };

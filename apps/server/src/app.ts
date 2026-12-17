@@ -10,7 +10,7 @@ import { FeeService } from "./fees";
 import { Holders } from "./holders";
 import { clientIp, RateLimiter } from "./limits";
 import { Models } from "./models";
-import { fillTags } from "./og";
+import { fillTags, pageMeta, type PageMeta } from "./og";
 import { solRoutes } from "./sol";
 import { isId, sameSecret, sha256, UserError } from "./util";
 
@@ -110,6 +110,18 @@ export function createApp(cfg: Config, deps: Deps = {}) {
     return c.json({ ok, network: cfg.network, etching: !cfg.quoteOff, etchingOff: cfg.quoteOff, worker: w.alive, queue: models.busy(), diskUsedMb: Math.round(models.used() / 1e6), diskLimitMb: cfg.diskLimit / 1e6, token: holders.live });
   });
 
+  /** Puts the links of this network, and the parameters that the press kept, into an answer about an etch. */
+  const full = <T extends object>(v: T): T & { paramsKept?: number | null } => {
+    const x = v as T & { pageUrl?: string | null; pieces?: unknown; id?: string; params?: unknown };
+    const page = /\/([0-9a-f]{64}i\d+)$/.exec(x.pageUrl ?? "")?.[1];
+    return { ...v, ...(page ? { pageUrl: cfg.inscriptionUrl(page) } : {}), ...("params" in v ? { paramsKept: kept(x.id!) } : {}) };
+  };
+  const kept = (etchId: string): number | null => {
+    const r = db.query<{ report: string | null }, [string]>("SELECT m.report FROM quotes q JOIN models m ON m.id = q.model_id WHERE q.id = ?").get(etchId);
+    const n = (JSON.parse(r?.report ?? "{}") as { params_kept?: unknown }).params_kept;
+    return typeof n === "number" && n > 0 ? n : null;
+  };
+
   // ---- models
   app.post("/api/models", async (c) => {
     const multi = /^multipart\/form-data\b/i.test(c.req.header("content-type") ?? "");
@@ -164,7 +176,7 @@ export function createApp(cfg: Config, deps: Deps = {}) {
       const raw = await Promise.race([read(c, size ?? cfg.maxEtch * 2.1 + 2e6), Bun.sleep(size ? 600_000 : 120_000).then(() => { throw new UserError(400, "The request took too long. Try again.", "timeout"); })]);
       const run = line.then(() => etches.submit(parse(raw)));
       line = run.catch(() => undefined);
-      return c.json(await run, 201);
+      return c.json(full((await run) as object), 201);
     } finally {
       if (!size) strangers--;
       const left = sending.get(key)! - 1;
@@ -172,18 +184,19 @@ export function createApp(cfg: Config, deps: Deps = {}) {
       else sending.delete(key);
     }
   });
-  app.get("/api/etch/:id", (c) => polled(c, etches.view(id(c))));
+  app.get("/api/etch/:id", (c) => polled(c, full(etches.view(id(c)))));
   app.get("/api/chain/tx/:txid", async (c) => c.body(await etches.txHex(c.req.param("txid")), 200, { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
 
   // ---- gallery
   app.get("/api/gallery", (c) => {
     const n = Math.min(60, Math.max(1, Math.floor(Number(c.req.query("limit")) || 24)));
-    return c.json(etches.gallery(n, Number(c.req.query("before")) || Number.MAX_SAFE_INTEGER));
+    const g = etches.gallery(n, Number(c.req.query("before")) || Number.MAX_SAFE_INTEGER);
+    return c.json({ ...g, items: g.items.map(full) });
   });
   const shown = (v: string) => {
     const g = isId(v) ? etches.finished(v) : null;
     if (!g) throw new UserError(404, "This model is not in the gallery.", "not_found");
-    return g;
+    return full(g);
   };
   app.get("/api/gallery/:id", (c) => c.json(shown(id(c))));
   app.get("/api/card/:file", (c) => {
@@ -220,16 +233,20 @@ export function createApp(cfg: Config, deps: Deps = {}) {
   });
 
   // ---- the site
-  const index = (c: Context<Env>, meta?: Parameters<typeof fillTags>[1]) => {
+  const index = (c: Context<Env>, meta: PageMeta | null, code: 200 | 404 = 200) => {
     const file = path.join(cfg.webDist, "index.html");
     if (!fs.existsSync(file)) return c.text("The site is not built yet.", 503);
     const html = fs.readFileSync(file, "utf8");
-    return c.html(meta ? fillTags(html, meta) : html, 200, { "cache-control": "no-cache" });
+    return c.html(meta ? fillTags(html, meta) : html, code, { "cache-control": "no-cache" });
   };
-  app.get("/m/:id", (c) => {
+  const site = (url: string): PageMeta => ({ ...pageMeta("/", cfg.publicUrl)!, url: `${cfg.publicUrl}${url}` });
+  /** A page for a job or a model that the server never had is a 404 too. The browser still shows the page. */
+  const has = (v: string) => db.query("SELECT 1 FROM quotes WHERE id = ?").get(v) !== null;
+  app.on("GET", ["/etch/:id", "/etch/:id/"], (c) => { const v = c.req.param("id") ?? ""; return index(c, site(`/etch/${encodeURIComponent(v)}`), isId(v) && has(v) ? 200 : 404); });
+  app.on("GET", ["/m/:id", "/m/:id/"], (c) => {
     const v = c.req.param("id");
     const g = isId(v) ? etches.finished(v) : null;
-    return index(c, g ? { title: `${g.name} on Bitcoin`, description: g.about || "A small AI model in Bitcoin blocks. Run it in your browser.", url: `${cfg.publicUrl}/m/${v}`, image: `${cfg.publicUrl}/api/card/${v}.png` } : undefined);
+    return index(c, g ? { title: `${g.name} on Bitcoin`, description: g.about || "A small AI model in Bitcoin blocks. Run it in your browser.", url: `${cfg.publicUrl}/m/${v}`, image: `${cfg.publicUrl}/api/card/${v}.png` } : site(`/m/${encodeURIComponent(v)}`), g || (isId(v) && has(v)) || /^[0-9a-f]{64}i\d{1,4}$/.test(v) ? 200 : 404);
   });
   app.get("*", (c) => {
     let p: string;
@@ -239,14 +256,16 @@ export function createApp(cfg: Config, deps: Deps = {}) {
       return c.text("Not found", 404);
     }
     const file = path.join(cfg.webDist, path.normalize(p));
-    if (p.includes("\0") || p.split("/").some((s) => s.startsWith(".")) || !file.startsWith(cfg.webDist + path.sep)) return p === "/" ? index(c) : c.text("Not found", 404);
+    if (p.includes("\0") || p.split("/").some((s) => s.startsWith(".")) || !file.startsWith(cfg.webDist + path.sep)) return p === "/" ? index(c, pageMeta("/", cfg.publicUrl)) : c.text("Not found", 404);
     const st = fs.statSync(file, { throwIfNoEntry: false });
     if (st?.isFile() && path.basename(file) !== "index.html") {
       const b = Bun.file(file);
       const fixed = /[.-][A-Za-z0-9_-]{8,}\.\w+$/.test(file) && p.startsWith("/assets/");
       return new Response(b, { headers: { "content-type": b.type, "cache-control": fixed ? "public, max-age=31536000, immutable" : "public, max-age=300" } });
     }
-    return path.extname(p) && !p.endsWith(".html") ? c.text("Not found", 404) : index(c);
+    if (path.extname(p) && !p.endsWith(".html")) return c.text("Not found", 404);
+    const meta = pageMeta(p, cfg.publicUrl);
+    return index(c, meta, meta ? 200 : 404);
   });
 
   // ---- timers

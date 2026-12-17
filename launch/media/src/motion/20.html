@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>What fits</title><link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="common.css"><style>html,body,#main{width:1080px;height:1080px;overflow:hidden}.lay{position:absolute;inset:0}#no{position:absolute;left:64px;top:330px;width:952px;height:146px;background:var(--f);border:3px solid var(--o);transform-origin:50% 0}#line{position:absolute;left:76px;top:852px;width:582px;height:7px;background:var(--o);transform-origin:0 50%;transform:scaleX(0)}#perm{position:absolute;left:66px;top:262px;width:900px;font-size:38px;line-height:1.4}#site{position:absolute;left:66px;top:430px;font-size:54px;color:var(--od);opacity:0}</style><script src="assets/gsap.min.js"></script></head><body>
+<div id="main" data-composition-id="main" data-start="0" data-duration="16.2" data-width="1080" data-height="1080" data-fps="30"><canvas id="bg"></canvas>
+<div class="cap clip" id="c1" data-start="0" data-duration="4.9" data-track-index="1">Llama and GPT-2<br>types</div>
+<div class="cap clip" id="c2" data-start="4.9" data-duration="5.2" data-track-index="1">A .pt file can hold<br>code, so it stays out</div>
+<div class="cap clip" id="c3" data-start="10.1" data-duration="3" data-track-index="1">Up to 30 million<br>parameters</div>
+<div class="cap clip" id="c4" data-start="13.1" data-duration="3.1" data-track-index="1">Public and<br>permanent</div>
+<div class="file" id="f1" style="left:390px;top:358px;width:300px;height:190px;font-size:36px;transform-origin:50% 100%">llama2.c .bin</div>
+<div class="file" id="f2" style="left:350px;top:328px;width:380px;height:220px;font-size:44px;transform-origin:50% 100%">.safetensors</div>
+<div class="crop " id="box" style="left:63px;top:548px;width:954.4px;height:421.2px;border-bottom:3px solid var(--b)"><img src="assets/cap/etch-empty.png" alt="" style="left:-29.3px;top:-467.9px;width:1013.1px"></div>
+<div class="file" id="f3" style="left:390px;top:358px;width:300px;height:190px;font-size:36px;transform-origin:50% 100%">model.pt</div>
+<div id="no"><div id="noin"><div class="crop " id="nop" style="left:24px;top:22px;width:903.0px;height:100.8px;"><img src="assets/cap/pt.png" alt="" style="left:-60.2px;top:-1257.2px;width:1064.0px"></div></div></div>
+<div id="line"></div>
+<p id="perm">What you write stays on the chain. Nobody can edit it later, and anyone can read it.</p>
+<p id="site" class="disp"></p>
+<div class="brandb" style="bottom:36px"><img src="assets/mark.svg" alt="">Etch a Model</div><div class="tag" style="bottom:48px">From the testnet4 site</div></div>
+<script src="kit.js"></script><script src="vars.js"></script><script src="common.js"></script><script>
+// a card falls, gets flat on the floor, and rings. The box under it gives a little
+const land = (id, t, y, w = 1) => { tl.to(id, { y, duration: .34 * w, ease: "power2.in" }, t - .34 * w); tl.to(id, { scaleY: 1.1, scaleX: .95, duration: .2 * w, ease: "power1.in" }, t - .22 * w); tl.to(id, { scaleY: 1 - .16 * w, scaleX: 1 + .1 * w, duration: .07, ease: "power2.out" }, t); tl.to(id, { scaleY: 1, scaleX: 1, duration: .55, ease: "elastic.out(1.1,.45)" }, t + .08); };
+const dip = (id, t, d) => { tl.to(id, { y: d, duration: .07, ease: "power2.out" }, t); tl.to(id, { y: 0, duration: .6, ease: "elastic.out(1,.4)" }, t + .08); };
+const sink = (id, t, y) => { tl.to(id, { y: "-=26", duration: .22, ease: "sine.out" }, t); tl.to(id, { y, duration: .42, ease: "power3.in" }, t + .22); };
+const pop = (id, t, d = 70) => tl.fromTo(id, { y: d, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: "back.out(1.4)" }, t);
+const press = (id, t) => { tl.to(id, { scaleY: .9, scaleX: .985, duration: .08, ease: "power2.in" }, t); tl.to(id, { scaleY: 1, scaleX: 1, duration: .4, ease: "elastic.out(1.1,.45)" }, t + .08); };
+
+say("#c1", 0, 4.9); say("#c2", 5.0, 10.1); say("#c3", 10.2, 13.1); say("#c4", 13.2);
+gsap.set("#f1", { y: -60, rotation: -4 }); gsap.set("#f2", { y: -760 }); gsap.set("#f3", { y: -760 }); gsap.set("#no", { opacity: 0 });
+tl.to("#f1", { y: -84, duration: .3, ease: "sine.out" }, .1); tl.to("#f1", { rotation: 0, duration: .3, ease: "power2.in" }, .4); land("#f1", .78, 0, .8); dip("#box", .78, 5); sink("#f1", 1.5, 420); tl.set("#f1", { opacity: 0 }, 2.15);
+land("#f2", 2.9, 0, 1.35); dip("#box", 2.9, 16); sink("#f2", 3.8, 420); tl.set("#f2", { opacity: 0 }, 4.45);
+land("#f3", 5.75, 0, .9); dip("#box", 5.75, 8);
+// the box throws the .pt card back: up on an arc, with a turn, and out of the frame
+tl.to("#f3", { x: 900, duration: .95, ease: "none" }, 5.95); tl.to("#f3", { y: -210, duration: .42, ease: "power2.out" }, 5.95); tl.to("#f3", { y: 260, duration: .53, ease: "power2.in" }, 6.37); tl.to("#f3", { rotation: 210, duration: .95, ease: "none" }, 5.95);
+tl.fromTo("#no", { opacity: 0, scaleY: .2, scaleX: .9 }, { opacity: 1, scaleY: 1, scaleX: 1, duration: .42, ease: "back.out(1.6)" }, 6.6); tl.to("#no", { y: -30, opacity: 0, duration: .2, ease: "power2.in" }, 9.85);
+tl.to("#box", { y: -110, scale: 1.04, duration: .7, ease: "power3.inOut" }, 10.15); tl.fromTo("#line", { scaleX: 0 }, { scaleX: 1, duration: .6, ease: "power3.inOut" }, 10.9); tl.to("#line", { opacity: 0, duration: .15 }, 12.95);
+tl.to("#box", { y: 0, scale: 1, duration: .6, ease: "power3.inOut" }, 12.95); pop("#perm", 13.75, 40);
+if (window.VARS?.site) { $("#site").textContent = VARS.site + "/etch"; pop("#site", 14.2, 30); }
+gsap.set("#perm", { opacity: 0 });
+begin();
+</script></body></html>

@@ -1,0 +1,1 @@
+[["We don't open model.pt. Files of that type can hold code that runs when you load them. Export the model as .safetensors and try again.",43.546875,900.375,640,67,"status upload__status"]]

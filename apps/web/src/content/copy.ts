@@ -10,7 +10,7 @@ export const copy = {
   home: {
     h1: "Put your AI model on Bitcoin",
     sub: "Upload a small language model. We shrink it, cut it into pieces and write each piece into a Bitcoin block. After that, anyone can open a page that reads the pieces back from the chain and runs the model in their browser.",
-    birdNote: "This one is running in your browser right now. It's a {PARAMS}-parameter story model about a small bird, and the whole file is {KB} KB.",
+    birdNote: "This story model about a small bird is running in your browser right now. It has {PARAMS}, and the whole file is {KB} KB.",
     promptLabel: "Start a story",
     prompt: "Once there was a small bird who",
     run: "Write the rest", stop: "Stop",
@@ -80,7 +80,7 @@ export const copy = {
     title: "Read both before you pay",
     before: "Before", after: "After",
     sizes: "{BEFORE} went down to {AFTER}. That's {TIMES} times smaller.",
-    facts: "{PARAMS} parameters, {BPP} bits for each one",
+    facts: "{PARAMS}. The file has {BPP} bits for each original parameter.",
     loss: "On text it had never seen, the small version's prediction error is {LOSS} higher than the original's.",
     lossNone: "On text it had never seen, the small version does as well as the original.",
     same: "Both were asked to continue \"{PROMPT}\".",
@@ -206,7 +206,7 @@ export const copy = {
     again: "Try again",
     promptLabel: "Prompt", run: "Run the model", stop: "Stop",
     factsTitle: "What's on the chain",
-    params: "Parameters", size: "Size", bpp: "Bits for each parameter", blocks: "Blocks", pieces: "Pieces", listLink: "The list", pageLink: "The page", sum: "SHA-256",
+    params: "Parameters", size: "Size", bpp: "Bits for each original parameter", blocks: "Blocks", pieces: "Pieces", listLink: "The list", pageLink: "The page", sum: "SHA-256",
     onchainTitle: "Open the copy that lives on Bitcoin",
     onchain: "That page is an inscription too. It has its own engine and doesn't use this site.",
     onchainLink: "Open the on-chain page",
@@ -215,7 +215,7 @@ export const copy = {
     missing: "We don't know a model with this link.",
   },
   gallery: {
-    title: "Etched models", empty: "Nothing here yet. Upload a model and it shows up here when its last piece is in a block.", more: "Show older models", facts: "{PARAMS} parameters in {SIZE}", blocks: "Blocks {FIRST} to {LAST}", block: "Block {FIRST}", failed: "The gallery didn't load. {REASON}", open: "Run {NAME}",
+    title: "Etched models", empty: "Nothing here yet. Upload a model and it shows up here when its last piece is in a block.", more: "Show older models", facts: "{PARAMS}, in {SIZE}", blocks: "Blocks {FIRST} to {LAST}", block: "Block {FIRST}", failed: "The gallery didn't load. {REASON}", open: "Run {NAME}",
   },
   token: {
     title: "$ETCH",
@@ -241,6 +241,6 @@ export const copy = {
     rate: "Fee rate in sat/vB",
   },
   lost: { title: "There's no page here", body: "The link might be cut off. Model links have 32 letters and numbers after /m/.", home: "Go to the first page" },
-  common: { loading: "Loading", noAnswer: "The request got no answer. Check your connection, then try again.", error: "Something went wrong. {REASON}", retry: "Try again", speed: "{N} tokens, {RATE} a second", newTab: "opens in a new tab" },
+  common: { params: "{N} parameters", paramsKept: "{N} parameters, {KEPT} kept", loading: "Loading", noAnswer: "The request got no answer. Check your connection, then try again.", error: "Something went wrong. {REASON}", retry: "Try again", speed: "{N} tokens, {RATE} a second", newTab: "opens in a new tab" },
 };
 export type Copy = typeof copy;

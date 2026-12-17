@@ -4,14 +4,14 @@ import { copy } from "../content/copy";
 import { publicRate } from "../lib/actions";
 import { Etch, type State } from "../lib/etch";
 import { clock, fill, int, rate, sats } from "../lib/format";
-import { explorer, ordinals } from "../lib/network";
+import { explorer } from "../lib/network";
 import { poll } from "../lib/poll";
 import { openStore } from "../lib/store";
 import type { Box, Network } from "../lib/types";
 import { btcWallets } from "../lib/wallet/btc";
 import { feePanel, payTo, refundPanel } from "./job-actions";
 import { boxes, pageHead, problemBox, type BoxView, type Ctx, type View } from "./parts";
-import { btn, download, emit, h, link, p, reason, region, status } from "./ui";
+import { btn, download, emit, h, link, p, reason, region, status, inscriptionLink } from "./ui";
 
 export const chainFor = (n: Network) => new EsploraSource(n === "regtest" ? ["http://127.0.0.1:1"] : ESPLORA[n]);
 export const fileName = (f: RecoveryFile) => `etch-${f.payAddress.slice(-8)}${f.job ? `-v${f.job.rev + 1}` : ""}.recovery.json`;
@@ -164,7 +164,7 @@ export function etchJob(ctx: Ctx, id: string): View {
         seed: seed(b),
         key: b.kind === "piece" ? `piece-${b.index}` : b.kind, label: b.kind === "piece" ? fill(c.piece, { N: b.index + 1 }) : b.kind === "manifest" ? c.list : c.page, state: b.state,
         text: b.state === "in_block" ? (b.height === null ? c.inBlockPlain : fill(c.in_block, { HEIGHT: int(b.height) })) : c[b.state],
-        links: b.txid && b.state !== "not_sent" ? [link(`${explorer(n)}/tx/${b.txid}`, c.tx), " ", b.state === "in_block" && b.inscriptionId ? link(`${ordinals(n)}/inscription/${b.inscriptionId}`, c.inscription) : null] : null,
+        links: b.txid && b.state !== "not_sent" ? [link(`${explorer(n)}/tx/${b.txid}`, c.tx), " ", n === "mainnet" && b.state === "in_block" && b.inscriptionId ? inscriptionLink(n, b.inscriptionId) : null] : null,
       });
       return [h("h2", {}, c.boxes), p("count", fill(c.count, { DONE: all.filter((b) => b.state === "in_block").length, ALL: all.length })), boxes(all.map(one), c.boxes)];
     });

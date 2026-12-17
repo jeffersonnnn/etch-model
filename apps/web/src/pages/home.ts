@@ -9,7 +9,7 @@ import { rosette } from "./home/rosette";
 import type { Stage } from "./home/stage";
 import { text } from "./home/text";
 import { uploadBox, type Ctx, type View } from "./parts";
-import { btn, emit, h, link, p, reason, region } from "./ui";
+import { btn, emit, h, keptOf, link, p, paramsLine, reason, region } from "./ui";
 
 const TILES = 20, WRONG = 12;
 const hex = async (b: Uint8Array) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", b as BufferSource))].map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -37,7 +37,7 @@ export function home(ctx: Ctx): View {
   const form = h("form", { class: "run", "data-prompt": "home", "data-state": "loading", onsubmit: (e: Event) => { e.preventDefault(); if (form.dataset.state === "running") halt(); else void write(); } },
     h("div", { class: "row" }, h("label", { class: "prompt__label", for: "prompt-home" }, c.promptLabel), input, run), note, view);
   const about = h("p", { class: "about", "data-wait": true }), after = h("small", {});
-  const facts = () => { const v = { PARAMS: int(b.params), KB: kb(b.bytes), BEFORE: bytes(b.bytesBefore), AFTER: bytes(b.bytes) }; about.textContent = fill(c.birdNote, v); after.textContent = fill(c.shrink3, v); };
+  const facts = () => { const v = { PARAMS: paramsLine(b.params, b.kept), KB: kb(b.bytes), BEFORE: bytes(b.bytesBefore), AFTER: bytes(b.bytes) }; about.textContent = fill(c.birdNote, v); after.textContent = fill(c.shrink3, v); };
   facts();
   // The count of parameters comes from the file, so this line shows when the file is open.
   const counted = () => { facts(); drawDemo(); cost(); delete about.dataset.wait; };
@@ -54,7 +54,7 @@ export function home(ctx: Ctx): View {
   const noCost = p("nocost", c.noPrice); noCost.hidden = true;
   const demo = h("small", {});
   const notes = h("ul", { class: "notes" }, h("li", { class: "note note--demo" }, h("span", { class: "tag" }, text.gallery.demo), h("div", { class: "stage" }), h("b", {}, "Small Bird"), demo));
-  const drawDemo = () => demo.replaceChildren(h("span", {}, fill(text.gallery.params, { N: int(b.params) })), h("span", {}, size(b.bytes)));
+  const drawDemo = () => demo.replaceChildren(h("span", {}, paramsLine(b.params, b.kept)), h("span", {}, size(b.bytes)));
   drawDemo();
   const lastWords = p("last");
   const sec = (bg: string, id: string, cls: string, ...kids: Node[]) => h("section", { class: `sec ${cls}`, "data-bg": bg, "data-section": id, "aria-labelledby": `s-${id}` }, h("div", { class: "pin" }, ...kids));
@@ -172,7 +172,7 @@ export function home(ctx: Ctx): View {
   const arts: [HTMLCanvasElement, string][] = [];
   const art = (id: string) => { const cv = h("canvas", { "aria-hidden": "true" }); arts.push([cv, id]); return h("div", { class: "art" }, cv); };
   const drawArts = () => { const s = getComputedStyle(document.documentElement), ink = s.getPropertyValue("--ink-2").trim() || "#ff5a1c"; arts.forEach(([cv, id]) => rosette(cv, id, ints, ink)); };
-  const entry = (i: GalleryItem) => h("li", { class: "note" }, h("span", { class: "tag" }, i.pieces === 1 ? "1 piece" : `${int(i.pieces)} pieces`), art(i.id), h("b", {}, link(`/m/${i.id}`, i.name)), h("small", {}, h("span", {}, i.params ? fill(text.gallery.params, { N: int(i.params) }) : ""), h("span", {}, i.bytes ? size(i.bytes) : "")));
+  const entry = (i: GalleryItem) => h("li", { class: "note" }, h("span", { class: "tag" }, i.pieces === 1 ? "1 piece" : `${int(i.pieces)} pieces`), art(i.id), h("b", {}, link(`/m/${i.id}`, i.name)), h("small", {}, h("span", {}, i.params ? paramsLine(i.params, keptOf(i)) : ""), h("span", {}, i.bytes ? size(i.bytes) : "")));
   const blank = (...k: Node[]) => h("li", { class: "note note--blank" }, ...k);
   ctx.api.gallery().then((g) => {
     notes.append(...(g.items.length ? g.items.slice(0, 4).map(entry) : [blank(p("", c.galleryNone), link("/etch", copy.upload.title, { class: "btn" })), h("li", { class: "note", "aria-hidden": "true" }, art("blank one")), h("li", { class: "note", "aria-hidden": "true" }, art("blank two"))]));
@@ -221,7 +221,7 @@ export function home(ctx: Ctx): View {
       })();
       const mine = (runner = new Runner());
       const l = await mine.load(file, (x) => { note.textContent = fill(c.loading, { PERCENT: percent(x) }); emit("model", { box: "home", share: x }); });
-      b.params = l.params; b.bytes = l.bytes; counted();
+      b.kept = l.params; b.bytes = l.bytes; counted();
       note.textContent = ""; state("ready");
       void write();
     } catch (e) {

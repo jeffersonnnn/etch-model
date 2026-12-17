@@ -2,7 +2,7 @@ import { copy } from "../content/copy";
 import { fill, int, size } from "../lib/format";
 import type { GalleryItem } from "../lib/types";
 import { pageHead, problemBox, type Ctx, type View } from "./parts";
-import { btn, h, link, p, reason } from "./ui";
+import { btn, h, link, p, reason, keptOf, paramsLine } from "./ui";
 
 export function gallery(ctx: Ctx): View {
   const c = copy.gallery;
@@ -11,7 +11,7 @@ export function gallery(ctx: Ctx): View {
   const item = (g: GalleryItem) => h("li", { class: "gallery__item", "data-model": g.id },
     h("a", { href: `/m/${g.id}`, "aria-label": fill(c.open, { NAME: g.name }) }, h("img", { src: ctx.api.cardUrl(g.id), alt: "", width: 1200, height: 630, loading: "lazy" }), h("strong", { class: "gallery__name" }, g.name)),
     g.about && p("gallery__about", g.about),
-    g.params !== null && g.bytes !== null && p("gallery__facts", fill(c.facts, { PARAMS: int(g.params), SIZE: size(g.bytes) })),
+    g.params !== null && g.bytes !== null && p("gallery__facts", fill(c.facts, { PARAMS: paramsLine(g.params, keptOf(g)), SIZE: size(g.bytes) })),
     g.heights.first !== null && g.heights.last !== null && p("gallery__blocks", fill(g.heights.first === g.heights.last ? c.block : c.blocks, { FIRST: int(g.heights.first), LAST: int(g.heights.last) })));
   async function more(before: number | null) {
     try {

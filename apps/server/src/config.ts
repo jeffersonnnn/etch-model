@@ -10,7 +10,8 @@ const num = (v: string | undefined, d: number): number => {
   return n;
 };
 const list = (v?: string) => (v ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-const ORD = { mainnet: "https://ordinals.com", testnet4: "https://testnet4.ordinals.com", signet: "https://signet.ordinals.com", regtest: "http://127.0.0.1:8080" };
+// testnet4: there is no ordinals.com, and the UniSat host serves only /content/<id>. See inscriptionUrl.
+const ORD = { mainnet: "https://ordinals.com", testnet4: "https://static-testnet4.unisat.io", signet: "https://signet.ordinals.com", regtest: "http://127.0.0.1:8080" };
 const EXPLORER = { mainnet: "https://mempool.space", testnet4: "https://mempool.space/testnet4", signet: "https://mempool.space/signet", regtest: "http://127.0.0.1:8080" };
 
 export type Config = ReturnType<typeof loadConfig>;
@@ -41,13 +42,17 @@ export function loadConfig(env: Env = process.env) {
   // A quote also needs the engine. Jobs that run already do not.
   const quoteOff = chainOff ?? (engineId && /^[0-9a-f]{64}i\d{1,4}$/.test(engineId) ? null : "Etching is not open yet. The engine is not on this network.");
 
+  const ordUrl = (env.ORD_URL || ORD[network]).replace(/\/+$/, "");
+  const explorerUrl = (env.EXPLORER_URL || EXPLORER[network]).replace(/\/+$/, "");
+
   return {
+    /** Where a person can look at an inscription. Without an ordinals site it is the reveal transaction. */
+    inscriptionUrl: (id: string) => (network === "testnet4" && ordUrl === ORD.testnet4 ? `${explorerUrl}/tx/${id.slice(0, 64)}` : `${ordUrl}/inscription/${id}`),
     network, chainOff, quoteOff, feeAddress, engineId, esplora, publicUrl, data, shared,
     port: num(env.PORT, 8787),
     host: env.HOST || "127.0.0.1",
     webDist: path.resolve(env.WEB_DIST || path.join(root, "../web/dist")),
-    ordUrl: (env.ORD_URL || ORD[network]).replace(/\/+$/, ""),
-    explorerUrl: (env.EXPLORER_URL || EXPLORER[network]).replace(/\/+$/, ""),
+    ordUrl, explorerUrl,
     trustedProxies: list(env.TRUSTED_PROXIES),
     adminToken: env.ADMIN_TOKEN?.trim() || null,
     feeTier: (["fast", "medium", "slow", "economy"].includes(env.FEE_TIER ?? "") ? env.FEE_TIER : "medium") as "fast" | "medium" | "slow" | "economy",

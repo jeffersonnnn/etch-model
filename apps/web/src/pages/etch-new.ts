@@ -17,7 +17,7 @@ import { solWallets } from "../lib/wallet/solana";
 import { ApiError } from "../lib/api";
 import { square } from "./engrave";
 import { pageHead, problemBox, promptBox, uploadBox, type Ctx, type View } from "./parts";
-import { btn, emit, field, h, link, p, reason, region, status } from "./ui";
+import { btn, emit, field, h, link, p, reason, region, status, paramsLine } from "./ui";
 
 export function etchNew(ctx: Ctx): View {
   const id = new URLSearchParams(location.search).get("model") ?? "";
@@ -75,7 +75,7 @@ export function etchNew(ctx: Ctx): View {
         h("div", { class: "sizes__item sizes__item--before" }, h("span", { class: "sizes__area", "aria-hidden": "true" }), h("span", {}, c.before), h("strong", {}, bytes(r.bytes_before))),
         h("div", { class: "sizes__item sizes__item--after" }, h("span", { class: "sizes__area", "aria-hidden": "true" }, square(m.file!.sha256)), h("span", {}, c.after), h("strong", {}, bytes(r.bytes)))),
       h("div", { class: "compare__facts" }, p("compare__line", fill(c.sizes, { BEFORE: size(r.bytes_before), AFTER: size(r.bytes), TIMES: (r.bytes_before / r.bytes).toFixed(1) })),
-      p("", fill(c.facts, { PARAMS: int(r.params), BPP: ((r.bytes * 8) / r.params).toFixed(2) })),
+      p("", fill(c.facts, { PARAMS: paramsLine(r.params, r.params_kept), BPP: ((r.bytes * 8) / r.params).toFixed(2) })),
       typeof r.loss_rise === "number" && p("", r.loss_rise > 0.0005 ? fill(c.loss, { LOSS: `${(r.loss_rise * 100).toFixed(1)}%` }) : c.lossNone))),
       r.sample_before && r.sample_after && [
         p("", fill(c.same, { PROMPT: samplePrompt(m) })),

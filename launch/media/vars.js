@@ -9,5 +9,7 @@ export default {
   birdCost: null,        // what the mainnet write cost, in sats, a number
   mainnetBlock: null,    // block height of the bird, a number
   pageLink: null,        // link of the bird's on-chain page
+  etchId: null,          // post 05: the job with 3 pieces, the 32 characters after /etch/
+  refundFile: null,      // post 16: full path of the recovery file of a paid throwaway testnet4 job
   hfExample: null,       // owner/name of the Hugging Face model for post 11
 };

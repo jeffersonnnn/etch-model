@@ -1,8 +1,9 @@
 // Small helpers. Text always goes in as a text node, so a name from a stranger or the chain can not become HTML.
 import { encode } from "uqr";
 import { copy } from "../content/copy";
-import { fill } from "../lib/format";
-import { webLink } from "../lib/network";
+import { fill, int } from "../lib/format";
+import { explorer, webLink } from "../lib/network";
+import type { Network } from "../lib/types";
 
 export type Child = Node | string | number | null | undefined | false | Child[];
 type Props = Record<string, unknown>;
@@ -30,6 +31,13 @@ export function link(href: string | null, text: Child, props: Props = {}): HTMLE
   const safe = webLink(href);
   return safe ? h("a", { href: safe, target: "_blank", rel: "noopener noreferrer", ...props }, text, h("span", { class: "sr-only" }, ` (${copy.common.newTab})`)) : h("span", {}, text);
 }
+/** A person looks at an inscription on ordinals.com. The test networks have no such site, so the reveal transaction is the link there. */
+export const inscriptionUrl = (n: Network, id: string) => (n === "mainnet" ? `https://ordinals.com/inscription/${id}` : `${explorer(n)}/tx/${id.slice(0, 64)}`);
+export const inscriptionLink = (n: Network, id: string) => link(inscriptionUrl(n, id), n === "mainnet" ? copy.run.inscription : copy.run.tx);
+/** "260,032 parameters, 249,856 kept". The press drops the word pieces that a model never uses. */
+export const paramsLine = (n: number, kept?: number | null) => fill(kept && kept !== n ? copy.common.paramsKept : copy.common.params, { N: int(n), KEPT: int(kept ?? n) });
+/** The server adds this number to each gallery item. */
+export const keptOf = (g: object): number | null => (g as { paramsKept?: number | null }).paramsKept ?? null;
 export const status = (cls = "status") => h("p", { class: cls, role: "status", "aria-live": "polite" });
 /** A browser says "Failed to fetch" or "Load failed" when a request got no answer. */
 export const reason = (e: unknown) => (e instanceof TypeError && /fetch|load failed/i.test(e.message) ? copy.common.noAnswer : e instanceof Error ? e.message : String(e));

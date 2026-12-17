@@ -3,8 +3,10 @@ import { Resvg } from "@resvg/resvg-js";
 import path from "node:path";
 import { escapeHtml } from "./util";
 
-export type CardData = { name: string; about: string; bytesBefore: number | string | null; bytes: number | null; bitsPerParameter: number | null; pieces: number; heights: { first: number | null; last: number | null }; network: string };
+export type CardData = { name: string; about: string; bytesBefore: number | string | null; bytes: number | null; params?: unknown; paramsKept?: number | null; pieces: number; heights: { first: number | null; last: number | null }; network: string };
 const fonts = path.resolve(import.meta.dir, "../fonts");
+/** "260,032 parameters, 249,856 kept". The press drops word pieces that the model never uses. */
+export const paramsLine = (n: unknown, kept?: number | null) => (typeof n !== "number" ? "" : `${n.toLocaleString("en-US")} parameters${kept && kept !== n ? `, ${kept.toLocaleString("en-US")} kept` : ""}`);
 const size = (n: unknown) => (typeof n !== "number" ? "?" : n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)} MB` : n >= 1e3 ? `${Math.round(n / 1e3)} KB` : `${n} bytes`);
 /** Cuts a text into lines of `width` characters. */
 export function wrap(text: string, width: number, max: number): string[] {
@@ -56,7 +58,7 @@ export function cardSvg(d: CardData): string {
   const shown = Math.min(d.pieces, 8);
   const top = 108 + title.length * px * 1.1;
   const about = wrap(d.about, 44, 2);
-  const facts = [`${size(d.bytesBefore)} to ${size(d.bytes)}`, d.bitsPerParameter ? `${d.bitsPerParameter} bits per parameter` : "", d.heights.last ? `block ${d.heights.last}` : ""].filter(Boolean).join("  /  ");
+  const facts = [`${size(d.bytesBefore)} to ${size(d.bytes)}`, paramsLine(d.params, d.paramsKept), d.heights.last ? `block ${d.heights.last}` : ""].filter(Boolean).join("  /  ");
   const braid = [0, 1, 2, 3].map((k) => curve(401, (u) => [u * 1200, 545 + 5 * Math.sin(u * 300 + (k * Math.PI) / 2)])).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="${PAPER}"/>
 <path d="${ground}" fill="none" stroke="#f0c1c6" stroke-width="1.2"/><path d="${rings}" fill="none" stroke="${ORANGE}" stroke-width="1.5"/>
@@ -65,7 +67,7 @@ ${t(60, 74, `Etch a Model${d.network === "mainnet" ? "" : ` / ${d.network}`}`, 2
 ${title.map((l, i) => t(57, 110 + px + i * px * 1.1, l, px, "Chonburi")).join("")}
 ${about.map((l, i) => t(60, top + 52 + i * 34, l, 25)).join("")}
 ${Array.from({ length: shown }, (_, i) => square(60 + i * 72, 424, 60, `${d.name} ${d.bytes} ${i}`)).join("")}${d.pieces > shown ? t(60 + shown * 72 + 6, 464, `+${d.pieces - shown}`, 28) : ""}
-<rect y="530" width="1200" height="100" fill="${INK}"/><path d="${braid}" fill="none" stroke="${PAPER}" stroke-width="1.2"/>${t(60, 594, facts, 27, "Libre Franklin", LIGHT)}</svg>`;
+<rect y="530" width="1200" height="100" fill="${INK}"/><path d="${braid}" fill="none" stroke="${PAPER}" stroke-width="1.2"/>${t(60, 594, facts, facts.length > 68 ? 23 : 27, "Libre Franklin", LIGHT)}</svg>`;
 }
 export const cardPng = (d: CardData): Uint8Array =>
   // Plex is the fallback for letters that the other two do not have.

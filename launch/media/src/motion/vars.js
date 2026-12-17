@@ -1,0 +1,1 @@
+window.VARS={"site":null};

@@ -9,8 +9,11 @@ const root = path.resolve(import.meta.dir, "..");
 const dist = path.join(root, "dist");
 export async function buildSite() {
   const raw = new Uint8Array(fs.readFileSync(path.join(root, "public/bird.etch")));
-  await Model.decode(raw); // a broken file stops the build
-  const bird = { bytes: raw.length, params: 260_032, bytesBefore: 1_056_540, sizes: quote(raw.length, payAddressOfTest) };
+  const model = await Model.decode(raw); // a broken file stops the build
+  const report = JSON.parse(fs.readFileSync(path.join(root, "public/bird.json"), "utf8")) as { bytes: number; bytes_before: number; params: number; params_kept: number };
+  const inFile = (model as unknown as { params: number }).params;
+  if (report.bytes !== raw.length || report.params_kept !== inFile) throw new Error(`public/bird.json is not the report of public/bird.etch: ${report.bytes} bytes and ${report.params_kept} kept, but the file has ${raw.length} and ${inFile}`);
+  const bird = { bytes: raw.length, params: report.params, kept: report.params_kept, bytesBefore: report.bytes_before, sizes: quote(raw.length, payAddressOfTest) };
   const pins = readPins(process.env); // a wrong pin stops the build
   const tmp = `${dist}.next`;
   fs.rmSync(tmp, { recursive: true, force: true });
