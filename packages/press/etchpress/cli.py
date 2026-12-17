@@ -97,10 +97,12 @@ def press(a):
         T = min(256, c.seq); cq = dataclasses.replace(c, seq=T); wq = dict(w)
         if c.arch == "gpt2": wq["pos"] = w["pos"][:T]; S = dict(S); S["pos"] = (S["pos"][0][:T], S["pos"][1])
         start = wq
+        B = int(np.clip(20 * 2000 / c.vocab, 4, 20))   # the memory grows with batch x vocabulary; a batch that swaps is far slower
         for k in range(rounds):
             stop = time.time() + (end - time.time() - 30) / (rounds - k)
-            ints, ex, _ = qat.train(cq, tok, start, wq, mixd, D, lam, a.iters, "cpu", B=20, T=T, ce=1, lr=0.03, S=S, deadline=stop)
+            ints, ex, _ = qat.train(cq, tok, start, wq, mixd, D, lam, a.iters, "cpu", B=B, T=T, ce=1, lr=0.03, S=S, deadline=stop)
             raw, _ = fmt.pack(cq, tok, ints, ex); dl, ok = consider("retrain", raw)
+            if dl > 1 and good: break   # far from the limit: there is not enough time for this model, and other jobs wait
             start = tensorize(fmt.unpack(raw)[2])   # the next round goes on from here, so no training is lost
             f = float(np.clip((LIMIT * 0.9 / max(dl, 5e-3)) ** 0.7, 0.4, 2.2)); lam *= f; D *= f
     if best is None: raise load.Refused("no file passed the quality limit in the time allowed")

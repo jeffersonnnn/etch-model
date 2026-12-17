@@ -44,10 +44,11 @@ export const copy = {
   upload: {
     title: "Upload a model",
     drop: "Drop a .safetensors or llama2.c .bin file here, or paste a Hugging Face link",
-    types: "Llama and GPT-2 types, up to 30 million parameters",
+    types: "Llama, GPT-2 and GPT-Neo types, up to 30 million parameters",
     more: "A .safetensors model also needs its config.json and tokenizer.json. Drop all the files together.",
     choose: "Choose files",
     hubLabel: "Hugging Face link", hubHint: "owner/name or the full link", hubSend: "Fetch it",
+    tryLabel: "No model at hand? Try one of these:", tryOnes: ["nickypro/tinyllama-15M", "vijaymohan/gpt2-tinystories-from-scratch-10m"],
     sending: "Uploading, {PERCENT}", checking: "Upload complete. Checking the file", stop: "Stop the upload",
     problems: {
       pickle: "We don't open {NAME}. Files of that type can hold code that runs when you load them. Export the model as .safetensors and try again.",

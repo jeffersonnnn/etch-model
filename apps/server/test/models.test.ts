@@ -112,6 +112,41 @@ test("a Hugging Face model: three files only, sizes first, redirects only to Hug
   expect((await run(hub({ "config.json": CONFIG, "tokenizer.json": "{}", "model.safetensors.index.json": JSON.stringify({ weight_map: { a: "../../x.safetensors" } }) }))).state).toBe("refused");
 });
 
+test("a model without .safetensors: the weights come from the pull request of the Hugging Face bot, and from nobody else", async () => {
+  const w = world();
+  const PR = "d".repeat(40), st = safetensors();
+  const serve = (author: string, status = "open") => (u: URL) => {
+    if (u.pathname === "/api/models/own/m/discussions") return Response.json({ discussions: [{ num: 4, status, isPullRequest: true, author: { name: author } }] });
+    if (u.pathname === "/api/models/own/m/revision/refs%2Fpr%2F4") return Response.json({ sha: PR, siblings: [{ rfilename: "model.safetensors", size: st.length }, { rfilename: "config.json", size: 5 }] });
+    if (u.pathname === `/own/m/resolve/${PR}/model.safetensors`) return new Response(st as any);
+    return hub({ "config.json": CONFIG, "tokenizer.json": "{}", "pytorch_model.bin": "PK" })(u);
+  };
+  const run = async (h: (u: URL) => Response) => { w.net.hf = h; w.net.calls.length = 0; const { j } = await w.post("/api/models", { hf: "own/m" }); await w.models.settled(); return (await w.get(`/api/models/${j.id}`)).j; };
+  expect(await run(serve("somebody"))).toMatchObject({ state: "refused", reason: expect.stringMatching(/no model\.safetensors/) });
+  expect((await run(serve("SFconvertbot", "closed"))).state).toBe("refused");
+  expect((await run(serve("SFconvertbot"))).state).toBe("queued");
+  expect(w.net.calls.some((c) => c.includes("pytorch_model"))).toBe(false);
+});
+
+test("the same public model is pressed one time: queued twins and later links get the result", async () => {
+  const w = world();
+  const add = async () => { const { j } = await w.post("/api/models", { hf: "own/m" }); await w.models.settled(); return j.id as string; };
+  const at = async (id: string) => (await w.get(`/api/models/${id}`)).j;
+  w.net.hf = hub(OK);
+  const a = await add(), b = await add();
+  const p = startWorker(w, {});
+  await until(async () => { w.models.poll(); return (await at(a)).state === "ready"; }, 20_000);
+  w.models.poll();
+  await until(async () => { w.models.poll(); return (await at(b)).state === "ready"; }, 20_000);
+  w.net.calls.length = 0;
+  const c = await at(await add());
+  expect(c).toMatchObject({ state: "ready", file: { sha256: (await at(a)).file.sha256 } });
+  expect(w.net.calls.some((x) => x.endsWith("model.safetensors"))).toBe(false);
+  expect((await w.req(c.file.url)).status).toBe(200);
+  expect(fs.readdirSync(path.join(w.cfg.shared, "src"))).toEqual([]);
+  p.kill();
+});
+
 test("the worker: result, refusal, crash, time limit with a child process, memory limit", async () => {
   const w = world();
   const p = startWorker(w, { PRESS_LIMIT_MINUTES: "0.05", PRESS_MEMORY_MB: "250" });

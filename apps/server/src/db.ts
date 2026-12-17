@@ -5,7 +5,7 @@ import path from "node:path";
 export type ModelState = "receiving" | "fetching" | "queued" | "pressing" | "ready" | "refused" | "failed";
 export type ModelRow = {
   id: string; seq: number; state: ModelState; source: "upload" | "huggingface"; repo: string | null; created: number; updated: number;
-  stages: string; report: string | null; reason: string | null; etch_size: number | null; etch_sha: string | null;
+  stages: string; rev: string | null; report: string | null; reason: string | null; etch_size: number | null; etch_sha: string | null;
 };
 export type QuoteRow = {
   id: string; model_id: string; created: number; expires: number; name: string; about: string; prompt: string; ordinals: string; refund: string;
@@ -42,5 +42,8 @@ export function openDb(dir: string): DB {
       round_id TEXT NOT NULL, wallet TEXT NOT NULL, choice TEXT NOT NULL, balance INTEGER NOT NULL, at INTEGER NOT NULL, final INTEGER,
       PRIMARY KEY (round_id, wallet), FOREIGN KEY (round_id, choice) REFERENCES candidates(round_id, repo));
   `);
+  // rev = repo, file versions and press version. The same rev always gives the same result.
+  if (!db.query("SELECT 1 FROM pragma_table_info('models') WHERE name = 'rev'").get()) db.exec("ALTER TABLE models ADD COLUMN rev TEXT");
+  db.exec("CREATE INDEX IF NOT EXISTS models_rev ON models(rev)");
   return db;
 }

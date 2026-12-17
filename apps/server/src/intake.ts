@@ -58,9 +58,9 @@ export function checkConfig(file: string) {
   } catch {
     throw new UserError(415, "config.json is not valid JSON.", "bad_file");
   }
-  if (type !== "llama" && type !== "gpt2") {
+  if (type !== "llama" && type !== "gpt2" && type !== "gpt_neo") {
     const shown = typeof type === "string" ? type.replace(/[^\w.-]/g, "").slice(0, 40) : "unknown";
-    throw new UserError(415, `The model type is "${shown}". Only Llama and GPT-2 types work.`, "bad_type");
+    throw new UserError(415, `The model type is "${shown}". Only Llama, GPT-2 and GPT-Neo types work.`, "bad_type");
   }
 }
 export type SourceKind = "bin" | "dir";
@@ -224,7 +224,24 @@ async function save(r: Response, file: string, max: number, what: string): Promi
   return n;
 }
 
-export async function fetchRepo(repo: string, dir: string, maxBytes: number, f: typeof fetch = fetch, timeoutMs = 15 * 60_000): Promise<void> {
+/** Hugging Face's own bot (SFconvertbot) offers a .safetensors copy of old models in a pull request. We take the weights from there. */
+async function botCopy(repo: string, f: typeof fetch, signal: AbortSignal): Promise<{ sha: string; size: number } | null> {
+  const json = async (u: string) => {
+    const r = await hfGet(u, f, signal);
+    if (r.ok && Number(r.headers.get("content-length") ?? 0) <= 5 * MB) return r.json();
+    await r.body?.cancel();
+    return null;
+  };
+  const list = (await json(`${HF}/api/models/${repo}/discussions?type=pull_request&author=SFconvertbot`)) as { discussions?: { num?: number; status?: string; isPullRequest?: boolean; author?: { name?: string } }[] } | null;
+  const nums = (list?.discussions ?? []).filter((d) => d.isPullRequest && d.author?.name === "SFconvertbot" && d.status === "open" && Number.isSafeInteger(d.num) && d.num! > 0).map((d) => d.num!).sort((a, b) => a - b);
+  if (!nums.length) return null;
+  const pr = (await json(`${HF}/api/models/${repo}/revision/refs%2Fpr%2F${nums[0]}?blobs=true`)) as { sha?: string; siblings?: { rfilename: string; size?: number }[] } | null;
+  const size = pr?.siblings?.find((x) => x.rfilename === "model.safetensors")?.size;
+  return pr && /^[0-9a-f]{40}$/.test(pr.sha ?? "") && typeof size === "number" && size > 0 ? { sha: pr.sha!, size } : null;
+}
+
+/** `known(rev)` gets the exact versions of the files before the download. When it returns true, the result is there already and nothing more is fetched. */
+export async function fetchRepo(repo: string, dir: string, maxBytes: number, f: typeof fetch = fetch, known: (rev: string) => boolean = () => false, timeoutMs = 15 * 60_000): Promise<void> {
   const signal = AbortSignal.timeout(timeoutMs);
   const info = await hfGet(`${HF}/api/models/${repo}?blobs=true`, f, signal);
   if ([401, 403, 404].includes(info.status)) throw new UserError(404, "We did not find this model on Hugging Face. It may be private or gated.", "not_found");
@@ -238,7 +255,8 @@ export async function fetchRepo(repo: string, dir: string, maxBytes: number, f: 
     if (typeof s !== "number" || !(s > 0)) throw new UserError(404, `This model has no ${n} file.`, "missing_file");
     return s;
   };
-  const url = (n: string) => `${HF}/${repo}/resolve/${j.sha}/${n}`;
+  let bot: { sha: string; size: number } | null = null;
+  const url = (n: string) => `${HF}/${repo}/resolve/${bot && n === "model.safetensors" ? bot.sha : j.sha}/${n}`;
   const limit = () => new UserError(413, `The model is too large. The limit is ${Math.round(maxBytes / MB)} MB.`, "too_large");
   const get = async (n: string, as = n) => {
     const want = sizeOf(n);
@@ -248,6 +266,8 @@ export async function fetchRepo(repo: string, dir: string, maxBytes: number, f: 
   await get("config.json");
   checkConfig(path.join(dir, "config.json"));
 
+  if (!sizes.has("model.safetensors") && !sizes.has("model.safetensors.index.json") && (bot = await botCopy(repo, f, signal))) sizes.set("model.safetensors", bot.size);
+  if (known(bot ? `${j.sha}+${bot.sha}` : j.sha!)) return;
   let weights = ["model.safetensors"];
   if (!sizes.has("model.safetensors")) {
     const index = "model.safetensors.index.json";

@@ -87,7 +87,19 @@ def safetensors(paths, config, tokenizer_json):
         if j.get("scale_attn_by_inverse_layer_idx") : raise Refused("layer-scaled attention is not supported")
         c = Cfg("gpt2", j["vocab_size"], d, j.get("n_inner") or 4 * d, j["n_layer"], j["n_head"], j["n_head"], j.get("n_positions", 1024),
                 j.get("layer_norm_epsilon", 1e-5), act=1 if a == "gelu" else 0, tied=j.get("tie_word_embeddings", True))
-    else: raise Refused(f"model type {mt!r} is not supported, only llama and gpt2")
+    elif mt == "gpt_neo":
+        # GPT-Neo is GPT-2 with three differences: no attention scale, no bias on q, k and v, and local layers that
+        # look back window_size tokens. Inside one window a local layer is a normal layer, so we cut the context to it.
+        d, H = j["hidden_size"], j["num_heads"]
+        a = j.get("activation_function", "gelu_new")
+        if a not in ("gelu_new", "gelu", "gelu_pytorch_tanh"): raise Refused(f"activation {a} is not supported")
+        kinds = {k for ks, _ in j.get("attention_types") or [] for k in ks} | set(j.get("attention_layers") or [])
+        if not kinds <= {"global", "local"}: raise Refused("this attention type is not supported")
+        T = j.get("max_position_embeddings", 2048)
+        if "local" in kinds: T = min(T, int(j.get("window_size", 256)))
+        c = Cfg("gpt2", j["vocab_size"], d, j.get("intermediate_size") or 4 * d, j["num_layers"], H, H, T,
+                j.get("layer_norm_epsilon", 1e-5), act=1 if a == "gelu" else 0, tied=j.get("tie_word_embeddings", True))
+    else: raise Refused(f"model type {mt!r} is not supported, only llama, gpt2 and gpt_neo")
     _check(c)
     t = _st_read(paths)
     w = {}
@@ -106,6 +118,16 @@ def safetensors(paths, config, tokenizer_json):
             for a, b in (("v", "self_attn.v_proj"), ("o", "self_attn.o_proj"), ("gate", "mlp.gate_proj"), ("up", "mlp.up_proj"), ("down", "mlp.down_proj"),
                          ("n1", "input_layernorm"), ("n2", "post_attention_layernorm")): w[f"{i}.{a}"] = get(p + b + ".weight")
         if not c.tied: w["head"] = get("lm_head.weight")
+    elif mt == "gpt_neo":
+        g = lambda k: get("transformer." + k, k)
+        w["emb"], w["pos"], w["norm"], w["normb"] = g("wte.weight"), g("wpe.weight")[:c.seq].copy(), g("ln_f.weight"), g("ln_f.bias")
+        if not c.tied: w["head"] = get("lm_head.weight")
+        for i in range(c.layers):
+            p = f"h.{i}."
+            for n in "qkv": w[f"{i}.{n}"] = g(p + f"attn.attention.{n}_proj.weight"); w[f"{i}.{n}b"] = np.zeros(d, np.float32)
+            w[f"{i}.q"] = w[f"{i}.q"] * np.float32(hd ** 0.5)   # our attention divides by sqrt(head size), GPT-Neo does not
+            for n, s in (("o", "attn.attention.out_proj"), ("up", "mlp.c_fc"), ("down", "mlp.c_proj")): w[f"{i}.{n}"] = g(p + s + ".weight"); w[f"{i}.{n}b"] = g(p + s + ".bias")
+            for n, s in (("n1", "ln_1"), ("n2", "ln_2")): w[f"{i}.{n}"] = g(p + s + ".weight"); w[f"{i}.{n}b"] = g(p + s + ".bias")
     else:
         g = lambda k: get("transformer." + k, k)
         w["emb"], w["pos"], w["norm"], w["normb"] = g("wte.weight"), g("wpe.weight"), g("ln_f.weight"), g("ln_f.bias")

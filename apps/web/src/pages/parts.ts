@@ -94,6 +94,7 @@ export function uploadBox(ctx: Ctx, done: (id: string) => void) {
       busy(true); bar.hidden = cancel.hidden = true; say.textContent = copy.press.fetching;
       try { const m = await ctx.api.fromHub(repo); busy(false); done(m.id); } catch (x) { busy(false); problem(reason(x)); }
     } }, h("label", { for: "upload-hub" }, c.hubLabel), hub, h("button", { class: "btn", type: "submit", "data-action": "fetch" }, c.hubSend)),
+    h("p", { class: "upload__try" }, c.tryLabel, c.tryOnes.map((r) => h("button", { type: "button", class: "upload__one", "data-action": "fetch", onclick: () => { hub.value = r; el.querySelector("form")!.requestSubmit(); } }, r))),
     bar, say, cancel);
   let depth = 0;
   const over = (on: boolean) => { depth = Math.max(0, depth + (on ? 1 : -1)); el.toggleAttribute("data-over", depth > 0); };

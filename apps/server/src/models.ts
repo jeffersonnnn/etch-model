@@ -8,6 +8,8 @@ import { checkSource, fetchRepo, parseRepo, receiveUpload } from "./intake";
 import { dirSize, newId, readUntrusted, rm, sha256, UserError, writeAtomic } from "./util";
 
 export type ModelDeps = { cfg: Config; db: DB; now: () => number; fetch: typeof fetch; chain: ChainSource | null; log: (s: string) => void };
+/** Raise it when the press changes its results, so that old results are not used again. */
+const PRESS_REV = 1;
 const MAGIC = Buffer.from("ETCH\x01", "latin1");
 
 /** Numbers, short texts and small lists only. The press read a file from a stranger, so its output is not trusted. */
@@ -102,8 +104,15 @@ export class Models {
       try {
         rm(this.src(id));
         fs.mkdirSync(this.src(id), { mode: 0o750 });
-        await fetchRepo(repo, this.src(id), this.d.cfg.maxUpload, this.d.fetch);
-        this.enqueue(id);
+        let same = false;
+        await fetchRepo(repo, this.src(id), this.d.cfg.maxUpload, this.d.fetch, (v) => {
+          const rev = `${repo}@${v}#${PRESS_REV}`;
+          this.set(id, { rev });
+          const m = this.d.db.query<ModelRow, [string]>("SELECT * FROM models WHERE rev = ? AND state = 'ready' ORDER BY seq DESC LIMIT 1").get(rev);
+          return (same = !!m && this.copyResult(m, id));
+        });
+        if (same) rm(this.src(id));
+        else this.enqueue(id);
       } catch (e) {
         rm(this.src(id));
         const known = e instanceof UserError;
@@ -115,6 +124,32 @@ export class Models {
     })();
     this.fetching.push(p);
     void p.finally(() => (this.fetching = this.fetching.filter((x) => x !== p)));
+  }
+  /** Gives the finished result of one public model to another job for the same files. */
+  private copyResult(from: ModelRow, to: string): boolean {
+    try {
+      const raw = fs.readFileSync(this.file(from.id));
+      if (sha256(raw) !== from.etch_sha) return false;
+      writeAtomic(this.file(to), raw);
+    } catch {
+      return false; // the file is gone: press the model again
+    }
+    this.set(to, { state: "ready", stages: from.stages, report: from.report, etch_size: from.etch_size, etch_sha: from.etch_sha });
+    return true;
+  }
+  /** Jobs in the queue for the same files do not need the press any more. */
+  private shareResult(id: string) {
+    const m = this.get(id)!;
+    if (!m.rev) return;
+    for (const q of this.d.db.query<ModelRow, [string]>("SELECT * FROM models WHERE rev = ? AND state = 'queued'").all(m.rev)) {
+      try {
+        fs.unlinkSync(path.join(this.dir.queue, this.jobName(q)));
+      } catch {
+        continue; // the worker took it
+      }
+      if (this.copyResult(m, q.id)) rm(this.src(q.id));
+      else this.enqueue(q.id);
+    }
   }
   settled = () => Promise.all(this.fetching);
 
@@ -184,6 +219,7 @@ export class Models {
     const report = { ...(tidy(r.report ?? {}) as Record<string, unknown>), bytes: raw.length };
     writeAtomic(this.file(m.id), raw);
     this.close(m.id, { state: "ready", report: JSON.stringify(report), etch_size: raw.length, etch_sha: sha256(raw) });
+    this.shareResult(m.id);
   }
   private close(id: string, v: Partial<ModelRow>) {
     const p = readUntrusted(this.d.cfg.shared, path.join(this.dir.progress, `${id}.jsonl`), 2_000_000);
