@@ -3,7 +3,7 @@ import { Land } from "./land.js"; import { PAL, KEYS, flat, rgb } from "./pal.js
 export const N = PAL.length; const R = rng(2024), rnd = (a, b) => a + (b - a) * R(), TAU = Math.PI * 2;
 const css = c => `rgb(${c.map(v => Math.round(clamp(v) * 255)).join(",")})`, m3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 // yellowhammer, linnet, blue tit, sparrow
-const KIND = [["#7c5f43", "#f3e8cc", "#f1b434", "#98775a", "#8c6a49"], ["#7a5348", "#f1e2cf", "#d9776a", "#8d6a5a", "#9b5a4c"], ["#5d7280", "#f6eeca", "#f3cf5b", "#6f8ea3", "#3f6d92"], ["#6e5a48", "#ebe0c9", "#c9b48e", "#8d7357", "#5f4a3a"]].map(k => k.map(rgb));
+const KIND = [["#7c5f43", "#f3e8cc", "#f1b434", "#98775a", "#8c6a49"], ["#7a5348", "#f1e2cf", "#d9776a", "#8d6a5a", "#9b5a4c"], ["#5d7280", "#f6eeca", "#f3cf5b", "#6f8ea3", "#3f6d92"], ["#6e5a48", "#ebe0c9", "#c9b48e", "#8d7357", "#5f4a3a"], ["#f0b02f", "#fff0bd", "#ffc93f", "#e39c22", "#f0a92a"]].map(k => k.map(rgb));
 const INKC = rgb("#2b2623"), NIGHT = [.13, .16, .32];
 export class Scene {
   constructor(gl, ov, weights, still) {
@@ -12,9 +12,9 @@ export class Scene {
     this.far = Array.from({ length: 74 }, () => ({ x: rnd(0, 400), y: rnd(0, 200), vx: rnd(-40, 40), vy: rnd(-10, 10), f: R() * 9 }));
   }
   layout(W, H, pan) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2); Object.assign(this, { W, H, pan, dpr }); this.ov.width = W * dpr; this.ov.height = H * dpr; this.land.size(W, H, dpr * this.q);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5); Object.assign(this, { W, H, pan, dpr }); this.ov.width = W * dpr; this.ov.height = H * dpr; this.land.size(W, H, dpr * this.q);
     const SW = this.SW = pan ? W : Math.max(W, 720); this.off = pan ? 0 : .742 * SW - W / 2; const gy = this.gy = pan ? H - 106 : H - 62;
-    const ph = pan ? gy - 84 + 6 : Math.min(gy - 110, 430), tw = pan ? 32 : 26; this.topY = gy + 6 - ph;
+    const ph = pan ? gy - 84 + 6 : Math.min(gy - 110, 388), tw = pan ? 32 : 26; this.topY = gy + 6 - ph;
     const old = this.birds; this.birds = []; this.words = []; this.chips = []; this.feathers = [];
     const L = this.land, ws = this.ws, k = Math.max(1.5, dpr);
     this.pole = L.sprite(poleSprite(ph, tw, k, ws)); this.post = L.sprite(poleSprite(pan ? 330 : 190, pan ? 92 : 58, k, ws, 9, true));
@@ -28,22 +28,22 @@ export class Scene {
     const t0 = this.trees[0]; this.model = t0.per.slice(0, 26).map((_, i) => this.add({ s: bs * rnd(.82, .98), m: mark(ws, i), kind: [0, 0, 1, 2, 3][i % 5], per: { k: "t", tr: t0, i } }));
     // birds that live on the wires
     const busy = new Set(["1:0.5", "2:0.5", "2:0.742", "3:0.5", "5:0.5"]);
-    for (const q of this.spans) { if (busy.has(q.s + ":" + q.f) || q.f === end && q.s < N - 2 && q.x2 - q.x1 < 200) continue; const hero = q.s === 0 && q.f < .9, wide = (q.x2 - q.x1) / SW, c = hero ? [3, 2, 1][q.lv] : q.s >= 6 ? [4, 5, 3][q.lv] : Math.round(wide * 8); let t = rnd(.08, .2); for (let i = 0; i < c; i++) { if (hero) t = Math.max(t, [.56, .62, .84][q.lv]); this.add({ s: bs * rnd(.9, 1.08), kind: R() * 4 | 0, m: mark(ws, this.birds.length + 40), per: { k: "w", sp: this.spans.indexOf(q), t }, home: 1 }); t += rnd(.07, .85 / c); if (t > .94) break; } }
+    for (const q of this.spans) { if (busy.has(q.s + ":" + q.f) || q.f === end && q.s < N - 2 && q.x2 - q.x1 < 200) continue; const hero = q.s === 0 && q.f < .9, wide = (q.x2 - q.x1) / SW, c = hero ? [3, 2, 1][q.lv] : q.s >= 6 ? [4, 5, 3][q.lv] : Math.round(wide * 8); let t = rnd(.08, .2); for (let i = 0; i < c; i++) { if (hero) t = [.1, .17, .12][q.lv] + i * .13; this.add({ s: bs * rnd(.9, 1.08), kind: R() * 4 | 0, m: mark(ws, this.birds.length + 40), per: { k: "w", sp: this.spans.indexOf(q), t }, home: 1 }); t += rnd(.07, .85 / c); if (t > .94) break; } }
     // the singer
-    this.singer = this.add({ s: pan ? 96 : 64, kind: 0, m: mark(ws, 3), crest: 1, big: 1, per: pan ? { k: "w", sp: this.sp(0, .664, 2), t: .30 } : { k: "w", sp: this.sp(0, .88, 2), t: .5 }, face: 1 });
+    this.singer = this.add({ s: pan ? 96 : 64, kind: 0, m: mark(ws, 3), crest: 1, big: 1, per: pan ? { k: "w", sp: this.sp(0, .664, 2), t: .70 } : { k: "w", sp: this.sp(0, .88, 2), t: .5 }, face: -1 });
     if (!pan) { this.singer.per = { k: "s", x: this.poles[0].x, y: this.topY + 1 }; this.singer.face = -1; }
     // noon: the whole file weighs on one span
     this.load = []; for (let lv = 0; lv < 3; lv++) { const sp = this.sp(1, .5, lv), n = pan ? 18 : 12; for (let i = 0; i < n; i++) this.load.push(this.add({ s: (pan ? 35 : 26) * rnd(.94, 1.08), kind: [0, 3, 1, 2][(i + lv) % 4], m: mark(ws, i + lv * 18), per: { k: "w", sp, t: .05 + .9 * (i + .5 * (lv % 2) + .2) / n }, rank: 0 })); }
     const keep = pan ? 4 : 3; this.load.map(b => [R() - (b.kind === 0 ? .2 : 0), b]).sort((a, b) => a[0] - b[0]).forEach(([, b], i) => b.rank = i < keep ? 1e9 : this.load.length - i); this.keep = keep;
     // rain: nest boxes
-    this.boxes = []; const bp = this.poles.filter(q => q.s === 2); let z = 0; bp.forEach((q, j) => { for (let r = 0; r < 4; r++) { const n = z++; this.boxes.push({ n, pole: q, y: this.topY + (pan ? 136 : 118) + r * (pan ? (ph - 180) / 4 : 72), fill: 0, bird: null, m: mark(ws, n + 5) }); } });
+    this.boxes = []; const bp = this.poles.filter(q => q.s === 2); let z = 0; bp.forEach((q, j) => { for (let r = 0; r < 4; r++) { const n = z++; this.boxes.push({ n, pole: q, y: this.topY + (pan ? 136 : 118) + r * (pan ? (ph - 180) / 4 : 60), fill: 0, bird: null, m: mark(ws, n + 5) }); } });
     this.boxB = this.boxes.map((b, i) => this.add({ s: bs, kind: [0, 2, 1][i % 3], m: b.m, fluff: .7, per: { k: "w", sp: this.sp(2, i % 12 < 6 ? .5 : .742, i % 3), t: .12 + .78 * ((i % 6) + .3) / 6 } })); this.boxB.forEach(q => q.h0 = q.per); this.boxT = 0; this.boxN = 0;
     // dusk: the flock comes home and is checked
     const t3 = this.trees[1], cp = this.checkPole = this.poles.find(q => q.s === 3); this.nC = pan ? 14 : 8; cp.marks = Array.from({ length: this.nC }, (_, i) => ({ m: mark(ws, i + 70), p: 1, age: 9, ok: 0 }));
     this.checkB = cp.marks.map((mk, i) => this.add({ s: bs * 1.05, kind: i % 4, m: mk.m, per: { k: "w", sp: this.sp(3, .5, i % 3), t: .06 + .88 * (i + .5) / this.nC }, home0: 1 })); this.checkReset(true);
     // blue hour, night, first light
     this.keyBird = this.add({ s: pan ? 250 : 140, kind: 2, m: mark(ws, 91), big: 1, per: { k: "s", x: (4 + .70) * SW, y: pan ? gy - 148 : gy - 96 } });
-    for (let i = 0; i < 23; i++) this.add({ s: pan ? 27 : 21, kind: i < 20 ? 3 : 0, m: mark(ws, i + 120), per: { k: "w", sp: this.sp(5, .5, i < 20 ? 0 : 1), t: i < 20 ? .045 + i * .048 : .42 + (i - 20) * .07 } });
+    for (let i = 0; i < 23; i++) this.add({ s: pan ? 27 : 21, kind: i < 20 ? 3 : 4, m: mark(ws, i + 120), per: { k: "w", sp: this.sp(5, .5, 0), t: .04 + i * .0418 } });
     const t8 = this.trees[2]; t8.per.slice(0, 44).forEach((_, i) => this.add({ s: bs * rnd(.8, .96), kind: [0, 0, 1, 2, 3][i % 5], m: mark(ws, i), per: { k: "t", tr: t8, i } }));
     this.last = this.add({ s: pan ? 250 : 140, kind: 0, crest: 1, m: mark(ws, 3), big: 1, face: pan ? -1 : 1, per: { k: "s", x: (8 + .82) * SW, y: pan ? gy - 148 : gy - 96 } });
     if (!pan) this.last.face = -1; this.posts = [this.keyBird, this.last];
@@ -61,21 +61,21 @@ export class Scene {
   }
   // ------------------------------------------------ the signature: tree, flock, poles, marks
   start(n, from) {
-    const t0 = this.trees[0]; if (this.show) return false; n = clamp(Math.round(n), 14, Math.min(54, t0.per.length));
+    const t0 = this.trees[0]; if (this.show) return false; n = clamp(Math.round(n), 6, Math.min(54, t0.per.length)); if (from) { this.model.forEach(b => { if (!b.hide) this.away(b); }); this.model = []; }
     this.poles.forEach(p => { if (p.s < 2) p.marks = []; });
-    while (this.model.length < n) { const i = this.model.length, b = this.add({ s: this.bs * rnd(.82, .98), m: mark(this.ws, i), kind: [0, 0, 1, 2, 3][i % 5], per: { k: "t", tr: t0, i } }); if (from) { b.x = this.cam + from[0] + rnd(-60, 60); b.y = from[1] + rnd(-20, 20); } this.model.push(b); }
+    while (this.model.length < n) { const i = this.model.length, b = this.add({ s: this.bs * rnd(.82, .98), m: mark(this.ws, i), kind: [0, 0, 1, 2, 3][i % 5], per: { k: "t", tr: t0, i } }); if (from) { b.x = this.cam + from[0] + rnd(-60, 60); b.y = from[1] + rnd(-20, 20); b.st = 'fly'; b.b = { p0: [b.x, b.y], c1: [b.x, b.y], per: { k: 's', x: b.x, y: b.y }, t: 0, dur: 9, dir: 1, up: 10 }; } this.model.push(b); }
     while (this.model.length > n) { const b = this.model.pop(); b.leave = 1; this.away(b); }
     let wait = .2; this.model.forEach((b, i) => { const home = { k: "t", tr: t0, i }; if (Math.hypot(this.at(home)[0] - b.x, this.at(home)[1] - b.y) > 4) { wait = 1.7; setTimeout(() => this.show && this.fly(b, home, { sp: 620 }), this.still ? 0 : i * 22); } });
     this.show = { n, t: -wait, i: 0, done: 0, ph: "gather" }; this.onShow(0, n, "gather");
     if (this.still) { this.model.forEach((b, i) => { const pl = this.poles[i % 2]; pl.marks.push({ m: b.m, p: 1, age: 9 }); b.st = "perch"; b.per = this.slot(i); }); this.show = null; this.onShow(n, n, "done"); }
     return true;
   }
-  slot(i) { const pan = this.pan, f = pan ? .664 : .88, a = [this.sp(0, f, 0), this.sp(0, f, 1), this.sp(0, .972, 0), this.sp(0, .972, 1)], l = i % 10 < 8 ? i % 2 : 2 + i % 2; return { k: "w", sp: a[l], t: .07 + .87 * ((i * .381966) % 1) }; }
+  slot(i) { const pan = this.pan, f = pan ? .664 : .88, a = [this.sp(0, f, 0), this.sp(0, f, 1), this.sp(0, .972, 0), this.sp(0, .972, 1)], l = i % 5 < 3 ? i % 2 : 2 + i % 2; return { k: "w", sp: a[l], t: pan && l < 2 ? .05 + .46 * ((i * .381966) % 1) : .07 + .87 * ((i * .381966) % 1) }; }
   away(b) { this.fly(b, { k: "s", x: b.x + rnd(300, 900) * (R() < .8 ? 1 : -1), y: -120 - rnd(0, 200) }, { sp: 520, then: () => { b.hide = 1; } }); }
   showStep(dt) {
     const S = this.show; if (!S) return; S.t += dt; const t = S.t, tr = this.trees[0];
     if (S.ph === "gather" && t > 0) { S.ph = "shake"; this.onShow(0, S.n, "shake"); }
-    if (S.ph === "shake") { this.shake = smooth(0, .4, t) * (t < 1.1 ? 1 : 0); this.model.forEach((b, i) => { b.alarm = 1; if (b.st === "perch" && t > .75 + i * .016) { b.st = "flock"; b.alarm = 0; b.vx = rnd(-80, 260); b.vy = rnd(-420, -220); } }); if (t > 1.9) { S.ph = "flock"; this.shake = 0; } }
+    if (S.ph === "shake") { this.shake = smooth(0, .4, t) * (t < 1.1 ? 1 : 0); this.model.forEach((b, i) => { b.alarm = 1; if (b.st === "perch" && t > .75 + i * .016) { b.st = "flock"; b.alarm = 0; b.vx = rnd(-220, 160); b.vy = rnd(-330, -160); } }); if (t > 1.9) { S.ph = "flock"; this.shake = 0; } }
     if (S.ph === "flock" && t > 3.3) { S.ph = "etch"; S.next = t; this.onShow(0, S.n, "etch"); }
     if (S.ph === "etch" && S.i < S.n && t > S.next) {
       const i = S.i++, b = this.model[i], ps = this.poles.filter(p => p.s < 2).slice(0, 3), pl = ps[i % 2], row = pl.marks.length, mk = { m: b.m, p: 0, age: 0 }; pl.marks.push(mk); S.next = t + (S.n > 34 ? .12 : .17);
@@ -112,8 +112,8 @@ export class Scene {
     }
   }
   boids(list, dt) {
-    const S = this.show, t = S ? S.t : 0, cx = this.cam + this.W * (this.pan ? .60 : .5) + Math.sin(t * 1.5) * this.W * .2, cy = this.H * .30 + Math.sin(t * 2.3) * this.H * .12;
-    for (const b of list) { let ax = (cx - b.x) * 3.2, ay = (cy - b.y) * 4, vx = 0, vy = 0, n = 0; for (const o of list) { if (o === b) continue; const dx = b.x - o.x, dy = b.y - o.y, d = dx * dx + dy * dy; if (d < 2300) { const k = 42000 / (d + 60); ax += dx * k * .5; ay += dy * k * .5; } if (d < 9000) { vx += o.vx; vy += o.vy; n++; } } if (n) { ax += (vx / n - b.vx) * 2.4; ay += (vy / n - b.vy) * 2.4; } b.vx += ax * dt; b.vy += ay * dt; const v = Math.hypot(b.vx, b.vy), k = clamp(v, 240, 460) / (v || 1); b.vx *= k; b.vy *= k; b.x += b.vx * dt; b.y += b.vy * dt; }
+    const S = this.show, t = S ? S.t : 0, cx = this.cam + this.W * (this.pan ? .545 : .5) + Math.sin(t * 1.9) * this.W * (this.pan ? .05 : .2), cy = this.H * (this.pan ? .47 : .5) + Math.sin(t * 2.7) * this.H * .05;
+    for (const b of list) { let ax = (cx - b.x) * 9, ay = (cy - b.y) * 11, vx = 0, vy = 0, n = 0; for (const o of list) { if (o === b) continue; const dx = b.x - o.x, dy = b.y - o.y, d = dx * dx + dy * dy; if (d < 2300) { const k = 42000 / (d + 60); ax += dx * k * .5; ay += dy * k * .5; } if (d < 9000) { vx += o.vx; vy += o.vy; n++; } } if (n) { ax += (vx / n - b.vx) * 2.4; ay += (vy / n - b.vy) * 2.4; } b.vx += ax * dt; b.vy += ay * dt; const v = Math.hypot(b.vx, b.vy), k = clamp(v, 240, 460) / (v || 1); b.vx *= k; b.vy *= k; b.x += b.vx * dt; b.y += b.vy * dt; }
   }
   step(dt) {
     this.T += dt; const T = this.T; this.gust = .7 + .6 * Math.sin(T * .37) + .3 * Math.sin(T * 1.1);
@@ -145,10 +145,10 @@ export class Scene {
     this.chips = this.chips.filter(c => (c.l -= dt) > 0); for (const c of this.chips) { c.vy += 900 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.r += c.w * dt; if (c.y > this.gy) { c.y = this.gy; c.vx *= .5; c.vy = 0; } }
     this.feathers = this.feathers.slice(-170); for (const f of this.feathers) { f.a += dt; if (f.y >= f.stop) continue; f.t += dt; f.vx += (Math.cos(f.t * 2.6) * 120 - f.vx * 1.4 + 14 * this.gust) * dt; f.vy += (62 + Math.abs(Math.cos(f.t * 2.6)) * 40 - f.vy) * 2 * dt; f.x += f.vx * dt; f.y += f.vy * dt; } this.feathers = this.feathers.filter(f => f.a < 26);
     this.words = this.words.filter(w => { w.t += dt / w.d; if (w.t >= 1) { w.end && w.end(); return false; } return true; });
-    if (this.murmur !== false) { const W = this.W, cx = W * (.74 + .16 * Math.sin(T * .21)), cy = this.H * (.36 + .1 * Math.sin(T * .33)); for (const b of this.far) { let ax = (cx - b.x) * .5, ay = (cy - b.y) * .9, vx = 0, vy = 0, n = 0; for (const o of this.far) { const dx = b.x - o.x, dy = b.y - o.y, d = dx * dx + dy * dy; if (d < 130) { ax += dx * 3.4; ay += dy * 3.4; } if (d < 1400) { vx += o.vx; vy += o.vy; n++; } } ax += (vx / n - b.vx) * 1.4; ay += (vy / n - b.vy) * 1.4; b.vx += ax * dt; b.vy += ay * dt; const v = Math.hypot(b.vx, b.vy), k = clamp(v, 34, 82) / (v || 1); b.vx *= k; b.vy *= k; b.x += b.vx * dt; b.y += b.vy * dt; } }
+    if (this.murmur !== false) { const W = this.W, z = this.u < .5 && this.pan, cx = W * ((z ? .55 : .74) + (z ? .012 : .1) * Math.sin(T * .31)), cy = this.H * (z ? .40 : this.pan && this.u < 7.5 ? .56 : .36) + 14 * Math.sin(T * .43); for (const b of this.far) { let ax = (cx - b.x) * .5, ay = (cy - b.y) * .9, vx = 0, vy = 0, n = 0; for (const o of this.far) { const dx = b.x - o.x, dy = b.y - o.y, d = dx * dx + dy * dy; if (d < 130) { ax += dx * 3.4; ay += dy * 3.4; } if (d < 1400) { vx += o.vx; vy += o.vy; n++; } } ax += (vx / n - b.vx) * 1.4; ay += (vy / n - b.vy) * 1.4; b.vx += ax * dt; b.vy += ay * dt; const v = Math.hypot(b.vx, b.vy), k = clamp(v, 34, 82) / (v || 1); b.vx *= k; b.vy *= k; b.x += b.vx * dt; b.y += b.vy * dt; } }
   }
-  chip(x, y, s) { if (this.chips.length < 160) this.chips.push({ x, y, vx: s * rnd(30, 190), vy: rnd(-210, 10), r: R() * 6, w: rnd(-14, 14), l: rnd(.7, 1.5), s: rnd(2, 5) }); }
-  noon() { const n = this.load.length - this.keep, gone = Math.round(smooth(.14, .86, this.p[1]) * n); this.gone = gone / n; if (Math.abs(this.u - 1) > 1.6 && !this.still) return; for (const b of this.load) { if (b.rank > 1e8) continue; const out = b.rank <= gone; b.h0 ??= b.per; if (out && !b.out) { b.out = 1; this.still ? b.hide = 1 : this.fly(b, { k: "s", x: b.x + rnd(260, 700), y: -100 - rnd(0, 160) }, { sp: 480, then: () => b.hide = 1 }); if (!this.still) for (let z = 0; z < 3; z++) this.feathers.push({ x: b.x + rnd(-8, 8), y: b.y - 14, vx: rnd(-30, 50), vy: rnd(-60, 20), t: R() * 6, s: rnd(8, 15), k: b.kind, a: 0, stop: this.gy + rnd(4, 70) }); } else if (!out && b.out) { b.out = 0; if (b.hide) { b.x = b.h0 ? this.at(b.h0)[0] + rnd(300, 600) : b.x; b.y = -80; } b.hide = 0; this.still ? (b.per = b.h0, b.st = "perch") : this.fly(b, b.h0, { sp: 560 }); } } }
+  chip(x, y, s) { if (this.chips.length < 160) this.chips.push({ x, y, vx: s * rnd(15, 85), vy: rnd(-150, 10), r: R() * 6, w: rnd(-14, 14), l: rnd(.4, .85), s: rnd(2, 4) }); }
+  noon() { const n = this.load.length - this.keep, gone = Math.round(smooth(.14, .86, this.p[1]) * n); this.gone = gone / n; if (Math.abs(this.u - 1) > 1.6 && !this.still) return; for (const b of this.load) { if (b.rank > 1e8) continue; const out = b.rank <= gone; b.h0 ??= b.per; if (out && !b.out) { b.out = 1; this.still ? b.hide = 1 : this.fly(b, { k: "s", x: b.x + rnd(260, 700), y: -100 - rnd(0, 160) }, { sp: 480, then: () => b.hide = 1 }); if (!this.still) for (let z = 0; z < 2; z++) if (R() < .6) this.feathers.push({ x: b.x + rnd(-8, 8), y: b.y - 14, vx: rnd(-30, 50), vy: rnd(-60, 20), t: R() * 6, s: rnd(8, 15), k: b.kind, a: 0, stop: this.gy + rnd(4, 70) }); } else if (!out && b.out) { b.out = 0; if (b.hide) { b.x = b.h0 ? this.at(b.h0)[0] + rnd(300, 600) : b.x; b.y = -80; } b.hide = 0; this.still ? (b.per = b.h0, b.st = "perch") : this.fly(b, b.h0, { sp: 560 }); } } }
   rainBoxes(dt) {
     const on = Math.abs(this.u - 2) < .5; if (Math.abs(this.u - 2) > 1.3) { if (this.boxN) { this.boxN = 0; this.boxes.forEach((b, i) => { b.fill = 0; b.bird = null; const q = this.boxB[i]; q.hide = 0; q.sz = 1; q.st = "perch"; q.per = q.h0; }); this.onBox(0); } return; }
     for (const b of this.boxes) if (b.bird) b.fill = Math.min(1, b.fill + dt * 1.6); if (!on || this.p[2] < .08) return; this.boxT -= dt; if (this.boxT > 0 || this.boxN >= 12) return; this.boxT = this.still ? 0 : .95; const i = this.boxN++, b = this.boxes[i], q = this.boxB[i];
@@ -168,7 +168,7 @@ export class Scene {
     if (pal.rain < .3 && pal.night < .7) { c.strokeStyle = inkS; c.lineWidth = 1.1; c.globalAlpha = .62 * (1 - pal.rain * 3) * (1 - pal.night / .7); c.beginPath(); for (const b of this.far) { const f = Math.sin(this.T * 13 + b.f) * 2.2; c.moveTo(b.x - 3.6, b.y - f); c.quadraticCurveTo(b.x - 1.4, b.y - f * .5 - .6, b.x, b.y + .6); c.quadraticCurveTo(b.x + 1.4, b.y - f * .5 - .6, b.x + 3.6, b.y - f); } c.stroke(); c.globalAlpha = 1; }
     c.translate(-cam, 0); c.lineCap = "round"; c.lineJoin = "round";
     // stay wire of the first pole
-    const wc = css(m3(pal.ink, pal.skyB, pal.night * .55)), f0 = this.poles[0]; if (vis(f0.x, 400)) { c.strokeStyle = wc; c.lineWidth = 1.4; c.beginPath(); c.moveTo(f0.x - 10, this.topY + 104); c.lineTo(f0.x - (pan ? 118 : 70), this.gy + 14); c.stroke(); }
+    const wc = css(m3(pal.ink, [.74, .77, .9], Math.min(1, pal.night * 2.2) * .8)), f0 = this.poles[0]; if (vis(f0.x, 400)) { c.strokeStyle = wc; c.lineWidth = 1.4; c.beginPath(); c.moveTo(f0.x - 10, this.topY + 104); c.lineTo(f0.x - (pan ? 118 : 70), this.gy + 14); c.stroke(); }
     c.strokeStyle = wc; for (const q of this.spans) { if (q.x2 < cam - 20 || q.x1 > cam + W + 20) continue; c.lineWidth = 1.7; c.beginPath(); c.moveTo(q.x1, q.y); for (let i = 1; i <= q.n; i++) { const t = i / q.n, x = mix(q.x1, q.x2, t); c.lineTo(x, this.wy(q, t)); } c.stroke(); }
     c.lineWidth = 1.7; for (const p of this.poles) if (vis(p.x, 90)) { c.beginPath(); for (const l of this.pole.lv) { c.moveTo(p.x - this.pole.arm, this.topY + l); c.quadraticCurveTo(p.x, this.topY + l - 9, p.x + this.pole.arm, this.topY + l); } c.stroke(); }
     const pale = tint([.95, .86, .66]), saf = tint(rgb("#f1b434")), red = css(m3(rgb("#c23b2c"), [1, .55, .45], pal.night * .6));
@@ -185,7 +185,7 @@ export class Scene {
     for (const b of small) this.bird(c, b, cols); for (const b of big) this.bird(c, b, cols);
     if (vis(this.keyBird.x, 400)) this.drawKey(c, inkS, saf, tint, pale);
     c.fillStyle = pale; c.strokeStyle = inkS; c.lineWidth = .8; for (const k of this.chips) { c.save(); c.translate(k.x, k.y); c.rotate(k.r); c.globalAlpha = clamp(k.l * 3); c.beginPath(); c.moveTo(-k.s, 0); c.quadraticCurveTo(0, -k.s * .7, k.s, 0); c.quadraticCurveTo(0, -k.s * .15, -k.s, 0); c.fill(); c.stroke(); c.restore(); } c.globalAlpha = 1;
-    c.translate(cam, 0); c.textAlign = "left"; c.textBaseline = "alphabetic"; for (const w of this.words) { const t = w.t, e = w.drift ? t : 1 - Math.pow(1 - t, 2.2), x1 = typeof w.x1 === "function" ? w.x1() : w.x1, y1 = typeof w.y1 === "function" ? w.y1() : w.y1; const x = mix(w.x0, x1, e) + (w.drift ? Math.sin(t * 5 + w.x1) * 12 : 0), y = mix(w.y0, y1, w.drift ? e : t * t) - Math.sin(Math.PI * t) * w.arc, s = mix(.5, 1, Math.min(1, t * 2.2)); c.save(); c.translate(x, y); c.rotate((1 - t) * w.rot); c.scale(s, s); c.font = w.font; c.fillStyle = w.col || inkS; c.globalAlpha = w.drift ? Math.min(1, t * 6, (1 - t) * 3) : 1; c.fillText(w.s, 0, 0); c.restore(); } c.globalAlpha = 1;
+    c.translate(cam, 0); c.textAlign = "left"; c.textBaseline = "alphabetic"; for (const w of this.words) { const t = w.t, e = w.drift ? t : 1 - Math.pow(1 - t, 2.2), x1 = typeof w.x1 === "function" ? w.x1() : w.x1, y1 = typeof w.y1 === "function" ? w.y1() : w.y1; const x = mix(w.x0, x1, e) + (w.drift ? Math.sin(t * 5 + w.x1) * 12 : 0), y = mix(w.y0, y1, w.drift ? e : t * t) - Math.sin(Math.PI * t) * w.arc, s = mix(.5, 1, Math.min(1, t * 2.2)); c.save(); c.translate(x, y); c.rotate((1 - t) * w.rot); c.scale(s, s); c.font = w.font; c.fillStyle = w.col || inkS; c.globalAlpha = w.drift ? Math.min(1, t * 6, (1 - t) * 3) : 1; if (!w.drift) { c.strokeStyle = '#f8efd9'; c.lineWidth = 5; c.strokeText(w.s, 0, 0); } c.fillText(w.s, 0, 0); c.restore(); } c.globalAlpha = 1;
   }
   bird(c, b, cols) {
     const k = cols[b.kind], o = b.o ||= {}; Object.assign(o, { s: b.s, face: b.face, m: b.m, crest: b.crest, fly: 0, sleep: b.sleep, blink: b.bl < 0, fluff: (b.fluff || 0) + b.sleep * .7, hface: clamp(b.hf, -1, 1), head: b.hd, squash: clamp(b.q, -.3, .35), tilt: clamp((b.sl || 0) * .7, -.3, .3), open: b.open || 0, tail: 0, wingUp: 0, nod: 0 });
@@ -199,9 +199,9 @@ export class Scene {
   }
   beak(b) { const k = b.s / 100; return [b.x - this.cam + b.face * 44 * k, b.y - 88 * k]; }
   drawBox(c, b, ink, tint, saf) {
-    const x = b.pole.x + (b.pole.sx || 0) * .4, y = b.y, w = this.pan ? 50 : 40, h = this.pan ? 62 : 48, hl = b === this.hot; c.save(); c.translate(x, y); if (hl) c.scale(1.07, 1.07); c.fillStyle = tint([.93, .87, .74]); c.beginPath(); c.moveTo(-w / 2, 8); c.lineTo(w / 2, 4); c.lineTo(w / 2 - 2, h); c.lineTo(-w / 2 + 2, h + 1); c.closePath(); c.fill();
-    if (b.fill > 0) { c.save(); c.clip(); c.fillStyle = saf; c.beginPath(); const fy = h - (h - 2) * b.fill; c.moveTo(-w, h + 4); for (let i = 0; i <= 8; i++) c.lineTo(-w / 2 + w * i / 8, fy + Math.sin(i * 1.4 + this.T * 6) * 2 * (1 - b.fill)); c.lineTo(w, h + 4); c.fill(); c.restore(); }
-    c.strokeStyle = ink; c.lineWidth = 1.9; c.stroke(); c.lineWidth = .9; c.beginPath(); for (let i = 1; i < 5; i++) { const X = -w / 2 + w * i / 5 + Math.sin(i * 7) * 2; c.moveTo(X, 12); c.lineTo(X + .6, 15 + 6 * Math.abs(Math.sin(i * 3 + b.n))); c.moveTo(X, h - 2); c.lineTo(X, h - 5 - 7 * Math.abs(Math.cos(i * 5 + b.n))); } for (let i = 0; i < 9; i++) { c.moveTo(w / 2 - 8, 12 + i * h / 11); c.lineTo(w / 2 - 2.5, 10 + i * h / 11); } c.stroke();
+    const x = b.pole.x + (b.pole.sx || 0) * .4, y = b.y, w = this.pan ? 50 : 40, h = this.pan ? 62 : 48, hl = b === this.hot; c.save(); c.translate(x, y); if (hl) c.scale(1.07, 1.07); c.fillStyle = tint([.93, .87, .74]); const bx = new Path2D(`M${-w / 2} 8L${w / 2} 4L${w / 2 - 2} ${h}L${-w / 2 + 2} ${h + 1}Z`); c.fill(bx);
+    if (b.fill > 0) { c.save(); c.clip(bx); c.fillStyle = saf; c.beginPath(); const fy = h - (h - 2) * b.fill; c.moveTo(-w, h + 4); for (let i = 0; i <= 8; i++) c.lineTo(-w / 2 + w * i / 8, fy + Math.sin(i * 1.4 + this.T * 6) * 2 * (1 - b.fill)); c.lineTo(w, h + 4); c.fill(); c.restore(); }
+    c.strokeStyle = ink; c.lineWidth = 1.9; c.stroke(bx); c.lineWidth = .9; c.beginPath(); for (let i = 1; i < 5; i++) { const X = -w / 2 + w * i / 5 + Math.sin(i * 7) * 2; c.moveTo(X, 12); c.lineTo(X + .6, 15 + 6 * Math.abs(Math.sin(i * 3 + b.n))); c.moveTo(X, h - 2); c.lineTo(X, h - 5 - 7 * Math.abs(Math.cos(i * 5 + b.n))); } for (let i = 0; i < 9; i++) { c.moveTo(w / 2 - 8, 12 + i * h / 11); c.lineTo(w / 2 - 2.5, 10 + i * h / 11); } c.stroke();
     c.fillStyle = tint([.42, .33, .26]); c.beginPath(); c.moveTo(-w / 2 - 6, 8); c.lineTo(-w / 2 - 3, 1); c.lineTo(w / 2 + 4, -4); c.lineTo(w / 2 + 7, 4); c.closePath(); c.fill(); c.lineWidth = 1.7; c.stroke(); c.fillStyle = ink; c.beginPath(); c.arc(0, h * .36, w * .21, 0, TAU); c.fill();
     if (b.bird && b.fill > .4) { c.save(); c.beginPath(); c.arc(0, h * .36, w * .2, 0, TAU); c.clip(); const k = b.bird, rr = clamp((b.fill - .4) * 1.7); c.translate(-6 * 1, h * .36 + 26 + 16 * (1 - rr)); const col = this.boxCol ||= {}; drawBird(c, 0, 0, { s: 34, face: 1, hface: 1, head: this.birds[0].hd * .6, m: null, blink: k.bl < 0 }, { ink, back: tint(KIND[k.kind][0]), belly: tint(KIND[k.kind][1]), breast: tint(KIND[k.kind][2]), wing: tint(KIND[k.kind][3]), cap: tint(KIND[k.kind][4]), leg: ink, beak: ink, eye: "#fff8ea" }); k.bl -= .016; if (k.bl < -.12) k.bl = rnd(1.5, 5); c.restore(); c.fillStyle = ink; c.save(); c.translate(-w * .3, h * .66); drawMark(c, b.m, w * .56, h * .24, clamp(b.fill * 2 - 1)); c.restore(); }
     else { c.fillStyle = ink; c.font = `${this.pan ? 16 : 13}px Suez`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(b.n + 1, 0, h * .78); }

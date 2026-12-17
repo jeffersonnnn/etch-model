@@ -92,7 +92,7 @@ body:not(.flat) .pin{background:none}
 .hash{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .hash button{width:100%;text-align:left;border:1.5px solid #6f6072;border-radius:6px;background:#f4eef4;color:var(--ink);padding:8px 11px;cursor:pointer;line-height:1.3;transition:background-color .2s,border-color .2s}.hash button:hover{background:#fff;border-color:var(--ink)}
 .hash span{display:block;font-size:14px;color:#4b3f4d}.hash b{font-weight:400;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;display:block;white-space:nowrap}
-.hash .ok button{border-color:#2f5d33}.hash .ok span{color:#24512a}.hash .no button{background:#8d1237;border-color:#8d1237;color:#fff}.hash .no span{color:#ffe1e9}
+.hash .ok button{border-color:#2f5d33}.hash .ok button{background:#e3efd9}.hash .ok button:hover{background:#eef6e7}.hash .ok span{color:#24512a}.hash .ok span::after{content:" matches"}.hash .no span::after{content:" is wrong"}.hash .no button{background:#8d1237;border-color:#8d1237;color:#fff}.hash .no span{color:#ffe1e9}
 .verdict{min-height:1.5em}
 .calc{display:grid;gap:14px;border-top:1.5px solid #8b8650;padding-top:16px}.calc .big{font:56px/1 var(--serif);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:30px;background:none;margin:0;cursor:pointer}
@@ -117,7 +117,7 @@ input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:#a9a
  .L,.Rr{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,1fr) auto}.L .stage,.Rr .stage,.wide .stage,.flip .stage{order:-1;min-height:150px}
  .flip{grid-template-columns:minmax(0,1fr)}.wide,.flip{grid-template-rows:minmax(150px,1fr) auto}.wide .t{grid-template-columns:minmax(0,1fr)}
  .t{gap:11px}.t p{font-size:16px;line-height:1.42}h2{font-size:32px}.boxes{gap:6px}
- .hash{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.hash button{padding:5px 6px}.hash span{font-size:13px}.hash b{font-size:13px}
+ .hash{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.hash button{padding:5px 6px}.hash span{font-size:13px}.hash span::after{display:none}.hash b{font-size:13px}
  .gal{display:flex;overflow-x:auto;margin:0 calc(var(--pad)*-1);padding:3px var(--pad) 6px;scroll-snap-type:x proximity}.gal li{flex:0 0 168px;scroll-snap-align:center}
  .calc{gap:8px;padding-top:10px}.calc .big{font-size:42px}.chips{gap:6px}.chips button{padding:.35em .55em;font-size:15px}.t,.two-col,.hash{min-width:0}.end{grid-template-rows:auto minmax(0,1fr)}.end h2{font-size:48px}
  .bar{flex-wrap:wrap;gap:10px 14px;bottom:14px}.bar ol{order:3;width:100%;margin:0}.bar ol .bx{flex:1;width:auto}.bar>div{flex:1}

@@ -1,6 +1,0 @@
-<body style="margin:0"><canvas id=c style="width:1280px;height:800px;display:block"></canvas><script type=module>
-import {treeSprite,poleSprite} from "./ink.js";import {Land} from "./land.js";import {Model} from "../shared/engine.js";import {PAL,flat} from "./pal.js";
-const m=await Model.decode(new Uint8Array(await(await fetch("../shared/bird.etch")).arrayBuffer()));const ws=m.w["0.gate"];
-const L=new Land(document.getElementById("c"),ws);L.size(1280,800,devicePixelRatio);const t=L.sprite(treeSprite(290,370,2,11,ws)),p=L.sprite(poleSprite(612,32,2,ws));
-window.go=i=>{const P=PAL[i],v=k=>flat(P).slice(k*3,k*3+3);L.draw({cam:i*1280,T:3,gy:694,rain:i==2?1:0,night:P.night,wind:1,ptr:[-999,-999],P:flat(P),sun:[P.sun[0]*1280,P.sun[1]*800,P.sun[2],P.sun[3]]},[{s:t,x:560,y:330,a:v(13),b:v(14),i:v(10)},{s:p,x:850-p.w/2,y:88,a:v(13),b:v(14),i:v(10)}])};
-</script>

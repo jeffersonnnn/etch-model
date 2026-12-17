@@ -114,7 +114,7 @@ function measure() {
 const ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 function locate(y) { let k = 0; for (let i = 0; i < geo.length; i++) if (y >= geo[i].a - 1) k = i; const g = geo[k], n = geo[k + 1], p = cl((y - g.a) / Math.max(1, g.b - g.a)), t = n ? cl((y - g.b) / Math.max(1, n.a - g.b)) : 0; return { k, p, t }; }
 function frameState() {
-  const L = locate(reduced ? scrollY : ys); let { k, p, t } = L; let e = ss(.16, .84, t); if (reduced) { if (t > .5) { k++; p = .9; } else p = k ? .9 : 0; e = 0; }
+  const L = locate(reduced ? scrollY : ys); let { k, p, t } = L; let e = ss(.16, .84, t); if (reduced) { if (t > .5) k++; p = k === 2 ? 1 : k ? .9 : 0; e = 0; }
   const rA = k ? geo[k].r[0] : heroRect(), rB = geo[k + 1]?.r[0]; scr = { k, t: e, p, p2: 0, rectA: rA, rectB: rB, film: { x: 0, y: mobile ? 80 : 70, w: innerWidth, h: innerHeight - (mobile ? 250 : 190) } };
   const R = locate(scrollY); geo.forEach((g, i) => { const o = i === R.k ? 1 - ss(.08, .42, R.t) : i === R.k + 1 ? ss(.56, .86, R.t) : 0; if (g.o !== o) { g.o = o; if (i || !film) g.pin.style.opacity = o; g.pin.style.pointerEvents = o < .3 ? "none" : ""; } });
   return scr;

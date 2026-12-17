@@ -44,7 +44,7 @@ const B = {
   coverts: add(...[[10, -54], [4, -50], [-3, -46], [13, -47], [6, -42], [-1, -38], [-10, -38], [15, -40], [8, -34]].map(([x, y]) => pen(`M${x} ${y}q-6 1-7 6`, swell(.8, 2.2), 0))),
   hatchBack: add(...Array.from({ length: 9 }, (_, i) => { const t = i / 8, x = mix(-2, -44, t), y = mix(-78, -30, t); return line(x, y, x + 8 - t * 2, y + 9 + t * 3, 1.5, .1); })),
   hatchBelly: add(...Array.from({ length: 11 }, (_, i) => { const t = i / 10, a = mix(.15, 1.5, t), x = 4 + Math.cos(a) * 30, y = -36 + Math.sin(a) * 29; return line(x, y, x - Math.cos(a - .5) * mix(8, 13, r0()), y - Math.sin(a - .5) * 9, 1.6, .1); })),
-  cap: new Path2D("M-19 2C-21-13-11-25 3-25C14-25 21-18 22-10C14-10 8-11 2-7C-6-2-10 4-19 6Z"),
+  cap: new Path2D("M-19 4C-22-12-12-25 3-25C14-25 21-18 22-10C14-10 8-11 2-7C-4-2-6 6-8 18C-15 16-19 11-19 4Z"),
   capHatch: add(...Array.from({ length: 7 }, (_, i) => line(-14 + i * 5, -10 - Math.sin(i / 6 * 3) * 8, -17 + i * 4.6, 0 - Math.sin(i / 6 * 3) * 7, 1.5, .1))),
   cheek: add(line(-8, 8, -2, 13, 1.6, .2), line(-3, 7, 3, 12, 1.6, .2), line(3, 8, 8, 12, 1.4, .2)),
   beakU: new Path2D("M19-9C26-10 33-6 38-1C31 0 25 0 20-1Z"), beakL: new Path2D("M20-1C25 0 30 0 34 0C30 4 25 5 19 4Z"),
@@ -53,6 +53,15 @@ const B = {
   flyBib: new Path2D("M40 6C30 14 8 20-12 18C-26 17-38 14-50 12C-30 12 4 8 18 0C28-2 38 0 40 6Z"),
   flyInk: add(pen("M46-8C40-16 28-18 14-15C-8-13-30-6-52 2L-86 6", swell(1.4, 4.4), .2, r0), pen("M-85 14L-50 13C-28 20 4 22 24 15C36 11 43 8 46 2", swell(1.4, 4.8), .2, r0), line(-56, 7, -86, 10, 1.8)),
 };
+const THIN = {
+  bodyInk: add(pen("M-4-83C-18-76-28-60-41-38", swell(0.75, 2.10), .25, r0), pen("M-40-13C-26-6-6-2 8-7C28-13 37-30 35-50C34-58 31-66 27-71", swell(0.80, 2.50), .25, r0)),
+  headInk: add(pen("M-19 6C-22-12-12-25 3-25C14-25 21-19 23-9", swell(1.20, 2.30), .2, r0), pen("M22 3C20 11 16 16 9 18", swell(0.50, 1.30), 0)),
+  wingInk: add(pen("M17-60C5-66-8-60-20-47C-34-32-48-20-70-8", swell(0.75, 2.00), .2, r0), pen("M-70-8C-52-6-34-8-18-13C2-19 18-32 21-46", swell(0.70, 1.80), .2, r0),
+    pen("M8-52C-6-42-12-30-40-20", swell(0.30, 1.30), 0), pen("M14-46C4-34-8-24-30-15", swell(0.30, 1.30), 0), pen("M0-56C-14-46-24-34-52-18", swell(0.30, 1.20), 0),
+    line(-30, -27, -62, -10, 1.16, .05), line(-22, -22, -52, -9, 1.10, .05), line(-12, -18, -40, -9, 0.99, .05)),
+};
+// Breast feathers, in rows that follow the form.
+const DOWN = add(...Array.from({ length: 52 }, (_, i) => { const row = i / 9 | 0, k = i % 9, x = -22 + k * 6.6 + (row % 2) * 3.3, y = -58 + row * 9.4; return pen(`M${x - 2.4} ${y}q2.400 4.200 5 .4`, swell(.25, 1.15), 0, undefined, 1.5); }));
 // The mark of a piece: seven scratches. Their lengths and slants come from real weights. The same mark is on the breast and on the pole.
 export function mark(ws, k) {
   const m = []; for (let i = 0; i < 7; i++) { const a = ws[(k * 97 + i * 13) % ws.length], b = ws[(k * 53 + i * 29 + 5) % ws.length]; m.push([clamp(.35 + Math.abs(a) * 2.6, .3, 1), clamp(b * 1.5, -.5, .5)]); } return m;
@@ -92,11 +101,11 @@ export function drawBird(c, x, y, o, col) {
   if (o.s > 60) { c.fillStyle = col.ink; c.globalAlpha = .62; c.fill(FINE); c.globalAlpha = 1; } c.restore();
   c.fillStyle = col.ink; if (o.s > 17) { c.fill(B.hatchBelly); }
   if (o.m) { c.save(); c.translate(3, -46); c.rotate(-.12); c.beginPath(); drawMark(c, o.m, 27, 26); c.restore(); }
-  c.fill(B.bodyInk); c.restore();
+  if (o.s > 110) { c.save(); c.clip(B.body); c.globalAlpha = .7; c.fill(DOWN); c.restore(); } c.fill((o.s > 110 ? THIN : B).bodyInk); c.restore();
   // head
   c.save(); c.translate(9, -88 + (o.sleep || 0) * 12 + (o.nod || 0)); c.scale((o.hface || 1), 1); c.rotate((o.head || 0) + (o.sleep || 0) * .5); head(c, o, col); c.restore();
   c.save(); if (o.wingUp) { c.translate(12, -54); c.rotate(o.wingUp); c.translate(-12, 54); }
-  c.translate(0, -4); c.fillStyle = col.wing; c.fill(B.wing); c.fillStyle = col.ink; if (o.s > 60) { c.save(); c.clip(B.wing); c.globalAlpha = .55; c.translate(-14, 2); c.fill(FINE); c.restore(); } if (o.s > 17) { c.fill(B.coverts); } c.fill(B.wingInk); c.restore();
+  c.translate(0, -4); c.fillStyle = col.wing; c.fill(B.wing); c.fillStyle = col.ink; if (o.s > 60) { c.save(); c.clip(B.wing); c.globalAlpha = .55; c.translate(-14, 2); c.fill(FINE); c.restore(); } if (o.s > 17) { c.fill(B.coverts); } c.fill((o.s > 110 ? THIN : B).wingInk); c.restore();
   c.restore();
 }
 function head(c, o, col) {
@@ -104,7 +113,7 @@ function head(c, o, col) {
   c.fillStyle = col.beak; c.save(); c.translate(19, -2); c.rotate(-a * .45); c.translate(-19, 2); c.fill(B.beakU); c.strokeStyle = col.ink; c.lineWidth = 2.2; c.stroke(B.beakU); c.restore();
   c.save(); c.translate(19, 0); c.rotate(a * .55); c.translate(-19, 0); c.fill(B.beakL); c.stroke(B.beakL); c.restore();
   c.fillStyle = col.belly; c.fill(B.head); c.fillStyle = col.breast; c.save(); c.clip(B.head); c.beginPath(); c.ellipse(8, 10, 15, 12, 0, 0, 7); c.fill(); c.restore();
-  c.fillStyle = col.cap; c.fill(B.cap); c.fillStyle = col.ink; if (o.s > 60) { c.save(); c.clip(B.head); c.globalAlpha = .5; c.fill(FINEH); c.restore(); } if (o.s > 17) { c.fill(B.capHatch); c.fill(B.cheek); } c.fill(B.headInk);
+  c.fillStyle = col.cap; c.fill(B.cap); c.fillStyle = col.ink; if (o.s > 60) { c.save(); c.clip(B.head); c.globalAlpha = .5; c.fill(FINEH); c.restore(); } if (o.s > 17) { c.fill(B.capHatch); c.fill(B.cheek); } c.fill((o.s > 110 ? THIN : B).headInk);
   if (o.crest) { c.fill(CREST); }
   if ((o.sleep || 0) > .5 || o.blink) { c.strokeStyle = col.ink; c.lineWidth = 2.4; c.beginPath(); c.arc(11, -8, 4, .2, 2.9); c.stroke(); }
   else { c.fillStyle = col.eye; c.beginPath(); c.arc(11, -7, 6, 0, 7); c.fill(); c.fillStyle = col.ink; c.beginPath(); c.arc(11.6, -7, 4.3, 0, 7); c.fill(); c.fillStyle = col.eye; c.beginPath(); c.arc(13, -8.6, 1.5, 0, 7); c.fill(); }

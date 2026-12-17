@@ -2,7 +2,7 @@
 // End-to-end runs from a terminal. MAINNET IS REFUSED unless ETCH_MAINNET_ENABLE=1 (the owner's yes).
 //   keygen  --network testnet4 --out keys/testnet4.json
 //   new     --network testnet4 --in model.bin --job work/a.recovery.json --ord <addr> --refund <addr> [--fee-address <addr>] [--waive]
-//           [--fee-rate 1] [--piece-size 395000] [--page page.html] [--name bird]
+//           [--fee-rate 1] [--piece-size 395000] [--type text/javascript] [--page page.html] [--name bird]
 //   pay     --job <file> --wallet keys/testnet4.json [--amount <sats>] [--broadcast]      a test wallet pays the job
 //   build   --job <file> [--fee-rate n]
 //   run     --job <file> --state work/state [--every 30] [--once] --broadcast
@@ -74,7 +74,7 @@ const commands: Record<string, () => Promise<void> | void> = {
     if (fs.existsSync(job)) fail(`${job} exists: it is not replaced (it can hold the key of a paid job)`);
     const page = opt("page") ? fs.readFileSync(opt("page")!, "utf8") : `<!doctype html><pre id="m">${PAGE_TOKEN}</pre>`;
     const f = createRecovery({
-      network, feeRate: rate(), pieces: contentSplit(new Uint8Array(fs.readFileSync(need("in"))), Number(opt("piece-size") ?? 395_000)),
+      network, feeRate: rate(), pieces: contentSplit(new Uint8Array(fs.readFileSync(need("in"))), Number(opt("piece-size") ?? 395_000), opt("type")),
       meta: { name: opt("name") ?? "test" }, page: { contentType: "text/html;charset=utf-8", template: page }, refundAddress: need("refund"), ordinalsAddress: need("ord"),
       feeAddress: opt("fee-address") ?? null, serviceFee: { percent: 15, min: 3_000, waived: flag("waive") },
     });
@@ -102,7 +102,7 @@ const commands: Record<string, () => Promise<void> | void> = {
     const f = load();
     const model = new Uint8Array(fs.readFileSync(need("in")));
     const coins = await chainFor(f.network).utxos(f.payAddress);
-    const r = build(f, contentSplit(model, Number(opt("piece-size") ?? 395_000)), coins, opt("fee-rate") ? { feeRate: rate() } : {});
+    const r = build(f, contentSplit(model, Number(opt("piece-size") ?? 395_000), opt("type")), coins, opt("fee-rate") ? { feeRate: rate() } : {});
     save(r);
     console.log(`signed ${r.job!.steps.length} transactions, manifest ${r.job!.manifest.id}`);
   },
