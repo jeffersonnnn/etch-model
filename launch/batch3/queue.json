@@ -1,0 +1,86 @@
+[
+ {
+  "n": "41",
+  "textFile": "launch/batch3/queue/41.txt",
+  "media": "launch/batch3/media/41-eight-runs.mp4",
+  "altText": "Animation: a large number counts from 1 to 8, then a 30.4 MB square shrinks to 3.8 MB. Both squares are true to scale.",
+  "kind": "short"
+ },
+ {
+  "n": "42",
+  "textFile": "launch/batch3/queue/42.txt",
+  "media": "launch/batch3/media/42-fifteen-links.gif",
+  "altText": "Animation: 15 link cards drop in and 14 of them get a stamp that says No. Then 8 small models land in a row, each with a tick.",
+  "kind": "short"
+ },
+ {
+  "n": "43",
+  "textFile": "launch/batch3/queue/43.txt",
+  "media": "launch/batch3/media/43-no-no-yes.mp4",
+  "altText": "Animation: TinyStories-1M gets a big No, another No, and then a Yes. A 48.6 MB circle shrinks to 0.63 MB, true to scale.",
+  "kind": "short"
+ },
+ {
+  "n": "44",
+  "textFile": "launch/batch3/queue/44.txt",
+  "media": "launch/batch3/media/44-number-two.png",
+  "altText": "Two picture frames. Number 1 holds the engraved robin, Small Bird. Number 2 is empty and open.",
+  "kind": "short"
+ },
+ {
+  "n": "45",
+  "textFile": "launch/batch3/queue/45.txt",
+  "media": "launch/batch3/media/45-too-big.gif",
+  "altText": "Animation: a huge block drops on a tiny picture frame twice and bounces away. Then a tiny block jumps in and fits.",
+  "kind": "short"
+ },
+ {
+  "n": "52",
+  "textFile": "launch/batch3/queue/52.txt",
+  "media": "launch/batch3/media/52-our-own-no.png",
+  "altText": "A ticket for our own model with a big No stamped on it. The reason is: word list not readable.",
+  "kind": "short"
+ },
+ {
+  "n": "46",
+  "textFile": "launch/batch3/queue/46.txt",
+  "media": "launch/batch3/media/46-three-free-things.png",
+  "altText": "Three wide bands with one word each: Talk to a model on Bitcoin, Shrink a model of your choice, Read what both versions write. A round label says Free.",
+  "kind": "short"
+ },
+ {
+  "n": "48",
+  "textFile": "launch/batch3/queue/48.txt",
+  "media": "launch/batch3/media/48-one-click-run.mp4",
+  "altText": "Screen recording of etchamodel.xyz/etch: a click on nickypro/tinyllama-15M, the sizes 30.4 MB and 3.8 MB, and the small model that finishes a typed line.",
+  "kind": "short"
+ },
+ {
+  "n": "49",
+  "textFile": "launch/batch3/queue/49.txt",
+  "media": "launch/batch3/media/49-a-or-b.gif",
+  "altText": "Two stories that start with \"Once upon a time\" take turns. Story A is about Timmy and a field of flowers. Story B is about Lily and a box with a new toy.",
+  "kind": "short"
+ },
+ {
+  "n": "47",
+  "textFile": "launch/batch3/queue/47.txt",
+  "media": "launch/batch3/media/47-the-bird-on-a-phone.mp4",
+  "altText": "Animation: the engraved robin writes a story on a phone. Then two squares compare one screenshot of our site, 340,942 bytes, with the whole bird, 94,915 bytes.",
+  "kind": "short"
+ },
+ {
+  "n": "50",
+  "textFile": "launch/batch3/queue/50.txt",
+  "media": "launch/batch3/media/50-drop-a-link.png",
+  "altText": "A very large, empty link field with the words: Drop a link. Below it: 30 million parameters or less.",
+  "kind": "short"
+ },
+ {
+  "n": "51",
+  "textFile": "launch/batch3/queue/51.txt",
+  "media": "launch/batch3/media/51-the-receipt.png",
+  "altText": "A long receipt for Small Bird: 15,633 sats, paid once, block 980,563, 17 December, and no monthly bill.",
+  "kind": "short"
+ }
+]

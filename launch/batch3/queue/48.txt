@@ -1,0 +1,6 @@
+New here from $PINO? Try this. You don't need a wallet.
+
+1. Open etchamodel.xyz/etch
+2. Under the link box, click nickypro/tinyllama-15M
+3. Watch 30.4 MB become 3.8 MB
+4. Type a line, and the small one finishes your story right there in your browser

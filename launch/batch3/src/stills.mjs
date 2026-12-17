@@ -1,0 +1,4 @@
+// node stills.mjs [23 25 ...]
+import { browse, serve, sleep } from "../../media/src/lib.mjs"; import { fileURLToPath } from "node:url"; import { execFileSync } from "node:child_process";
+const D = fileURLToPath(new URL(".", import.meta.url)), F = { 44: "44-number-two", 52: "52-our-own-no", 46: "46-three-free-things", 50: "50-drop-a-link", 51: "51-the-receipt" }, s = await serve(D), todo = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(F);
+await browse(async p => { await p.goto(s.url + "stills.html"); await p.waitForFunction(() => window.ready, null, { timeout: 40000 }); await sleep(500); for (const k of todo) { const f = `${D}../media/${F[k]}.png`; await p.locator("#s" + k).screenshot({ path: f }); execFileSync("sips", ["--resampleWidth", ["44", "50"].includes(k) ? "2400" : "1620", f], { stdio: "ignore" }); } }, { w: 1600, h: 900, dpr: 2 }); s.close(); process.exit(0);

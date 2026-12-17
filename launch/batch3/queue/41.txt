@@ -1,0 +1,5 @@
+8 runs on our site in 23 minutes tonight. All 8 came back with a smaller model.
+
+Most picked the same one: 30.4 MB in, 3.8 MB out.
+
+$PINO holders, yours takes one click: etchamodel.xyz/etch

@@ -17,3 +17,4 @@ launch/**/*.flac
 launch/**/premix.wav
 launch/**/node_modules/
 design/*/full-1280.png
+launch/batch3/src/rec48/

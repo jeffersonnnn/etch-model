@@ -1,0 +1,5 @@
+Know a tiny model on Hugging Face? Drop the link below, $PINO.
+
+We'll put it through the press and reply with how small it got, or why it said no.
+
+The limit is 30 million parameters.

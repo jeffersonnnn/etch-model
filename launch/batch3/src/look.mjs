@@ -1,0 +1,2 @@
+import { browse, sleep } from "../../media/src/lib.mjs";
+await browse(async p => { await p.goto("https://etchamodel.xyz/etch"); await p.waitForSelector("#upload-files", { state: "attached" }); await sleep(2500); await p.screenshot({ path: process.argv[2], fullPage: true }); console.log(await p.evaluate(() => [...document.querySelectorAll("main button, main a, main input")].map(e => { const r = e.getBoundingClientRect(); return [e.tagName, e.innerText, e.dataset.action, e.className, Math.round(r.y)].join("|"); }).join("\n"))); }, { w: 540, h: 608 }); process.exit(0);

@@ -1,0 +1,5 @@
+When you talk to our bird, no server writes the answer. Your own phone or laptop does.
+
+The whole model is 94,915 bytes. Most photos on your phone are bigger.
+
+Say something to it, $PINO: etchamodel.xyz
