@@ -176,7 +176,6 @@
         {
           "id": "a8534724-5cd5-49a8-887b-651e6112b5ee",
           "scope": "project",
-          "report": "/Users/jefferson/dev/december/etch-model/launch/video/film/.hyperframes/artifacts/checks/a8534724-5cd5-49a8-887b-651e6112b5ee.json",
           "metadata": {
             "ok": false,
             "browserSkipped": false,
@@ -206,7 +205,9 @@
           "revision": "4b354265-c242-4c29-8226-00005f2c0552",
           "inputFingerprint": "a786cc58ef1d1398fc62f683c0316f85c61496159ce91247ed928b2c427a8576",
           "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "939a84ff-2300-4f94-a0a2-c5b85b3e0bf0"
         }
       ],
       "cb7bf457-2b92-48f2-8f76-da523963c172": [
@@ -1045,15 +1046,15 @@
   },
   "renders": {
     "latest": {
-      "id": "407ea6e7-c0a5-40b1-abd1-8f1e3111a413",
-      "completedAt": 1797513426013,
-      "output": "/Users/jefferson/dev/december/etch-model/launch/video/renders/draft-02.mp4",
+      "id": "939a84ff-2300-4f94-a0a2-c5b85b3e0bf0",
+      "completedAt": 1797513603537,
+      "output": "/Users/jefferson/dev/december/etch-model/launch/video/renders/launch-wide-v1.mp4",
       "status": "completed",
-      "revision": "cb7bf457-2b92-48f2-8f76-da523963c172"
+      "revision": "feadfbde-e726-4333-a1a6-16656782b63d"
     },
     "retainedRevisions": [
-      "cb7bf457-2b92-48f2-8f76-da523963c172",
-      "4b354265-c242-4c29-8226-00005f2c0552"
+      "feadfbde-e726-4333-a1a6-16656782b63d",
+      "cb7bf457-2b92-48f2-8f76-da523963c172"
     ]
   },
   "pendingArtifactCleanup": []

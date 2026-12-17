@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "historyId": "487e63c9-b913-4d82-b4df-169e0e86dded",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "assets/fonts/chonburi-400.woff2": {
+      "hash": "dd390718e8371d31b80141f12469ca8640c84933ea330bd3df8c0ffdb81e0421",
+      "content": "/Users/jefferson/.cache/hyperframes/history/487e63c9-b913-4d82-b4df-169e0e86dded/blobs/dd/dd390718e8371d31b80141f12469ca8640c84933ea330bd3df8c0ffdb81e0421"
+    },
+    "assets/fonts/libre-franklin-500.woff2": {
+      "hash": "d34145d957f3568f0570443c2ce50bbc31a836f3f1865711b62972af4b642628",
+      "content": "/Users/jefferson/.cache/hyperframes/history/487e63c9-b913-4d82-b4df-169e0e86dded/blobs/d3/d34145d957f3568f0570443c2ce50bbc31a836f3f1865711b62972af4b642628"
+    },
+    "assets/fonts/libre-franklin-700.woff2": {
+      "hash": "8ef7121d145d9e99857854efd61831391e1a8b0a91ff255f18907a1f5b9d6943",
+      "content": "/Users/jefferson/.cache/hyperframes/history/487e63c9-b913-4d82-b4df-169e0e86dded/blobs/8e/8ef7121d145d9e99857854efd61831391e1a8b0a91ff255f18907a1f5b9d6943"
+    },
+    "assets/gsap.min.js": {
+      "hash": "28033e449a31ebcc396e5be8b13b63152bf03094288fb5867034321927bce087",
+      "content": "/Users/jefferson/.cache/hyperframes/history/487e63c9-b913-4d82-b4df-169e0e86dded/blobs/28/28033e449a31ebcc396e5be8b13b63152bf03094288fb5867034321927bce087"
+    },
+    "assets/mark.svg": {
+      "hash": "36bb561d73a4dec9cc29b989d9e99c0be156d0c72c7f251609f8c485f91e051b",
+      "content": "/Users/jefferson/.cache/hyperframes/history/487e63c9-b913-4d82-b4df-169e0e86dded/blobs/36/36bb561d73a4dec9cc29b989d9e99c0be156d0c72c7f251609f8c485f91e051b"
+    },
+    "data.js": {
+      "hash": "2c96d5de5eb898725815484981562e2fca0d66d99b6241485bd2fb188d90aa79",
+      "content": "/Users/jefferson/.cache/hyperframes/history/487e63c9-b913-4d82-b4df-169e0e86dded/blobs/2c/2c96d5de5eb898725815484981562e2fca0d66d99b6241485bd2fb188d90aa79"
+    },
+    "engrave.js": {
+      "hash": "483878d2626de0114edd2380cb961de2f092f2395d9ed7648bf4dc7175cd1d39",
+      "content": "/Users/jefferson/.cache/hyperframes/history/487e63c9-b913-4d82-b4df-169e0e86dded/blobs/48/483878d2626de0114edd2380cb961de2f092f2395d9ed7648bf4dc7175cd1d39"
+    },
+    "film.js": {
+      "hash": "1b0ab62b49a0207c5e197ac11d8f1fedc7f375c8797956be309fd6b491bc1ada",
+      "content": "/Users/jefferson/.cache/hyperframes/history/487e63c9-b913-4d82-b4df-169e0e86dded/blobs/1b/1b0ab62b49a0207c5e197ac11d8f1fedc7f375c8797956be309fd6b491bc1ada"
+    },
+    "hyperframes.json": {
+      "hash": "2e45d4097961148e5298358b6fcce824630a2f02a4760b69828bde171530a525",
+      "content": "/Users/jefferson/.cache/hyperframes/history/487e63c9-b913-4d82-b4df-169e0e86dded/blobs/2e/2e45d4097961148e5298358b6fcce824630a2f02a4760b69828bde171530a525"
+    },
+    "index.html": {
+      "hash": "651b2fa7c12d3e9a10243498713f667bc018a00a88ce7ccdb6deb02f24be8039",
+      "content": "/Users/jefferson/.cache/hyperframes/history/487e63c9-b913-4d82-b4df-169e0e86dded/blobs/65/651b2fa7c12d3e9a10243498713f667bc018a00a88ce7ccdb6deb02f24be8039"
+    },
+    "words.js": {
+      "hash": "55269b6dec852c18a6f09684b782f948b6780ccb4291fa1bc02901cd72e87509",
+      "content": "/Users/jefferson/.cache/hyperframes/history/487e63c9-b913-4d82-b4df-169e0e86dded/blobs/55/55269b6dec852c18a6f09684b782f948b6780ccb4291fa1bc02901cd72e87509"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  }
+}
